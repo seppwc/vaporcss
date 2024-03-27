@@ -1,5 +1,5 @@
 
-<img style="display:flex; margin: 0 auto 0;"  src="https://gist.githubusercontent.com/Phl3bas/7b211ee20aac016cf7fec6390222c96d/raw/b56462652a9e6048c60da46abbf74219dae66e8f/vaporcss-long-with-tagline.svg" onerror="this.style.display = 'none';"> 
+<img style="display:flex; margin: 0 auto 0;"  src="https://gist.githubusercontent.com/Phl3bas/7b211ee20aac016cf7fec6390222c96d/raw/ae4528c00bac680f428a6b24c50547e0aaf71ed3/vaporcss-long-with-tagline.svg" onerror="this.style.display = 'none';"> 
 
 
 
