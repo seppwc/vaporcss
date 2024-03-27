@@ -1,8 +1,7 @@
 
-<img style="display:flex; margin: 0 auto 0;"  src="https://gist.githubusercontent.com/Phl3bas/d62812437aae55752f86638d39a268db/raw/4552769b167eb696b49c27f38a521f3b99e42918/vaporcss-logo.svg" onerror="this.style.display = 'none';"> 
+<img style="display:flex; margin: 0 auto 0;"  src="https://gist.githubusercontent.com/Phl3bas/7b211ee20aac016cf7fec6390222c96d/raw/b56462652a9e6048c60da46abbf74219dae66e8f/vaporcss-long-with-tagline.svg" onerror="this.style.display = 'none';"> 
 
 
- <h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Fully Typesafe CSS-in-JS solution that compiles away to Atomic CSS Classes</h5>
 
 
 <h1 style="text-align:center; width: 100%; color: #EE4B2B;">THIS PROJECT IS CURRENTLY IN PRE-RELEASE: USE AT OWN RISK!</h1>
