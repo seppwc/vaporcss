@@ -1,5 +1,5 @@
 <center>
-<img style=" width: clamp(300px, 100%, 600px); margin-top:40px;"  src="https://raw.githubusercontent.com/Phl3bas/vaporcss/main/assets/logo/vaporcss.svg?token=GHSAT0AAAAAACMYI4HF5AGHD33ILJDWHL5KZQEFVSA" onerror="this.style.display = 'none';"> 
+<img style=" width: clamp(300px, 100%, 600px); margin-top:40px;"  src="https://raw.githubusercontent.com/Phl3bas/vaporcss/main/assets/logo/vaporcss.svg?token=GHSAT0AAAAAACMYI4HE635W3ZVXTR7P322IZQEGYQQ" onerror="this.style.display = 'none';"> 
 
 
  <h5 style="margin:auto; text-wrap: pretty">A Fully Typesafe CSS-in-JS solution that compiles away to Atomic CSS Classes</h5>
