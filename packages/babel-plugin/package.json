@@ -1,0 +1,83 @@
+{
+  "name": "@vaporcss/babel-plugin",
+  "description": "Babel Plugin for VaporCSS: A CSS-in-JS solution that compiles away to Atomic CSS Classes",
+  "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
+  "version": "0.0.1-4",
+  "private": false,
+  "packageManager": "pnpm@8.9.0",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/Phl3bas/vaporcss#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Phl3bas/vaporcss.git"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "import": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint *.ts*",
+    "build": "rollup --config",
+    "dev": "pnpm build --watch"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.24.3",
+    "@babel/plugin-syntax-jsx": "^7.24.1",
+    "@babel/types": "^7.24.0",
+    "@types/babel__core": "^7.20.5",
+    "@types/babel__helper-plugin-utils": "^7.10.3",
+    "@vaporcss/eslint-config": "workspace:*",
+    "@vaporcss/typescript-config": "workspace:*",
+    "eslint": "^8.57.0",
+    "eval": "^0.1.8",
+    "rollup": "^4.12.0",
+    "rollup-plugin-flat-dts": "^2.6.0",
+    "rollup-plugin-typescript2": "^0.36.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "@babel/helper-plugin-utils": "^7.24.0"
+  },
+  "keywords": [
+    "vapor",
+    "vaporcss",
+    "babel",
+    "babel plugin",
+    "css-in-js",
+    "atomic css",
+    "style optimization",
+    "css converter",
+    "atomic styles",
+    "css optimization",
+    "javascript-to-css",
+    "style transformer",
+    "css-in-js converter",
+    "utility-first",
+    "tailwindcss",
+    "inline styles",
+    "css generator",
+    "performance",
+    "web development",
+    "css framework",
+    "atomic css generator",
+    "responsive design",
+    "maintainable css",
+    "modular css"
+  ]
+}

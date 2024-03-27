@@ -1,80 +1,75 @@
-# Turborepo starter with Rollup
+<center>
+<img style=" width: clamp(300px, 100%, 600px); margin-top:40px;"  src="https://raw.githubusercontent.com/Phl3bas/vaporcss/edacea89ecb4de6ce262372833b7f159f345b1b2/assets/logo/vaporcss.svg?token=AK33MYL5JQFXF5MXDW52RVTGAQUZS"> 
 
-This is an official starter Turborepo, showing how Turborepo can be used with Rollup for bundling a `ui` package.
 
-## Using this example
+ <h5 style="margin:auto; text-wrap: pretty">A Fully Typesafe CSS-in-JS solution that compiles away to Atomic CSS Classes</h5>
 
-Run the following command:
 
-```sh
-npx create-turbo@latest -e with-rollup
+# DO NOT USE STILL IN DEVELOPEMENT
+ </center>
+
+### installation
+```bash
+npm install -D vaporcss @vaporcss/babel-plugin
+
+yarn add -D vaporcss @vaporcss/babel-plugin
+
+pnpm add -D vaporcss @vaporcss/babel-plugin
 ```
 
-## What's inside?
 
-This Turborepo includes the following packages/apps:
 
-### Apps and Packages
+```typescript
+import { defineStyles } from 'vaporcss'
 
-- `web`: a [Next.js](https://nextjs.org) app
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-- `@repo/ui`: a React component library used by the `web` application, compiled with Rollup
+const styles = defineStyles({
+    container: {
+        background: "#232322",
+        color: "white"
+    },
+    button: {
+        background: "indigo",
+        color: "white"
+    }
+})
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
 
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-pnpm run build
+function MyComponent(){
+    return (
+        <div className={styles.container}>
+            <p>Hello Vaporjs</p>
+            <button className={styles.button}>click me</button>
+        </div>)
+}
 ```
 
-### Develop
+compiles to
 
-To develop all apps and packages, run the following command:
 
-```
-cd my-turborepo
-pnpm run dev
-```
+`js output`
+```typescript
 
-### Remote Caching
+const styles = {
+    container: "container-0 a-1fj292 a-f22233rf",
+    button: "button-0 a-2rf22f2 a-f22233rf"
+}
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.org/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup), then enter the following commands:
 
-```
-cd my-turborepo
-npx turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+function MyComponent(){
+    return (
+        <div className={styles.container}>
+            <p>Hello Vaporjs</p>
+            <button className={styles.button}>click me</button>
+        </div>)
+}
 
 ```
-npx turbo link
+
+`css output`
+
+```css
+    .a-1fj292{background: #232322;}
+    .a-f22233rf{ color: white;}
+    .a-2rf22f2{ background: indigo;}
 ```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Pipelines](https://turborepo.org/docs/core-concepts/pipelines)
-- [Caching](https://turborepo.org/docs/core-concepts/caching)
-- [Remote Caching](https://turborepo.org/docs/core-concepts/remote-caching)
-- [Scoped Tasks](https://turborepo.org/docs/core-concepts/scopes)
-- [Configuration Options](https://turborepo.org/docs/reference/configuration)
-- [CLI Usage](https://turborepo.org/docs/reference/command-line-reference)

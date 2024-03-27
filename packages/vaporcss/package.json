@@ -1,0 +1,73 @@
+{
+  "name": "vaporcss",
+  "description": "A CSS-in-JS solution that compiles away to Atomic CSS Classes",
+  "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
+  "version": "0.0.1-4",
+  "private": false,
+  "packageManager": "pnpm@8.9.0",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/Phl3bas/vaporcss#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Phl3bas/vaporcss.git"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "import": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "lint": "eslint *.ts*",
+    "build": "rollup --config",
+    "dev": "pnpm build --watch"
+  },
+  "devDependencies": {
+    "@vaporcss/eslint-config": "workspace:*",
+    "@vaporcss/typescript-config": "workspace:*",
+    "eslint": "^8.57.0",
+    "rollup": "^4.12.0",
+    "rollup-plugin-flat-dts": "^2.6.0",
+    "rollup-plugin-typescript2": "^0.36.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "csstype": "^3.1.3"
+  },
+  "keywords": [
+    "vapor",
+    "vaporcss",
+    "css-in-js",
+    "atomic css",
+    "style optimization",
+    "css converter",
+    "atomic styles",
+    "css optimization",
+    "javascript-to-css",
+    "style transformer",
+    "css-in-js converter",
+    "utility-first",
+    "tailwindcss",
+    "inline styles",
+    "css generator",
+    "performance",
+    "web development",
+    "css framework",
+    "atomic css generator",
+    "responsive design",
+    "maintainable css",
+    "modular css"
+  ]
+}
