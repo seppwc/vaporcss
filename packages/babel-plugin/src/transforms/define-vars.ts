@@ -1,3 +1,3 @@
-export function parseDdeineVars() {}
+export function parseDefineVars() {}
 
 export function transformDefineVars() {}

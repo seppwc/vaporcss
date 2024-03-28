@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "link": "pnpm link @vaporcss/babel-plugin",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint *.ts*",
@@ -37,16 +38,19 @@
     "dev": "pnpm build --watch"
   },
   "devDependencies": {
-    "@babel/core": "^7.24.3",
     "@babel/types": "^7.24.0",
     "@types/babel__core": "^7.20.5",
     "@vaporcss/eslint-config": "workspace:*",
     "@vaporcss/typescript-config": "workspace:*",
     "eslint": "^8.57.0",
     "rollup": "^4.12.0",
+    "tslib": "^2.6.2",
     "typescript": "^5.3.3"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@babel/core": "^7.24.3",
+    "@vaporcss/babel-plugin": "workspace:*"
+  },
   "keywords": [
     "vapor",
     "vaporcss",

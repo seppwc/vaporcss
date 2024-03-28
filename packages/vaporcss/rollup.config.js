@@ -1,7 +1,7 @@
 import { defineConfig } from 'rollup';
 import flatDts from 'rollup-plugin-flat-dts';
 import ts from 'rollup-plugin-typescript2';
-import copy from 'rollup-plugin-copy'
+
 import { createRequire } from 'node:module';
 
 const req = createRequire(import.meta.url);

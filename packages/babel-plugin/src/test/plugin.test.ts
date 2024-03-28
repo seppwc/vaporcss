@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { transform as babelTransform } from "@babel/core";
-import VaporCSSPlugin from "../plugin";
+import VaporCSSPlugin from "../index";
 import evalCode from "eval";
 
 export function transform(code: string): {
