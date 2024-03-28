@@ -21,7 +21,7 @@ export function transform(code: string): {
   };
 }
 
-describe("VaporCSS Plugin", () => {
+describe("Babel Plugin", () => {
   it("should transform basic defineStyles call", () => {
     const res = transform(`
         const styles = defineStyles({
