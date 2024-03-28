@@ -6,12 +6,17 @@ import VaporCSSPlugin from "@vaporcss/babel-plugin";
 export default function vaporCssPlugin({
   importSources = ["vaporcss"],
   fileName = "vapor.css",
+  babelOptions = {plugins: [], presets: []},
 }: {
   importSources: any[];
   fileName?: string;
+  babelOptions?: {
+    plugins: any[];
+    presets: any[];
+  };
 }) {
-  const presets: any[] = [];
-  const plugins: any[] = [];
+  const {plugins, ...otherBabelOptions}  = babelOptions
+
   let StyleRules: Record<string, string> = {};
   return {
     name: "rollup-plugin-vapor",
@@ -54,7 +59,7 @@ export default function vaporCssPlugin({
       const result = await transformAsync(inputCode, {
         babelrc: false,
         filename: id,
-        presets,
+        ...otherBabelOptions,
         plugins: [...plugins, [VaporCSSPlugin]],
       });
       if (result == null) {
