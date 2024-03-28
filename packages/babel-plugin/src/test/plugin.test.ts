@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { transform as babelTransform } from "@babel/core";
 import VaporCSSPlugin from "../index";
-import evalCode from "eval";
+
 
 export function transform(code: string): {
-  styles: Record<any, string>;
+  code: Record<any, string>;
   rules: Array<[string, string]>;
 } {
   const res = babelTransform(code, {
@@ -12,11 +12,7 @@ export function transform(code: string): {
   }) as any;
 
   return {
-    styles: evalCode(
-      res.code.replace("const", "module.exports = "),
-      "test",
-      {}
-    ) as Record<string, string>,
+    code: res.code,
     rules: res.metadata.vaporcss.rules,
   };
 }
@@ -35,14 +31,14 @@ describe("Babel Plugin", () => {
         })
     `);
 
-    expect(res.styles).toHaveProperty("container");
-    expect(res.styles).toHaveProperty("button");
+    expect(res.code).to.not.equal(undefined);
 
-    expect(res.styles["container"]).to.equal(
-      "container vpr-43a5883 vpr-100c70e3"
-    );
-    expect(res.styles).toHaveProperty("button");
-    expect(res.styles["button"]).to.equal("button vpr-43a5883");
+    expect(res.code).toMatchInlineSnapshot(`
+      "const styles = {
+        container: "container vpr-43a5883 vpr-100c70e3",
+        button: "button vpr-43a5883"
+      };"
+    `)
 
     expect(res.rules).to.have.length(2);
     expect(res.rules[0][0]).to.equal("vpr-43a5883");
