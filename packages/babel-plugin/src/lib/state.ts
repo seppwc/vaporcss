@@ -2,7 +2,13 @@ import { PluginPass } from "@babel/core";
 
 type vaporRuleset = { vaporcss: { rules: Array<[string, string]> } };
 
+const validImports = ["defineStyles", "defineVars"];
+
 export class StateManager {
+
+  private _errors: string[] = []
+  private _imports: string[] = []
+
   constructor(private _state: PluginPass) {
     this._state.file.metadata = {
       ...this._state.file.metadata,
@@ -10,6 +16,28 @@ export class StateManager {
         rules: [],
       },
     };
+  }
+
+
+  getErrors(): string[] {
+    return this._errors
+  }
+
+  setError(error: string) {
+    this._errors.push(error)
+  }
+
+
+  setImport(importType: string) {
+    if(this.hasImport(importType)) return
+
+    if(!validImports.includes(importType)) return 
+
+    this._imports.push(importType)
+  }
+
+  hasImport(importType: string) {
+    return this._imports.includes(importType)
   }
 
   get ruleset() {

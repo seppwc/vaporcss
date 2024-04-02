@@ -12,7 +12,7 @@ export function parseDefineStyles(
 
   if (!arg.isObjectExpression()) return;
 
-  const plainObject = parseDefineStylesObject(arg, state);
+  const plainObject = parseStylesIntoPlainObject(arg, state);
 
   const r = {} as any;
 
@@ -44,9 +44,10 @@ export function parseDefineStyles(
   });
 
   path.replaceWith(t.objectExpression(properties));
+
 }
 
-function parseDefineStylesObject(
+function parseStylesIntoPlainObject(
   path: NodePath<t.ObjectExpression>,
   state: StateManager
 ): Record<string, any> {
@@ -54,7 +55,7 @@ function parseDefineStylesObject(
 
   for (const property of path.get("properties")) {
     const key = (property.get("key") as any).node.name;
-    const value = evaluate(property.get("value") as NodePath<t.Node>);
+    const value = evaluate(property.get("value") as NodePath<t.Node>, state);
 
     obj[key] = value;
   }
@@ -62,7 +63,7 @@ function parseDefineStylesObject(
   return obj;
 }
 
-function evaluate(path: NodePath<any>): any {
+function evaluate(path: NodePath<any>, state:StateManager): any {
   const obj: Record<string, any> = {};
 
   if (path.isStringLiteral() || path.isNumericLiteral()) {
@@ -71,7 +72,7 @@ function evaluate(path: NodePath<any>): any {
 
   if (path.isArrayExpression()) {
     const elements = path.get("elements");
-    return elements.map(evaluate);
+    return elements.map((e)=>evaluate(e, state));
   }
 
   if (path.isObjectExpression()) {
@@ -88,7 +89,7 @@ function evaluate(path: NodePath<any>): any {
 
       if (!key) continue;
 
-      obj[key] = evaluate(prop.get("value") as NodePath<any>);
+      obj[key] = evaluate(prop.get("value") as NodePath<any>, state);
     }
   }
 
