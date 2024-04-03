@@ -7,6 +7,8 @@ export function parseDefineStyles(
   path: NodePath<t.CallExpression>,
   state: StateManager
 ) {
+
+
   // we only care about the first argument
   const arg = path.get("arguments")[0];
 
@@ -94,6 +96,7 @@ function parseStylesIntoPlainObject(
  */
 function evaluate(path: NodePath<any>, state:StateManager): any {
   const obj: Record<string, any> = {};
+
 
   if (path.isStringLiteral() || path.isNumericLiteral()) {
     return path.node.value;

@@ -1,4 +1,6 @@
 import { NodePath } from "@babel/core";
+import * as t from '@babel/types'
+import { StateManager } from "./state";
 
 export function hash(key: string, value: string): string {
   const s = key + value;
@@ -53,15 +55,27 @@ export function merge(a: any, b: any) {
   return clone;
 }
 
-export function isDefineStylesCall(path: NodePath<any>) {
+export function isDefineStylesCall(path: NodePath<any>, state: StateManager) {
+  
   if (!path.isCallExpression(path.node)) return false;
 
-  const name = path.node.callee.loc?.identifierName
+  const callee = path.node.callee
+
+
+  if(t.isIdentifier(callee)){
+
+
+    return state.isRemapped(callee.name) === 'defineStyles'
+  }
+
+  if(t.isMemberExpression(callee)){
+    return callee.property.loc?.identifierName === "defineStyles"
+  }
   
-  return name === "defineStyles"
+  return path.node.callee.loc?.identifierName === "defineStyles"
 }
 
-export function isDefineVarCall(path: NodePath<any>) {
+export function isDefineVarCall(path: NodePath<any>, state: StateManager) {
 
   if (!path.isCallExpression(path.node)) return false;
 

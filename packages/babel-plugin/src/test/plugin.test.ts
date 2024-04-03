@@ -54,7 +54,7 @@ describe("Babel Plugin", () => {
       expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color: white;}");
     });
 
-    it.skip("should transform basic defineStyles call from namespace import", () => {
+    it("should transform basic defineStyles call from namespace import", () => {
       const res = transform(`
         import * as vapor from 'vaporcss'
 
@@ -85,7 +85,7 @@ describe("Babel Plugin", () => {
       expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color: white;}");
     });
 
-    it.skip("should transform basic defineStyles call from remapped named import import", () => {
+    it("should transform basic defineStyles call from remapped named import import", () => {
       const res = transform(`
         import { defineStyles as css } from 'vaporcss'
 

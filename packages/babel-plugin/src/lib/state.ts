@@ -22,6 +22,10 @@ export class StateManager {
   private _errors: string[] = []
   private _imports: string[] = []
   private options: VaporPluginOptions
+  private importNames: Record<string, string> = {
+    "defineStyles": "defineStyles",
+    "defineVar": "defineVar"
+  }
 
   constructor(private _state: PluginPass, options: Partial<VaporPluginOptions>) {
     this.options = defaultOptions
@@ -32,8 +36,16 @@ export class StateManager {
         rules: [],
       },
     };
-
     this.setOptions(options)
+  }
+
+
+  isRemapped(importName:string): string | undefined {
+    return this.importNames?.[importName]
+  }
+
+  reMapImportNames(importName:string, reMappedName:string) {
+    this.importNames[reMappedName] = importName
   }
 
   setOptions(options: VaporPluginOptions) {
@@ -71,7 +83,7 @@ export class StateManager {
   }
 
   hasImport(importType: string) {
-    return this._imports.includes(importType)
+    return this._imports.includes(this.importNames[importType])
   }
 
   get ruleset() {
