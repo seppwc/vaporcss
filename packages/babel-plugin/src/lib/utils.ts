@@ -1,3 +1,5 @@
+import { NodePath } from "@babel/core";
+
 export function hash(key: string, value: string): string {
   const s = key + value;
   let a = 1;
@@ -34,5 +36,36 @@ export function generateCSSRule(
   return `.${tag}{${kebabize(key)}: ${value};}`;
 }
 
+const isObject = (o: unknown): o is Record<any, any> => typeof o === "object";
 
+export function merge(a: any, b: any) {
+  const clone = structuredClone(a);
 
+  const entries = Object.entries(b);
+
+  for (let [key, value] of entries) {
+    if (isObject(value) && isObject(a[key])) {
+      clone[key] = merge(a[key] as any, value as any);
+    } else {
+      clone[key] = value;
+    }
+  }
+  return clone;
+}
+
+export function isDefineStylesCall(path: NodePath<any>) {
+  if (!path.isCallExpression(path.node)) return false;
+
+  const name = path.node.callee.loc?.identifierName
+  
+  return name === "defineStyles"
+}
+
+export function isDefineVarCall(path: NodePath<any>) {
+
+  if (!path.isCallExpression(path.node)) return false;
+
+  const name = path.node.callee.loc?.identifierName
+  
+  return name === "defineVar"
+}

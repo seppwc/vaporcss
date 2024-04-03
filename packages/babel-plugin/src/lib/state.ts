@@ -1,23 +1,54 @@
 import { PluginPass } from "@babel/core";
+import { VaporPluginOptions } from "..";
+import { merge } from "./utils";
 
 type vaporRuleset = { vaporcss: { rules: Array<[string, string]> } };
 
-const validImports = ["defineStyles", "defineVars"];
+const validImports = ["defineStyles", "defineVar"];
+
+
+const defaultOptions:VaporPluginOptions = {
+  nesting: {
+    enabled: false,
+    depth: 1,
+    atomic: false
+  },
+  pseudo: true,
+  env: process.env.NODE_ENV as any ?? "production"
+}
 
 export class StateManager {
 
   private _errors: string[] = []
   private _imports: string[] = []
+  private options: VaporPluginOptions
 
-  constructor(private _state: PluginPass) {
+  constructor(private _state: PluginPass, options: Partial<VaporPluginOptions>) {
+    this.options = defaultOptions
     this._state.file.metadata = {
       ...this._state.file.metadata,
       vaporcss: {
+        options: {},
         rules: [],
       },
     };
+
+    this.setOptions(options)
   }
 
+  setOptions(options: VaporPluginOptions) {
+   this.options = merge(defaultOptions, options);
+
+   (this._state.file.metadata as any).vaporcss.options = this.options  
+  }
+
+  get filename() {
+    return this._state.file.opts.filename?.split('/').slice(-2).join('/')
+  }
+
+  getOptions(): VaporPluginOptions{
+    return this.options
+  }
 
   getErrors(): string[] {
     return this._errors
@@ -27,6 +58,9 @@ export class StateManager {
     this._errors.push(error)
   }
 
+  get imports(): string[] {
+    return this._imports
+  }
 
   setImport(importType: string) {
     if(this.hasImport(importType)) return

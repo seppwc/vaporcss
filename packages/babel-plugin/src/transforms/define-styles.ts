@@ -16,24 +16,21 @@ export function parseDefineStyles(
 
   const r = {} as any;
 
+  /**
+   * loop over each defined classname in the style object
+   * and generate rules and classnames for each
+   */
   for (const clsName in plainObject) {
     const c: string[] = [clsName];
 
     r[clsName] = c;
 
-    for (const property in plainObject[clsName]) {
-      const value = plainObject[clsName][property];
+    const rules = plainObjectToRules(plainObject[clsName])
 
-      const key = kebabize(property);
-      const valueString = String(value);
+    for (const rule of rules) {
+      if(!state.hasRule(rule[0])) state.addRule(rule);
 
-      const h = `vpr-${hash(key, valueString)}`;
-
-      if (!state.hasRule(h)) {
-        state.addRule([h, `.${h}{${key}: ${valueString};}`]);
-      }
-
-      c.push(h);
+      c.push(rule[0]);
     }
 
     r[clsName] = c.join(" ");
@@ -47,6 +44,34 @@ export function parseDefineStyles(
 
 }
 
+
+/**
+ * 
+ * @param plainObject 
+ * @param state 
+ * @description parses a plain CSS in JS object and creates CSS definitions which are added to states rule list and returns rules tuple [classname, cssrule]
+ */
+function plainObjectToRules(plainObject: Record<any, any>): [string,string][]{
+  let s:[string,string][] = []
+
+  for (const property in plainObject) {
+    const value = plainObject[property];
+
+    const key = kebabize(property);
+    const valueString = String(value);
+
+    const h = `vpr-${hash(key, valueString)}`;
+
+    s.push([h, `.${h}{${key}: ${valueString};}`])
+  }
+
+  return s
+}
+
+
+/**
+ * tranverse tree and create a plainObject from the ast
+ */
 function parseStylesIntoPlainObject(
   path: NodePath<t.ObjectExpression>,
   state: StateManager
@@ -63,6 +88,10 @@ function parseStylesIntoPlainObject(
   return obj;
 }
 
+
+/**
+ * Recursively evaluate ast object build object short at array or primative
+ */
 function evaluate(path: NodePath<any>, state:StateManager): any {
   const obj: Record<string, any> = {};
 
@@ -96,4 +125,4 @@ function evaluate(path: NodePath<any>, state:StateManager): any {
   return obj;
 }
 
-export function transformDefineStyles() {}
+
