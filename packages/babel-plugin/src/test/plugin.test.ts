@@ -117,8 +117,8 @@ describe("Babel Plugin", () => {
     });
   });
 
-  describe("defineVars", () => {
-    it("should transform basic defineVars call as value", () => {
+  describe("defineVar", () => {
+    it("should transform basic defineVar call as value", () => {
       const res = transform(`
         import { defineVar, defineStyles } from 'vaporcss'
 
@@ -143,7 +143,7 @@ describe("Babel Plugin", () => {
         `)
     });
 
-    it("should transform basic defineVars call as key", () => {
+    it("should transform basic defineVar call as key", () => {
       const res = transform(`
         import { defineVar, defineStyles } from 'vaporcss'
 
