@@ -41,9 +41,9 @@ async function runVaporCSS(file?: string, options: any = {}) {
         const { css, js } = await runVaporCSS();
 
         expect(css).toMatchInlineSnapshot(`
-        ".vpr-629cc13{background: red;}
-        .vpr-100c70e3{color: white;}
-        .vpr-2a9e0b7{background: indigo;}"
+        ".vpr-629cc13{background:red;}
+        .vpr-100c70e3{color:white;}
+        .vpr-2a9e0b7{background:indigo;}"
         `)
 
 
@@ -63,11 +63,11 @@ async function runVaporCSS(file?: string, options: any = {}) {
       const { css, js } = await runVaporCSS("fixtures/multiple-calls.js");
 
       expect(css).toMatchInlineSnapshot(`
-      ".vpr-629cc13{background: red;}
-      .vpr-100c70e3{color: white;}
-      .vpr-2a9e0b7{background: indigo;}
-      .vpr-a2a26b3{background: blue;}
-      .vpr-c3a1782{color: red;}"
+      ".vpr-629cc13{background:red;}
+      .vpr-100c70e3{color:white;}
+      .vpr-2a9e0b7{background:indigo;}
+      .vpr-a2a26b3{background:blue;}
+      .vpr-c3a1782{color:red;}"
       `)
 
 

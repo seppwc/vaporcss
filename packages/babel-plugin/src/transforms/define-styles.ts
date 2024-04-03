@@ -60,11 +60,20 @@ function plainObjectToRules(plainObject: Record<any, any>): [string,string][]{
     const value = plainObject[property];
 
     const key = kebabize(property);
-    const valueString = String(value);
 
-    const h = `vpr-${hash(key, valueString)}`;
+    let body = ""
 
-    s.push([h, `.${h}{${key}: ${valueString};}`])
+    if(Array.isArray(value)){
+      for(let i of value) {
+        body += `${key}:${i};`
+      }
+    } else {
+      body += `${key}:${String(value)};`
+    }
+
+    const h = `vpr-${hash(key, String(value))}`;
+
+    s.push([h, `.${h}{${body}}`])
   }
 
   return s
@@ -104,7 +113,7 @@ function evaluate(path: NodePath<any>, state:StateManager): any {
 
   if (path.isArrayExpression()) {
     const elements = path.get("elements");
-    return elements.map((e)=>evaluate(e, state));
+    return elements.map((e)=>evaluate(e, state)).reverse()
   }
 
   if (path.isObjectExpression()) {

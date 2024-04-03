@@ -50,8 +50,8 @@ describe("Babel Plugin", () => {
       expect(res.rules).to.have.length(2);
       expect(res.rules[0][0]).to.equal("vpr-43a5883");
       expect(res.rules[1][0]).to.equal("vpr-100c70e3");
-      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color: red;}");
-      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color: white;}");
+      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color:red;}");
+      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color:white;}");
     });
 
     it("should transform basic defineStyles call from namespace import", () => {
@@ -81,8 +81,8 @@ describe("Babel Plugin", () => {
       expect(res.rules).to.have.length(2);
       expect(res.rules[0][0]).to.equal("vpr-43a5883");
       expect(res.rules[1][0]).to.equal("vpr-100c70e3");
-      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color: red;}");
-      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color: white;}");
+      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color:red;}");
+      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color:white;}");
     });
 
     it("should transform basic defineStyles call from remapped named import import", () => {
@@ -112,8 +112,35 @@ describe("Babel Plugin", () => {
       expect(res.rules).to.have.length(2);
       expect(res.rules[0][0]).to.equal("vpr-43a5883");
       expect(res.rules[1][0]).to.equal("vpr-100c70e3");
-      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color: red;}");
-      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color: white;}");
+      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color:red;}");
+      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color:white;}");
+    });
+
+    it("should transform array of fallback values", () => {
+      const res = transform(`
+        import { defineStyles } from 'vaporcss'
+
+        const styles = defineStyles({
+            container: {
+              textWrap: ["pretty", "balance"],
+            },
+          
+        })
+    `);
+
+      expect(res.code).to.not.equal(undefined);
+
+      expect(res.code).toMatchInlineSnapshot(`
+      "const styles = {
+        container: "container vpr-b6418af"
+      };"
+    `);
+
+      expect(res.rules).to.have.length(1);
+      expect(res.rules[0][0]).to.equal("vpr-b6418af");
+
+      expect(res.rules[0][1]).to.equal(".vpr-b6418af{text-wrap:balance;text-wrap:pretty;}");
+
     });
   });
 
@@ -133,7 +160,7 @@ describe("Babel Plugin", () => {
     `);
 
       expect(res.rules[0][1]).toBe(
-        ".vpr-88c0aa6{background-color: var(--vcp-e43df11,red);}"
+        ".vpr-88c0aa6{background-color:var(--vcp-e43df11,red);}"
       );
 
       expect(res.code).toMatchInlineSnapshot(`
@@ -158,7 +185,7 @@ describe("Babel Plugin", () => {
     `);
 
       expect(res.rules[0][1]).toBe(
-        ".vpr-75ccee{--vcp-e43df11: blue;}"
+        ".vpr-75ccee{--vcp-e43df11:blue;}"
       );
 
       expect(res.code).toMatchInlineSnapshot(`
