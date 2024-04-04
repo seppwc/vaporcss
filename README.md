@@ -9,15 +9,26 @@
 
 
 ### Installation
+
+installation requires the package `vaporcss` and the most relevant build step plugin for your project, these can be installed as DevDependancies
+
 ```bash
-npm install -D vaporcss @vaporcss/babel-plugin
-
-yarn add -D vaporcss @vaporcss/babel-plugin
-
-pnpm add -D vaporcss @vaporcss/babel-plugin
+npm install -D vaporcss <ADDITIONAL PLUGIN>
+// or
+ yarn add -D vaporcss <ADDITIONAL PLUGIN>
+// or 
+pnpm add -D vaporcss <ADDITIONAL PLUGIN>
 ```
 
+Plugins:
 
+`@vaporcss/babel-plugin`
+`@vaporcss/rollup-plugin` 
+`@vaporcss/vite-plugin` // NOT YET AVAILABLE
+`@vaporcss/next-plugin`
+
+
+#### Basic Usage
 
 ```typescript
 import { defineStyles } from 'vaporcss'
@@ -72,4 +83,34 @@ function MyComponent(){
     .a-1fj292{background: #232322;}
     .a-f22233rf{ color: white;}
     .a-2rf22f2{ background: indigo;}
+```
+
+
+
+### Plugin Note:
+
+`@vaporcss/babel-plugin` has no 'bundle' step for the css due to the nature of babel so this will need to be handled by yourself if using babel directly
+
+example:
+```typescript
+    const result = await transformAsync(inputCode, {
+        babelrc: false,
+        filename: currentFileName,
+        ...otherBabelOptions,
+        plugins: [...plugins, [VaporCSSPlugin, {...vaporOptions}]],
+      });
+
+    const rulesFromFile = result.metadata.vaporcss.rules
+
+    //store the rules in some global variable across files
+    allCSSRules.push(rulesFromFile)
+
+    //later once all files processed
+    const rules = Object.values(allCSSRules).flat();
+
+    const css = Array.from(new Set(rules.map((rule) => rule[1]))).join('\n');
+
+    const fs = require('node:fs/promises'); 
+    fs.writeFile('./vapor.css', css)
+
 ```
