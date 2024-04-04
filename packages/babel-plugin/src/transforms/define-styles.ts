@@ -2,6 +2,7 @@ import { StateManager } from "../lib/state";
 import * as t from "@babel/types";
 import type { NodePath } from "@babel/core";
 import { hash, kebabize } from "../lib/utils";
+import { isObject } from "../lib/utils";
 
 export function parseDefineStyles(
   path: NodePath<t.CallExpression>,
@@ -53,11 +54,17 @@ export function parseDefineStyles(
  * @param state 
  * @description parses a plain CSS in JS object and creates CSS definitions which are added to states rule list and returns rules tuple [classname, cssrule]
  */
-function plainObjectToRules(plainObject: Record<any, any>): [string,string][]{
+function plainObjectToRules(plainObject: Record<any, any>, selector: string = ''): [string,string][]{
   let s:[string,string][] = []
 
   for (const property in plainObject) {
     const value = plainObject[property];
+
+    if(isObject(value) && !Array.isArray(value)){
+      selector += property.replace('&', '')
+      s.push(...plainObjectToRules(value, selector))
+      continue
+    }
 
     const key = kebabize(property);
 
@@ -73,7 +80,7 @@ function plainObjectToRules(plainObject: Record<any, any>): [string,string][]{
 
     const h = `vpr-${hash(key, String(value))}`;
 
-    s.push([h, `.${h}{${body}}`])
+    s.push([h, `.${h}${selector}{${body}}`.replace('&', '')])
   }
 
   return s

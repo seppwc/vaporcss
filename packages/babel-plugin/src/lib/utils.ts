@@ -38,7 +38,7 @@ export function generateCSSRule(
   return `.${tag}{${kebabize(key)}: ${value};}`;
 }
 
-const isObject = (o: unknown): o is Record<any, any> => typeof o === "object";
+export const isObject = (o: unknown): o is Record<any, any> => o === Object(o);
 
 export function merge(a: any, b: any) {
   const clone = structuredClone(a);
@@ -83,3 +83,6 @@ export function isDefineVarCall(path: NodePath<any>, state: StateManager) {
   
   return name === "defineVar"
 }
+
+
+

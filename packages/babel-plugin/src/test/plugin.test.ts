@@ -139,8 +139,66 @@ describe("Babel Plugin", () => {
       expect(res.rules).to.have.length(1);
       expect(res.rules[0][0]).to.equal("vpr-b6418af");
 
-      expect(res.rules[0][1]).to.equal(".vpr-b6418af{text-wrap:balance;text-wrap:pretty;}");
+      expect(res.rules[0][1]).to.equal(
+        ".vpr-b6418af{text-wrap:balance;text-wrap:pretty;}"
+      );
+    });
 
+    it("should support psedo classes and elements", () => {
+      const res = transform(`
+        import { defineStyles } from 'vaporcss'
+
+        const styles = defineStyles({
+            container: {
+              background: "red",
+              ":hover": {
+                background: "blue"
+              },
+            },
+          
+        })
+    `);
+
+      expect(res.code).toMatchInlineSnapshot(`
+      "const styles = {
+        container: "container vpr-629cc13 vpr-a2a26b3"
+      };"`);
+      expect(res.rules).toHaveLength(2);
+      expect(res.rules[0][0]).to.equal("vpr-629cc13");
+      expect(res.rules[0][1]).to.equal(".vpr-629cc13{background:red;}");
+
+      expect(res.rules[1][0]).to.equal("vpr-a2a26b3");
+      expect(res.rules[1][1]).to.equal(".vpr-a2a26b3:hover{background:blue;}");
+    });
+
+
+
+    // THIS NEEDS TO BE PUT BEHIND A COMPLIER OPTION AS THE RESULT OUTPUT PERF IS NOT BRILLIANT, SHOULD PROMOTE NOT DEEPLY NESTING CLASSES
+    it("should support nesting", () => {
+      const res = transform(`
+        import { defineStyles } from 'vaporcss'
+
+        const styles = defineStyles({
+            container: {
+              background: "red",
+              "& div": {
+                background: "blue"
+              },
+            },
+          
+        })
+    `);
+
+      expect(res.code).toMatchInlineSnapshot(`
+      "const styles = {
+        container: "container vpr-629cc13 vpr-a2a26b3"
+      };"`);
+      expect(res.rules).toHaveLength(2);
+      expect(res.rules[0][0]).to.equal("vpr-629cc13");
+      expect(res.rules[0][1]).to.equal(".vpr-629cc13{background:red;}");
+
+      expect(res.rules[1][0]).to.equal("vpr-a2a26b3");
+      expect(res.rules[1][1]).to.equal(".vpr-a2a26b3 div{background:blue;}");
     });
   });
 
@@ -167,7 +225,7 @@ describe("Babel Plugin", () => {
         "const styles = {
           container: "container vpr-88c0aa6"
         };"
-        `)
+        `);
     });
 
     it("should transform basic defineVar call as key", () => {
@@ -184,15 +242,13 @@ describe("Babel Plugin", () => {
         })
     `);
 
-      expect(res.rules[0][1]).toBe(
-        ".vpr-75ccee{--vcp-e43df11:blue;}"
-      );
+      expect(res.rules[0][1]).toBe(".vpr-75ccee{--vcp-e43df11:blue;}");
 
       expect(res.code).toMatchInlineSnapshot(`
         "const styles = {
           container: "container vpr-75ccee"
         };"
-        `)
+        `);
     });
 
     it("should transform other references to key string", () => {
@@ -204,15 +260,13 @@ describe("Babel Plugin", () => {
         color ? true : false
     `);
 
-      expect(res.rules).toHaveLength(0)
+      expect(res.rules).toHaveLength(0);
 
       expect(res.code).toMatchInlineSnapshot(`
         ""--vcp-e43df11" ? true : false;"
-        `)
+        `);
     });
   });
-
-  
 
   describe("options", () => {
     it("should accept options", () => {
