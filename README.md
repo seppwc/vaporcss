@@ -30,7 +30,7 @@ Plugins:
 
 #### Basic Usage
 
-```typescript
+```tsx
 import { defineStyles } from 'vaporcss'
 
 const styles = defineStyles({

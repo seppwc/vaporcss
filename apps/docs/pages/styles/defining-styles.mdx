@@ -1,0 +1,53 @@
+import { Tabs } from 'nextra/components'
+
+## `defineStyles`
+
+<Tabs items={[ 'input', 'js-output','css-output']}>
+  <Tabs.Tab>  
+```tsx
+import { defineStyles } from 'vaporcss'
+
+const styles = defineStyles({
+    container: {
+        background: "#232322",
+        color: "white"
+    },
+    button: {
+        background: "indigo",
+        color: "white"
+    }
+})
+
+
+html`
+    <div class="${styles.container}">
+        <h1>Hi VaporCSS</h1>
+        <button class="${styles.button}">>click me</button>
+    </div>
+`
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```tsx
+const styles = {
+    container: "container a-1fj292 a-f22233rf",
+    button: "button a-2rf22f2 a-f22233rf"
+}
+
+html`
+    <div class="${styles.container}">
+        <h1>Hi VaporCSS</h1>
+        <button class="${styles.button}">>click me</button>
+    </div>
+`
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```css
+.a-1fj292{background:#232322;}
+.a-f22233rf{color:white;}
+.a-2rf22f2{background:indigo;}
+```
+
+  </Tabs.Tab>
+</Tabs>

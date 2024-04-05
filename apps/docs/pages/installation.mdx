@@ -1,0 +1,84 @@
+import { Tabs } from 'nextra/components'
+
+
+
+# Installation
+
+## Basics
+
+As Vapor runs purely at build time all packages can be installed as `devDepandancies` using `--save-dev / -D` flags, 
+and nothing except the built css and the transformed class definitions in your javascript files will be included in your bundle.
+
+
+<br/>
+we include the `vaporcss` package which is mainly used for typings during development.
+
+ 
+<Tabs items={[ 'npm', 'yarn','pnpm']}>
+  <Tabs.Tab>  
+  ```bash 
+    npm install --save-dev vaporcss
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+  ```bash 
+    yarn add --save-dev vaporcss
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+  ```bash 
+    pnpm add --save-dev vaporcss
+```
+  </Tabs.Tab>
+</Tabs>
+
+
+
+## Build Plugin
+
+We include different abstractions of Vapor for the main difference build systems and bundlers developers may use as plugins for those ecosystems.
+
+### Babel
+
+<Tabs items={[ 'npm', 'yarn','pnpm']}>
+  <Tabs.Tab>  
+  ```bash 
+    npm install --save-dev @vaporcss/babel-plugin
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+  ```bash 
+    yarn add --save-dev @vaporcss/babel-plugin
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+  ```bash 
+    pnpm add --save-dev @vaporcss/babel-plugin
+```
+  </Tabs.Tab>
+</Tabs>
+
+
+NB: `Babel` is the basic abstraction that Vapor is built upon. Due to the nature of Babel being a transpiler and not a bundler, no CSS files is actually outputted from this Plugin,
+and instead we would suggest using one of the Build system plugins that work as a layout over the babel plugin and output a css file.
+
+### Rollup
+
+
+<Tabs items={[ 'npm', 'yarn','pnpm']}>
+  <Tabs.Tab>  
+  ```bash 
+    npm install --save-dev @vaporcss/rollup-plugin
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+  ```bash 
+    yarn add --save-dev @vaporcss/rollup-plugin
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+  ```bash 
+    pnpm add --save-dev @vaporcss/rollup-plugin
+```
+  </Tabs.Tab>
+</Tabs>
