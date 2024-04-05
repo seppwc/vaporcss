@@ -1,4 +1,4 @@
-<img style="display:flex; margin: 0 auto 0;"  src="https://gist.githubusercontent.com/Phl3bas/d62812437aae55752f86638d39a268db/raw/4552769b167eb696b49c27f38a521f3b99e42918/vaporcss-logo.svg" onerror="this.style.display = 'none';">
+<img style="display:flex; margin: 0 auto 0;"  src="/.github/logo.svg" onerror="this.style.display = 'none';">
 
  <h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Fully Typesafe CSS-in-JS solution that compiles away to Atomic CSS Classes</h5>
 
