@@ -1,29 +1,12 @@
 {
-  "index": {
-    "title": "Introduction",
-    "href": "/",
-    "theme": {
-      "breadcrumb": false
-      
-    }
-  },
-  "installation": "Installation",
-  "styles": "Styling",
-  "themes": "Theming",
-  "Documentation": {
-    "title": "Documentation",
-    "type": "page",
-    "href": "/"
-  },
+    "docs": {
+      "title": "Documentation",
+      "type": "page",
+      "href": "docs"
+    },
   "playground": {
     "title": "Playground",
     "type": "page",
     "href": "playground"
-  },
-  "contact": {
-    "title": "Contact ↗",
-    "type": "page",
-    "href": "https://twitter.com/seppcodes",
-    "newWindow": true
   }
 }

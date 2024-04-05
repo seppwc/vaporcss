@@ -1,0 +1,17 @@
+{
+  "index": {
+    "title": "Introduction",
+    "theme": {
+      "breadcrumb": false
+    }
+  },
+  "installation": {
+    "title": "Installation",
+    "theme": {
+      "breadcrumb": false
+    }
+  },
+  "styles": "Styling",
+  "themes": "Theming"
+
+}

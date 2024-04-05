@@ -9,10 +9,9 @@ async function runVaporCSS(file?: string, options: any = {}) {
 
     // Configure a rollup bundle
     const bundle = await rollup({
-    
       input: path.resolve(__dirname, file),
       plugins: [
-        VaporCSSPlugin({ ...options }),
+        VaporCSSPlugin(),
       ],
     });
 

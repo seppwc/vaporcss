@@ -7,9 +7,10 @@ const req = createRequire(import.meta.url);
 const pkg = req("./package.json");
 
 const externals = new Set([
-  ...Object.keys(pkg?.peerDependencies ?? []),
-  ...Object.keys(pkg.dependencies),
+  ...Object.keys(pkg?.peerDependencies ?? {}),
+  ...Object.keys(pkg?.dependencies ?? {}),
 ]);
+
 
 export default defineConfig({
   input: "src/index.ts",
@@ -17,16 +18,9 @@ export default defineConfig({
   external(id) {
     return externals.has(id);
   },
-  output: [
-    {
-      format: "cjs",
-      file: "dist/index.cjs",
-      plugins: [flatDts()],
-    },
-    {
-      format: "esm",
-      file: "dist/index.js",
-      plugins: [flatDts()],
-    },
-  ],
+  output: {
+    format: "esm",
+    file: "dist/index.js",
+    plugins: [flatDts()],
+  }
 });

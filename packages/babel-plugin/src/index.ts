@@ -3,7 +3,7 @@ import { StateManager } from "./lib/state";
 import { parseDefineStyles } from "./transforms/define-styles";
 import { parseDefineVars } from "./transforms/define-vars";
 import { handleImports } from "./transforms/imports";
-import {isDefineStylesCall, isDefineVarCall} from './lib/utils'
+import { isDefineStylesCall, isDefineVarCall } from "./lib/utils";
 
 interface VaporPluginNestingOptions {
   enabled?: boolean;
@@ -12,13 +12,12 @@ interface VaporPluginNestingOptions {
 }
 
 export interface VaporPluginOptions {
-  env?: "development" | "production" | "test" | "staging"
-  pseudo?: boolean,
+  env?: "development" | "production" | "test" | "staging";
+  pseudo?: boolean;
   nesting?: VaporPluginNestingOptions;
 }
 
 export default declare((babel, options: VaporPluginOptions) => {
-
   let state: StateManager;
   return {
     name: "@vaporcss/babel-plugin",
@@ -26,20 +25,26 @@ export default declare((babel, options: VaporPluginOptions) => {
       Program: {
         enter(path, _state) {
           state = new StateManager(_state, options);
-       
+
           path.traverse({
             ImportDeclaration(path, _state) {
               handleImports(path, state);
             },
-            CallExpression(p) {
-              if(state.hasImport('defineVar') && isDefineVarCall(p,state)) parseDefineVars(p, state)
+          })
 
-              if(state.hasImport("defineStyles") && isDefineStylesCall(p, state)) parseDefineStyles(p, state);
+
+          path.traverse({
+            CallExpression(p) {
+              // if (state.hasImport("defineVar") && isDefineVarCall(p, state))
+                //parseDefineVars(p, state);
+
+              // if (
+                // state.hasImport("defineStyles") &&
+                // isDefineStylesCall(p, state)
+              // )
+                parseDefineStyles(p, state);
             },
           });
-        },
-        exit(node) {
-          // console.log(node)
         },
       },
     },

@@ -7,8 +7,8 @@ const req = createRequire(import.meta.url);
 const pkg = req('./package.json');
 
 const externals = new Set([
-  ...Object.keys(pkg?.peerDependencies ?? []),
-  ...Object.keys(pkg.dependencies),
+  ...Object.keys(pkg?.peerDependencies ?? {}),
+  ...Object.keys(pkg?.dependencies ?? {}),
 ]);
 
 export default defineConfig({
