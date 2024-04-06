@@ -30,18 +30,17 @@ export default declare((babel, options: VaporPluginOptions) => {
             ImportDeclaration(path, _state) {
               handleImports(path, state);
             },
-          })
-
+          });
 
           path.traverse({
             CallExpression(p) {
-              // if (state.hasImport("defineVar") && isDefineVarCall(p, state))
-                //parseDefineVars(p, state);
+              if (state.hasImport("defineVar") && isDefineVarCall(p, state))
+                parseDefineVars(p, state);
 
-              // if (
-                // state.hasImport("defineStyles") &&
-                // isDefineStylesCall(p, state)
-              // )
+              if (
+                state.hasImport("defineStyles") &&
+                isDefineStylesCall(p, state)
+              )
                 parseDefineStyles(p, state);
             },
           });

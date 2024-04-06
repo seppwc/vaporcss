@@ -37,6 +37,8 @@
     "@vaporcss/typescript-config": "workspace:*",
     "eslint": "^8.57.0",
     "rollup": "^4.12.0",
+    "rollup-plugin-flat-dts": "^2.6.0",
+    "rollup-plugin-typescript2": "^0.36.0",
     "tslib": "^2.6.2",
     "typescript": "^5.3.3"
   },

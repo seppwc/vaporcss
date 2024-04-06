@@ -15,20 +15,30 @@ export default function VaporRollupPlugin():Plugin {
     buildStart() {
       StyleRules = {};
     },
-    generateBundle(this: PluginContext, options) {
+    generateBundle(this: PluginContext, options, bundle): any {
       const rules: Array<any> = Object.values(StyleRules).flat();
 
       if (rules.length == 0) return;
 
       const css = Array.from(new Set(rules.map((rule) => rule[1]))).join("\n");
 
-
-
-     console.log(this.emitFile({
-        fileName: "vapor.css",
+     this.emitFile({
+        fileName,
         source: css,
         type: "asset",
-      }))
+      
+      })
+
+      const fn = Object.values(bundle).find((v)=> v.type === 'chunk' && v.isEntry)?.fileName ?? ''
+      
+      
+ //@ts-ignore
+      if(bundle[fn].type === 'chunk' && bundle[fn].isEntry && bundle[fn].code){
+         //@ts-ignore
+        bundle[fn].code = `import './${fileName}'\n` + bundle[fn].code
+      }
+
+      return bundle
     },
     shouldTransformCachedModule({ id, meta }: { id: string; meta: any }) {
       StyleRules[id] = meta.vaporcss.rules;

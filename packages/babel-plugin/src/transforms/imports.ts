@@ -6,7 +6,7 @@ export function handleImports(
   path: NodePath<t.ImportDeclaration>,
   state: StateManager
 ) {
-  if (path.node.source.value !== "vaporcss") return path.stop();
+  if (path.node.source.value !== "vaporcss") return path.skip();
   const importSpecifiers = path.get("specifiers");
 
   for (const importSpecifier of importSpecifiers) {

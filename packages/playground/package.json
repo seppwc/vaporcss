@@ -2,12 +2,9 @@
   "name": "@vaporcss/playground",
   "version": "0.0.0",
   "type": "module",
-  "exports": {
-    "./playground": {
-      "types": "./playground.tsx",
-      "default": "./dist/playground.js"
-    }
-  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "lint": "eslint *.ts*",
     "build": "rollup --config",

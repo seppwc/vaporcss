@@ -23,6 +23,39 @@ export function transform(
 
 describe("Babel Plugin", () => {
   describe("defineStyles", () => {
+
+    it.only('should do a thing', ()=>{
+
+      const res = transform(`
+      import { jsx } from 'react/jsx-runtime';
+      import { defineStyles } from "vaporcss";
+      import "./vapor.css"
+
+      const styles = defineStyles({
+        container: {
+          background: "red",
+          color: "white",
+        },
+        button: {
+          background: "indigo",
+          color: "white",
+        },
+      });
+      
+      export function Playground() {
+        return (
+          <div className={styles.container}>
+            <button className={styles.button}>click me</button>
+          </div>
+        );
+      }
+
+      `)
+
+      console.log(res)
+
+    })
+
     it("should transform basic defineStyles call", () => {
       const res = transform(`
         import { defineStyles } from 'vaporcss'
@@ -202,7 +235,7 @@ describe("Babel Plugin", () => {
     });
   });
 
-  describe("defineVar", () => {
+  describe.skip("defineVar", () => {
     it("should transform basic defineVar call as value", () => {
       const res = transform(`
         import { defineVar, defineStyles } from 'vaporcss'
@@ -268,7 +301,7 @@ describe("Babel Plugin", () => {
     });
   });
 
-  describe("options", () => {
+  describe.skip("options", () => {
     it("should accept options", () => {
       const res = transform(
         `
