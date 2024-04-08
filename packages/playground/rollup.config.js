@@ -23,7 +23,7 @@ export default defineConfig({
     {
       format: "esm",
       file: "dist/index.js",
-      plugins: [flatDts({'lib': 'dom'})],
+      plugins: [flatDts({'lib': 'dom', })],
     },
   ],
 });

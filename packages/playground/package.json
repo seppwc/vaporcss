@@ -5,7 +5,7 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports":{
+  "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "require": "./dist/index.js",
@@ -20,6 +20,8 @@
   },
   "devDependencies": {
     "@rollup/plugin-typescript": "^11.1.6",
+    "@types/babel-plugin-syntax-jsx": "^6.18.2",
+    "@types/babel__standalone": "^7.1.7",
     "@types/react": "^18.2.61",
     "@types/react-dom": "^18.2.19",
     "@vaporcss/eslint-config": "workspace:*",
@@ -32,5 +34,12 @@
     "rollup-plugin-vapor": "workspace:*",
     "typescript": "^5.3.3",
     "vaporcss": "workspace:*"
+  },
+  "dependencies": {
+    "@babel/plugin-syntax-jsx": "^7.24.1",
+    "@babel/standalone": "^7.24.4",
+    "@monaco-editor/react": "^4.6.0",
+    "@vaporcss/babel-plugin": "workspace:*",
+    "react-live": "^4.1.6"
   }
 }

@@ -1,9 +1,9 @@
 {
-    "docs": {
-      "title": "Documentation",
-      "type": "page",
-      "href": "docs"
-    },
+  "docs": {
+    "title": "Documentation",
+    "type": "page",
+    "href": "docs"
+  },
   "playground": {
     "title": "Playground",
     "type": "page",
