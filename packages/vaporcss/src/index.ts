@@ -9,7 +9,8 @@ type VaporPropertyBase =
 type VaporProperty =
   | VaporPropertyBase
   | { [P in CSS.SimplePseudos]?: VaporPropertyBase }
-  | { [A in CSS.AdvancedPseudos]?: VaporPropertyBase };
+  | { [A in CSS.AdvancedPseudos]?: VaporPropertyBase }
+  | Record<`&${string}`, VaporPropertyBase>
 
 type VaporStyles<C extends string> = Record<C, VaporProperty>;
 
@@ -32,3 +33,5 @@ export function defineTheme() {
 }
 
 export const theme = {} satisfies Theme;
+
+

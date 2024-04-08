@@ -5,6 +5,14 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports":{
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "import": "./dist/index.js"
+    },
+    "./css": "./dist/vapor.css"
+  },
   "scripts": {
     "lint": "eslint *.ts*",
     "build": "rollup --config",

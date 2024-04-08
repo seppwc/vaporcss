@@ -2,19 +2,22 @@ import { defineStyles } from "vaporcss";
 
 const styles = defineStyles({
   container: {
+    display: "flex",
+    height: "100vh",
     background: "red",
     color: "white",
   },
-  button: {
-    background: "indigo",
-    color: "white",
+  window: {
+    flex: 1,
+    background: "lightslategrey",
   },
 });
 
 export function Playground() {
   return (
     <div className={styles.container}>
-      <button className={styles.button}>click me</button>
+      <div className={styles.window}>one</div>
+      <div className={styles.window}>two</div>
     </div>
   );
 }

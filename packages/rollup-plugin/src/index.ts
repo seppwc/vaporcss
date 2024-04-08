@@ -29,16 +29,6 @@ export default function VaporRollupPlugin():Plugin {
       
       })
 
-      const fn = Object.values(bundle).find((v)=> v.type === 'chunk' && v.isEntry)?.fileName ?? ''
-      
-      
- //@ts-ignore
-      if(bundle[fn].type === 'chunk' && bundle[fn].isEntry && bundle[fn].code){
-         //@ts-ignore
-        bundle[fn].code = `import './${fileName}'\n` + bundle[fn].code
-      }
-
-      return bundle
     },
     shouldTransformCachedModule({ id, meta }: { id: string; meta: any }) {
       StyleRules[id] = meta.vaporcss.rules;
