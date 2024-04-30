@@ -1,45 +1,46 @@
 {
   "name": "@vaporcss/playground",
+  "private": true,
   "version": "0.0.0",
   "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "require": "./dist/index.js",
-      "import": "./dist/index.js"
-    },
-    "./css": "./dist/vapor.css"
-  },
-  "scripts": {
-    "lint": "eslint *.ts*",
-    "build": "rollup --config",
-    "dev": "pnpm build --watch"
+      "require": "./dist/playground.cjs",
+      "import": "./dist/playground.js"
+    }
   },
   "devDependencies": {
-    "@rollup/plugin-typescript": "^11.1.6",
-    "@types/babel-plugin-syntax-jsx": "^6.18.2",
-    "@types/babel__standalone": "^7.1.7",
-    "@types/react": "^18.2.61",
-    "@types/react-dom": "^18.2.19",
-    "@vaporcss/eslint-config": "workspace:*",
-    "@vaporcss/typescript-config": "workspace:*",
+    "@babel/core": "^7.24.3",
+    "@types/babel__core": "^7.20.5",
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "@types/rollup": "^0.54.0",
+    "@typescript-eslint/eslint-plugin": "^7.2.0",
+    "@typescript-eslint/parser": "^7.2.0",
+    "@vaporcss/babel-plugin": "workspace:0.0.1-4",
+    "@vitejs/plugin-react": "^4.2.1",
     "eslint": "^8.57.0",
-    "react": "^18.2.0",
-    "rollup": "^4.12.0",
-    "rollup-plugin-flat-dts": "^2.6.0",
-    "rollup-plugin-typescript2": "^0.36.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.6",
     "rollup-plugin-vapor": "workspace:*",
-    "typescript": "^5.3.3",
-    "vaporcss": "workspace:*"
+    "typescript": "^5.2.2",
+    "vaporcss": "workspace:*",
+    "vite": "^5.2.0",
+    "vite-plugin-inspect": "^0.8.3"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
   },
   "dependencies": {
     "@babel/plugin-syntax-jsx": "^7.24.1",
-    "@babel/standalone": "^7.24.4",
-    "@monaco-editor/react": "^4.6.0",
-    "@vaporcss/babel-plugin": "workspace:*",
-    "react-live": "^4.1.6"
+    "@monaco-editor/react": "^4.6.0"
   }
 }
