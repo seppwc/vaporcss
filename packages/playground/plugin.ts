@@ -1,9 +1,9 @@
 import { transformAsync } from "@babel/core";
-import type { Plugin, Update } from "vite";
+import type { Plugin, Update, ViteDevServer } from "vite";
 import VaporCSSPlugin from "@vaporcss/babel-plugin";
 
 const VAPOR_VIRTUAL_ID = "virtual:vapor-dev.css";
-let StyleRules: Record<string, string> = {};
+const StyleRules: Record<string, string> = {};
 
 async function compileStyles(): Promise<string> {
   return new Promise((resolve) => {
@@ -25,12 +25,14 @@ async function compileStyles(): Promise<string> {
 
 export default function Plugin(): Plugin[] {
   const importSources = ["vaporcss"];
-
+  let server: ViteDevServer
   return [
     {
       name: "vaporcss:global:transform",
       enforce: "pre",
-      configureServer(server) {
+      configureServer(_server) {
+        server = _server;
+
         server.hot.on("update", (ids: string[]) => {
           server.hot.send({
             type: "update",
@@ -42,17 +44,19 @@ export default function Plugin(): Plugin[] {
 
               if (!mod) return null;
 
+              server.reloadModule(mod)
+
               return {
                 acceptedPath: mod.url,
                 path: mod.url,
-                type: "css-update",
+                type: "js-update",
               } as Update;
             }).filter((e)=> e !== null) as Update[],
           });
         });
       },
       buildStart() {
-        StyleRules = {};
+
       },
       resolveId(id) {
         if (id === "vapor.css") {
@@ -71,7 +75,6 @@ export default function Plugin(): Plugin[] {
           return;
         }
 
-        this.addWatchFile(id);
 
         const result = await transformAsync(inputCode, {
           babelrc: false,
@@ -122,6 +125,7 @@ export default function Plugin(): Plugin[] {
           };
         }
       },
+
     },
     {
       name: "vaporcss:global:build",
