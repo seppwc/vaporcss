@@ -4,6 +4,7 @@ import { parseDefineStyles } from "./transforms/define-styles";
 import { parseDefineVars } from "./transforms/define-vars";
 import { handleImports } from "./transforms/imports";
 import { isDefineStylesCall, isDefineVarCall } from "./lib/utils";
+import { PluginObj } from "@babel/core";
 
 interface VaporPluginNestingOptions {
   enabled?: boolean;
@@ -17,7 +18,7 @@ export interface VaporPluginOptions {
   nesting?: VaporPluginNestingOptions;
 }
 
-export default declare((babel, options: VaporPluginOptions) => {
+export default declare((babel, options: VaporPluginOptions): PluginObj => {
   let state: StateManager;
   return {
     name: "@vaporcss/babel-plugin",

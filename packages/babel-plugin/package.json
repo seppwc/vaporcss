@@ -15,8 +15,8 @@
     "url": "git+https://github.com/Phl3bas/vaporcss.git"
   },
   "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
@@ -25,33 +25,31 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "require": "./dist/index.js",
-      "import": "./dist/index.cjs"
+      "require": "./dist/index.cjs",
+      "import": "./dist/index.mjs"
     }
   },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint *.ts*",
-    "build": "rollup --config",
-    "dev": "pnpm build --watch"
+    "build": "unbuild",
+    "dev": "unbuild --stub"
   },
   "devDependencies": {
-    "@babel/core": "^7.24.3",
-    "@babel/types": "^7.24.0",
+    "@babel/core": "^7.24.5",
+    "@babel/types": "^7.24.5",
     "@types/babel__core": "^7.20.5",
     "@types/babel__helper-plugin-utils": "^7.10.3",
     "@vaporcss/eslint-config": "workspace:*",
     "@vaporcss/typescript-config": "workspace:*",
     "eslint": "^8.57.0",
-    "rollup": "^4.12.0",
-    "rollup-plugin-flat-dts": "^2.6.0",
-    "rollup-plugin-typescript2": "^0.36.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.4.5",
+    "unbuild": "^2.0.0"
   },
   "dependencies": {
-    "@babel/plugin-syntax-jsx": "^7.24.1",
-    "@babel/helper-plugin-utils": "^7.24.0"
+    "@babel/helper-plugin-utils": "^7.24.5",
+    "@babel/plugin-syntax-jsx": "^7.24.1"
   },
   "keywords": [
     "vapor",

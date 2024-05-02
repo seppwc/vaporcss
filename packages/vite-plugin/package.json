@@ -1,0 +1,81 @@
+{
+  "name": "@vaporcss/plugin-vite",
+  "description": "Rollup plugin for VaposCSS: A CSS-in-JS solution that compiles away to Atomic CSS Classes",
+  "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
+  "version": "0.0.1-4",
+  "private": false,
+  "packageManager": "pnpm@8.9.0",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/Phl3bas/vaporcss#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Phl3bas/vaporcss.git"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.cjs",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "link": "pnpm link @vaporcss/babel-plugin",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint *.ts*",
+    "build": "unbuild",
+    "dev": "unbuild --stub"
+  },
+  "devDependencies": {
+    "@babel/types": "^7.24.0",
+    "@types/babel__core": "^7.20.5",
+    "@vaporcss/eslint-config": "workspace:*",
+    "@vaporcss/typescript-config": "workspace:*",
+    "eslint": "^8.57.0",
+    "tslib": "^2.6.2",
+    "typescript": "^5.4.5",
+    "unbuild": "^2.0.0",
+    "vite": "^5.2.0"
+  },
+  "dependencies": {
+    "@babel/core": "^7.24.3",
+    "@vaporcss/babel-plugin": "workspace:*"
+  },
+  "keywords": [
+    "vapor",
+    "vaporcss",
+    "rollup",
+    "rollup plugin",
+    "css-in-js",
+    "atomic css",
+    "style optimization",
+    "css converter",
+    "atomic styles",
+    "css optimization",
+    "javascript-to-css",
+    "style transformer",
+    "css-in-js converter",
+    "utility-first",
+    "tailwindcss",
+    "inline styles",
+    "css generator",
+    "performance",
+    "web development",
+    "css framework",
+    "atomic css generator",
+    "responsive design",
+    "maintainable css",
+    "modular css"
+  ]
+}
