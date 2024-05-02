@@ -22,10 +22,10 @@ pnpm add -D vaporcss <ADDITIONAL PLUGIN>
 
 Plugins:
 
-`@vaporcss/babel-plugin`
-`@vaporcss/rollup-plugin` 
-`@vaporcss/vite-plugin`
-`@vaporcss/next-plugin` // NOT YET AVAILABLE
+- `@vaporcss/babel-plugin`
+- `@vaporcss/rollup-plugin` 
+- `@vaporcss/vite-plugin`
+- `@vaporcss/next-plugin` // NOT YET AVAILABLE
 
 
 #### Basic Usage

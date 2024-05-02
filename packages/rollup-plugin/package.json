@@ -1,5 +1,5 @@
 {
-  "name": "rollup-plugin-vapor",
+  "name": "@vaporcss/rollup-plugin",
   "description": "Rollup plugin for VaposCSS: A CSS-in-JS solution that compiles away to Atomic CSS Classes",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.0.1-4",
