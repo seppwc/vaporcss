@@ -8,9 +8,6 @@ export function parseDefineStyles(
   path: NodePath<t.CallExpression>,
   state: StateManager
 ) {
-
-
-
   // we only care about the first argument
   const arg = path.get("arguments")[0];
 
