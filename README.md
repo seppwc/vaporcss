@@ -58,7 +58,7 @@ compiles to
 
 
 `js output`
-```typescript
+```tsx
 
 const styles = {
     container: "container-0 a-1fj292 a-f22233r",
