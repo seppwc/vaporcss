@@ -2,6 +2,6 @@
 /** @type {import("eslint").Linter.Config} */
 module.exports = {
   root: true,
-  extends: ["@repo/eslint-config/library.js"],
+  extends: ["@vaporcss/eslint-config/library.js"],
   ignorePattern: ["apps/**", "packages/**"],
 };

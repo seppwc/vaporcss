@@ -48,7 +48,7 @@ const styles = defineStyles({
 function MyComponent(){
     return (
         <div className={styles.container}>
-            <p>Hello Vaporjs</p>
+            <p>Hello Vaporcss</p>
             <button className={styles.button}>click me</button>
         </div>)
 }
@@ -65,12 +65,10 @@ const styles = {
     button: "button-0 a-2rf22f2 a-f22233rf"
 }
 
-
-
 function MyComponent(){
     return (
         <div className={styles.container}>
-            <p>Hello Vaporjs</p>
+            <p>Hello Vaporcss</p>
             <button className={styles.button}>click me</button>
         </div>)
 }
