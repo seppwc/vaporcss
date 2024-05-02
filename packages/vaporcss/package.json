@@ -14,34 +14,38 @@
     "type": "git",
     "url": "git+https://github.com/Phl3bas/vaporcss.git"
   },
-  "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "README.md"
   ],
   "exports": {
     ".": {
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
       "types": "./dist/index.d.ts",
-      "require": "./dist/index.js",
-      "import": "./dist/index.js"
+      "default": "./dist/index.mjs"
     }
   },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "lint": "eslint *.ts*",
-    "build": "rollup --config",
-    "dev": "pnpm build --watch"
+    "build": "unbuild",
+    "dev": "unbuild --stub"
   },
   "devDependencies": {
     "@vaporcss/eslint-config": "workspace:*",
     "@vaporcss/typescript-config": "workspace:*",
     "eslint": "^8.57.0",
-    "rollup": "^4.12.0",
-    "rollup-plugin-flat-dts": "^2.6.0",
-    "rollup-plugin-typescript2": "^0.36.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "unbuild": "^2.0.0"
   },
   "dependencies": {
     "csstype": "^3.1.3"
