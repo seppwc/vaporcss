@@ -24,8 +24,8 @@ Plugins:
 
 `@vaporcss/babel-plugin`
 `@vaporcss/rollup-plugin` 
-`@vaporcss/vite-plugin` // NOT YET AVAILABLE
-`@vaporcss/next-plugin`
+`@vaporcss/vite-plugin`
+`@vaporcss/next-plugin` // NOT YET AVAILABLE
 
 
 #### Basic Usage
@@ -61,7 +61,7 @@ compiles to
 ```typescript
 
 const styles = {
-    container: "container-0 a-1fj292 a-f22233rf",
+    container: "container-0 a-1fj292 a-f22233r",
     button: "button-0 a-2rf22f2 a-f22233rf"
 }
 
@@ -81,36 +81,6 @@ function MyComponent(){
 
 ```css
     .a-1fj292{background: #232322;}
-    .a-f22233rf{ color: white;}
-    .a-2rf22f2{ background: indigo;}
-```
-
-
-
-### Plugin Note:
-
-`@vaporcss/babel-plugin` has no 'bundle' step for the css due to the nature of babel so this will need to be handled by yourself if using babel directly
-
-example:
-```typescript
-    const result = await transformAsync(inputCode, {
-        babelrc: false,
-        filename: currentFileName,
-        ...otherBabelOptions,
-        plugins: [...plugins, [VaporCSSPlugin, {...vaporOptions}]],
-      });
-
-    const rulesFromFile = result.metadata.vaporcss.rules
-
-    //store the rules in some global variable across files
-    allCSSRules.push(rulesFromFile)
-
-    //later once all files processed
-    const rules = Object.values(allCSSRules).flat();
-
-    const css = Array.from(new Set(rules.map((rule) => rule[1]))).join('\n');
-
-    const fs = require('node:fs/promises'); 
-    fs.writeFile('./vapor.css', css)
-
+    .a-f22233r{color: white;}
+    .a-2rf22f2{background: indigo;}
 ```
