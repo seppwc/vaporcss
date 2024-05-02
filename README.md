@@ -82,3 +82,64 @@ function MyComponent(){
     .a-f22233r{color: white;}
     .a-2rf22f2{background: indigo;}
 ```
+
+
+### variables
+
+
+```tsx
+import { defineStyles, defineVar } from 'vaporcss'
+
+const primary = defineVar('red')
+
+const styles = defineStyles({
+    container: {
+        background: primary,
+        color: "white"
+    },
+    button: {
+        background: "indigo",
+        color: "white"
+    }
+})
+
+
+function MyComponent(){
+    const [toggle, setToggle] = useState(false)
+
+    return (
+        <div className={styles.container} style={{[primary]: toggle ? "green": undefined}}>
+            <p>Hello Vaporcss</p>
+            <button onclick={()=> setToggle((prev)=> !prev)} className={styles.button}>click me</button>
+        </div>)
+}
+```
+
+compiles to
+
+
+`js output`
+```tsx
+
+const styles = {
+    container: "container-0 v-asd32r2 a-f22233r",
+    button: "button-0 a-2rf22f2 a-f22233rf"
+}
+
+function MyComponent(){
+    return (
+        <div className={styles.container} style={{'--v-adad22': toggle ? "green": undefined}}>
+            <p>Hello Vaporcss</p>
+            <button className={styles.button}>click me</button>
+        </div>)
+}
+
+```
+
+`css output`
+
+```css
+    .v-asd32r2{background: var(--v-adad22, red);}
+    .a-f22233r{color: white;}
+    .a-2rf22f2{background: indigo;}
+```
