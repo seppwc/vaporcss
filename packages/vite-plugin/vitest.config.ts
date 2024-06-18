@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    name: "@vaporcss/rollup-plugin",
+    name: "@vaporcss/vite-plugin",
     environment: "node",
   },
 });

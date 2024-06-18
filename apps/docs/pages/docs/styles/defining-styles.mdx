@@ -2,8 +2,6 @@ import { Tabs } from 'nextra/components'
 
 # Defining Styles with `defineStyles`
 
-
-
 <Tabs items={[ 'input', 'js-output','css-output']}>
   <Tabs.Tab>  
 ```tsx
@@ -21,12 +19,13 @@ const styles = defineStyles({
 })
 
 
-html`
-    <div class="${styles.container}">
-        <h1>Hi VaporCSS</h1>
-        <button class="${styles.button}">>click me</button>
-    </div>
-`
+export function MyComponent(){
+    return (
+        <div className={styles.container}>
+            <p>Hello VaporCSS</p>
+            <button className={styles.button}>click me</button>
+        </div>)
+}
 ```
 </Tabs.Tab>
   <Tabs.Tab>
@@ -36,12 +35,13 @@ const styles = {
     button: "button a-2rf22f2 a-f22233rf"
 }
 
-html`
-    <div class="${styles.container}">
-        <h1>Hi VaporCSS</h1>
-        <button class="${styles.button}">>click me</button>
-    </div>
-`
+export function MyComponent(){
+    return (
+        <div className={styles.container}>
+            <p>Hello VaporCSS</p>
+            <button className={styles.button}>click me</button>
+        </div>)
+}
 ```
 </Tabs.Tab>
   <Tabs.Tab>
@@ -53,3 +53,184 @@ html`
 
   </Tabs.Tab>
 </Tabs>
+
+
+## Other features of `defineStyles`
+
+### nesting
+
+<Tabs items={[ 'input', 'js-output','css-output']}>
+  <Tabs.Tab>  
+```tsx
+import { defineStyles } from 'vaporcss'
+
+const styles = defineStyles({
+    container: {
+        background: "#232322",
+        color: "white",
+        "&:hover": {
+            background: "indigo"
+        }
+    },
+    button: {
+        background: "indigo",
+        color: "white"
+    }
+})
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```tsx
+const styles = {
+    container: "container a-1fj292 a-f22233rf a-1fj292:hover",
+    button: "button a-2rf22f2 a-f22233rf"
+}
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```css
+.a-1fj292{background:#232322;}
+.a-f22233rf{color:white;}
+.a-2rf22f2{background:indigo;}
+.a-1fj292:hover{background:indigo;}
+```
+
+  </Tabs.Tab>
+</Tabs>
+
+
+### media queries
+
+<Tabs items={[ 'input', 'js-output','css-output']}>
+  <Tabs.Tab>  
+```tsx
+import { defineStyles } from 'vaporcss'
+
+const styles = defineStyles({
+    container: {
+        background: "#232322",
+        color: "white",
+        "@media (min-width: 768px)": {
+            background: "indigo"
+        }
+    },
+    button: {
+        background: "indigo",
+        color: "white"
+    }
+})
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```tsx
+const styles = {
+    container: "container a-1fj292 a-f22233rf",
+    button: "button a-2rf22f2 a-f22233rf"
+}
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```css
+  .a-1fj292{background:#232322;}
+  .a-f22233rf{color:white;}
+  .a-2rf22f2{background:indigo;}
+  @media (min-width: 768px){.a-1fj292{background:indigo;}}
+```
+  </Tabs.Tab>
+
+</Tabs>
+
+### pseudo elements/classes
+
+<Tabs items={[ 'input', 'js-output','css-output']}>
+  <Tabs.Tab>  
+```tsx
+import { defineStyles } from 'vaporcss'
+
+const styles = defineStyles({
+    container: {
+        background: "#232322",
+        color: "white",
+        "&::before": {
+            content: "''",
+            background: "indigo"
+        }
+    },
+    button: {
+        background: "indigo",
+        color: "white",
+        "&:hover": {
+            background: "blue"
+        }
+    }
+})
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```tsx
+const styles = {
+    container: "container a-1fj292 a-f22233rf a-1fj292::before",
+    button: "button a-2rf22f2 a-f22233rf a-2rf22f2:hover"
+}
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```css
+  .a-1fj292{background:#232322;}
+  .a-f22233rf{color:white;}
+  .a-2rf22f2{background:indigo;}
+  .a-1fj292::before{content:'';background:indigo;}
+  .a-2rf22f2:hover{background:blue;}
+```
+  </Tabs.Tab>
+
+</Tabs>
+
+### keyframes
+
+<Tabs items={[ 'input', 'js-output','css-output']}>
+  <Tabs.Tab>  
+```tsx
+import { defineStyles } from 'vaporcss'
+
+const styles = defineStyles({
+    container: {
+        background: "#232322",
+        color: "white",
+        animation: {
+            name: "fade",
+            duration: "2s",
+            iterationCount: "infinite"
+        }
+    },
+    button: {
+        background: "indigo",
+        color: "white",
+        "&:hover": {
+            background: "blue"
+        }
+    }
+})
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```tsx
+const styles = {
+    container: "container a-1fj292 a-f22233rf a-1fj292::before",
+    button: "button a-2rf22f2 a-f22233rf a-2rf22f2:hover"
+}
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```css
+  .a-1fj292{background:#232322;}
+  .a-f22233rf{color:white;}
+  .a-2rf22f2{background:indigo;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  .a-1fj292{animation:fade 2s infinite;}
+  .a-2rf22f2:hover{background:blue;}
+```
+  </Tabs.Tab>
+
+</Tabs>
+

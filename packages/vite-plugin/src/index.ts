@@ -113,7 +113,6 @@ export default function VaporVitePlugin(): Plugin[] {
     {
       name: "vaporcss:global:serve",
       apply: "serve",
-      enforce: "post",
       async load(id) {
         if (id === VAPOR_VIRTUAL_ID) {
           const css = await compileStyles();
@@ -130,6 +129,28 @@ export default function VaporVitePlugin(): Plugin[] {
     {
       name: "vaporcss:global:build",
       apply: "build",
+      async generateBundle(){
+        const css = await compileStyles();
+        this.emitFile({
+          type: "asset",
+          fileName: "vapor.css",
+          source: css
+        })
+      },
+      transformIndexHtml(html){
+        return {
+          html,
+          tags: [
+            {
+              tag: "link",
+              attrs: {
+                type: "text/css",
+                src: "/vapor.css",
+              },
+            }
+          ]
+        }
+      }
     },
   ];
 }

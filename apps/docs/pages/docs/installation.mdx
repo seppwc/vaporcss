@@ -59,6 +59,12 @@ We include different abstractions of Vapor for difference build systems and bund
 </Tabs>
 
 
+```json
+{
+  "plugins": ["@vaporcss/babel-plugin"]
+}
+```
+
 NB: `Babel` is the basic abstraction that Vapor is built upon. Due to the nature of Babel being a transpiler and not a bundler, no CSS files is actually outputted from this Plugin,
 and instead we would suggest using one of the Build system plugins that work as a layout over the babel plugin and output a css file.
 
@@ -82,3 +88,47 @@ and instead we would suggest using one of the Build system plugins that work as 
 ```
   </Tabs.Tab>
 </Tabs>
+
+```javascript
+import vapor from '@vaporcss/rollup-plugin';
+
+export default {
+	input: 'src/main.js',
+	output: {
+		file: 'bundle.js',
+		format: 'cjs'
+	},
+  plugins: [vapor()]
+};
+```
+
+### Vite
+
+
+<Tabs items={[ 'npm', 'yarn','pnpm']}>
+  <Tabs.Tab>  
+  ```bash 
+    npm install --save-dev @vaporcss/vite-plugin
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+  ```bash 
+    yarn add --save-dev @vaporcss/vite-plugin
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+  ```bash 
+    pnpm add --save-dev @vaporcss/vite-plugin
+```
+  </Tabs.Tab>
+</Tabs>
+
+```javascript
+import { defineConfig } from 'vite'
+import vapor from '@vaporcss/vite-plugin'
+
+export default defineConfig({
+  // ...vite config stuff
+  plugins: [vapor()]
+})
+```

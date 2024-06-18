@@ -1,0 +1,55 @@
+import { Tabs } from 'nextra/components'
+
+# Defining css variables with `defineVar`
+
+<Tabs items={[ 'input', 'js-output','css-output']}>
+  <Tabs.Tab>  
+```tsx
+import { defineStyles, defineVar } from 'vaporcss'
+
+const primary = defineVar("indigo")
+
+const styles = defineStyles({
+    container: {
+        background: primary,
+        color: "white"
+    },
+    button: {
+        background: primary,
+    }
+})
+
+
+export function MyComponent(){
+    return (
+        <div className={styles.container}>
+            <p>Hello VaporCSS</p>
+            <button className={styles.button}>click me</button>
+        </div>)
+}
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```tsx
+const styles = {
+    container: "container a-1fj292 v-asdr123",
+    button: "button v-asdr123"
+}
+
+export function MyComponent(){
+    return (
+        <div className={styles.container}>
+            <p>Hello VaporCSS</p>
+            <button className={styles.button}>click me</button>
+        </div>)
+}
+```
+</Tabs.Tab>
+  <Tabs.Tab>
+```css
+.v-asdr123{background:var(--v-1111212, indigo);}
+.a-1fj292{color:white;}
+```
+
+  </Tabs.Tab>
+</Tabs>
