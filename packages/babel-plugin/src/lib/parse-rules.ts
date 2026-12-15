@@ -1,3 +1,3 @@
-export function parseRules(rules:any[]):string {
+export function parseRules(_rules:any[]):string {
     return ''
 }

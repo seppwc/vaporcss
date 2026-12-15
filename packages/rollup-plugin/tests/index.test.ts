@@ -3,7 +3,7 @@ import {rollup} from 'rollup'
 import path from 'node:path'
 import VaporCSSPlugin from '../src/index'
 
-async function runVaporCSS(file?: string, options: any = {}) {
+async function runVaporCSS(file?: string) {
 
     file = file ?? 'fixtures/index.js'
 

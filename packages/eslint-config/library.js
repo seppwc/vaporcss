@@ -28,7 +28,22 @@ module.exports = {
   ],
   overrides: [
     {
-      files: ["*.js?(x)", "*.cjs?(x)", "*.mjs?(x)", "*.ts?(x)"],
+      files: ["*.js?(x)", "*.cjs?(x)", "*.mjs?(x)"],
+    },
+    {
+      files: ["*.ts?(x)"],
+      parser: "@typescript-eslint/parser",
+      plugins: ["@typescript-eslint"],
+      rules: {
+        "no-unused-vars": "off",
+        "@typescript-eslint/no-unused-vars": [
+          "warn",
+          {
+            argsIgnorePattern: "^_",
+            varsIgnorePattern: "^_",
+          },
+        ],
+      },
     },
   ],
 };
