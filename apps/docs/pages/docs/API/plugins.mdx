@@ -1,1 +1,67 @@
-# TBC
+# Plugins
+
+All VaporCSS plugins accept `VaporPluginOptions`.
+
+## Vite (`@vaporcss/vite-plugin`)
+
+Add `VaporVitePlugin` to `vite.config.ts`:
+
+```ts
+import { defineConfig } from "vite";
+import VaporVitePlugin from "@vaporcss/vite-plugin";
+
+export default defineConfig({
+  plugins: [
+    VaporVitePlugin({
+      classPrefix: "app-",
+      varPrefix: "theme-",
+      includeClassNames: false,
+      fileName: "styles.css",
+    }),
+  ],
+});
+```
+
+In production builds, the plugin emits the CSS file at `fileName` and adds a `<link>` tag to `index.html`.
+
+## Rollup (`@vaporcss/rollup-plugin`)
+
+Add `VaporRollupPlugin` to `rollup.config.js`:
+
+```js
+import VaporRollupPlugin from "@vaporcss/rollup-plugin";
+
+export default {
+  plugins: [
+    VaporRollupPlugin({
+      classPrefix: "app-",
+      varPrefix: "theme-",
+      includeClassNames: false,
+      fileName: "styles.css",
+    }),
+  ],
+};
+```
+
+During `generateBundle`, the plugin emits the compiled CSS asset at `fileName`.
+
+## Babel (`@vaporcss/babel-plugin`)
+
+Pass options to `@vaporcss/babel-plugin` in your Babel configuration:
+
+```json
+{
+  "plugins": [
+    [
+      "@vaporcss/babel-plugin",
+      {
+        "classPrefix": "app-",
+        "varPrefix": "theme-",
+        "includeClassNames": false
+      }
+    ]
+  ]
+}
+```
+
+The Babel plugin transforms `defineStyles` and `defineVar` calls and stores the generated rules in `file.metadata.vaporcss`.
