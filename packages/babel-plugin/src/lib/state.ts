@@ -1,3 +1,4 @@
+import path from "path";
 import { PluginPass } from "@babel/core";
 import { VaporPluginOptions } from "..";
 import { merge } from "./utils";
@@ -55,7 +56,14 @@ export class StateManager {
   }
 
   get filename() {
-    return this._state.file.opts.filename?.split('/').slice(-2).join('/')
+    const filename = this._state.file.opts.filename;
+    if (!filename) return undefined;
+
+    const root = this._state.file.opts.root || process.cwd();
+    return path
+      .relative(root, path.resolve(root, filename))
+      .split(path.sep)
+      .join("/");
   }
 
   getOptions(): VaporPluginOptions{
