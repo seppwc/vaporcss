@@ -10,9 +10,12 @@ const RESOLVED_VIRTUAL_ID = `\0${VAPOR_VIRTUAL_ID}`;
 
 export class ViteVaporAdapter {
   private readonly collector = new StylesheetCollector();
+  private readonly fileName: string;
   private server: ViteDevServer | undefined;
 
-  constructor(private readonly options: VaporPluginOptions = {}) {}
+  constructor(private readonly options: VaporPluginOptions = {}) {
+    this.fileName = options.fileName ?? "vapor.css";
+  }
 
   onConfigureServer(server: ViteDevServer): void {
     this.server = server;
@@ -23,7 +26,7 @@ export class ViteVaporAdapter {
   }
 
   onResolveId(id: string): string | undefined {
-    if (id === "vapor.css" || id === VAPOR_VIRTUAL_ID) {
+    if (id === this.fileName || id === "vapor.css" || id === VAPOR_VIRTUAL_ID) {
       return RESOLVED_VIRTUAL_ID;
     }
     return undefined;

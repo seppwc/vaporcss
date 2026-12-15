@@ -2,19 +2,32 @@ import { CssSelector } from "./css-selector";
 import { isPlainObject } from "../primitives/hash";
 import { StyleRule } from "./style-rule";
 
+export interface StyleCompilerOptions {
+  classPrefix?: string;
+  includeClassNames?: boolean;
+}
+
 export interface CompiledStyles {
   classMap: Record<string, string>;
   rules: StyleRule[];
 }
 
 export class StyleCompiler {
+  private readonly classPrefix: string;
+  private readonly includeClassNames: boolean;
+
+  constructor(options: StyleCompilerOptions = {}) {
+    this.classPrefix = options.classPrefix ?? "vpr-";
+    this.includeClassNames = options.includeClassNames ?? true;
+  }
+
   compile(styleObject: Record<string, Record<string, any>>): CompiledStyles {
     const classMap: Record<string, string> = {};
     const rules: StyleRule[] = [];
     const seenHashes = new Set<string>();
 
     for (const clsName of Object.keys(styleObject)) {
-      const classNames: string[] = [clsName];
+      const classNames: string[] = this.includeClassNames ? [clsName] : [];
       const generated = this.compileDeclarations(styleObject[clsName] ?? {});
 
       for (const rule of generated) {
@@ -59,6 +72,7 @@ export class StyleCompiler {
           value,
           selector: selector.value,
           atRules,
+          classPrefix: this.classPrefix,
         })
       );
     }

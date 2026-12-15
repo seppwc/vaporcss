@@ -5,7 +5,7 @@ import { RollupVaporAdapter } from "./adapter/rollup-vapor-adapter";
 export default function VaporRollupPlugin(
   options: VaporPluginOptions = {}
 ): Plugin {
-  const fileName = "vapor.css";
+  const fileName = options.fileName ?? "vapor.css";
   const adapter = new RollupVaporAdapter(options);
 
   return {

@@ -5,7 +5,6 @@ import type { StateManager } from "../lib/state";
 import { AstStyleEvaluator } from "./ast-evaluator";
 
 const evaluator = new AstStyleEvaluator();
-const compiler = new StyleCompiler();
 
 export function parseDefineStyles(
   path: NodePath<t.CallExpression>,
@@ -13,6 +12,12 @@ export function parseDefineStyles(
 ): void {
   const arg = path.get("arguments")[0];
   if (!arg || !arg.isObjectExpression()) return;
+
+  const options = state.getOptions();
+  const compiler = new StyleCompiler({
+    classPrefix: options.classPrefix,
+    includeClassNames: options.includeClassNames,
+  });
 
   const plainObject = evaluator.evaluateObject(arg);
   const { classMap, rules } = compiler.compile(plainObject);
