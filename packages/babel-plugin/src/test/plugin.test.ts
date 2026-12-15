@@ -263,5 +263,35 @@ describe("Babel Plugin", () => {
         ],
       ]);
     });
+
+    it("applies custom classPrefix, varPrefix, and includeClassNames options", () => {
+      const res = transform(
+        `
+        import { defineVar, defineStyles } from 'vaporcss'
+
+        const accent = defineVar('red')
+
+        const styles = defineStyles({
+          container: { color: accent },
+        })
+      `,
+        {
+          classPrefix: "app-",
+          varPrefix: "theme-",
+          includeClassNames: false,
+        }
+      );
+
+      expect(res.rules).toEqual([
+        [
+          expect.stringMatching(/^app-[a-z0-9]+$/),
+          expect.stringMatching(
+            /^\.app-[a-z0-9]+\{color:var\(--theme-[a-z0-9]+,red\);\}$/
+          ),
+        ],
+      ]);
+      expect(res.code).toContain('container: "app-');
+      expect(res.code).not.toContain('container: "container app-');
+    });
   });
 });

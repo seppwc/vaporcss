@@ -1,30 +1,32 @@
-export interface VaporPluginNestingOptions {
-  enabled?: boolean;
-  depth?: number;
-  atomic?: boolean;
-}
-
 export type VaporEnv = "development" | "production" | "test" | "staging";
 
 export interface VaporPluginOptions {
   env?: VaporEnv;
-  pseudo?: boolean;
-  nesting?: VaporPluginNestingOptions;
+  classPrefix?: string;
+  varPrefix?: string;
+  includeClassNames?: boolean;
+  fileName?: string;
 }
 
 export class VaporOptions {
   public readonly env: VaporEnv;
-  public readonly pseudo: boolean;
-  public readonly nesting: Required<VaporPluginNestingOptions>;
+  public readonly classPrefix: string;
+  public readonly varPrefix: string;
+  public readonly includeClassNames: boolean;
+  public readonly fileName: string;
 
   private constructor(
     env: VaporEnv,
-    pseudo: boolean,
-    nesting: Required<VaporPluginNestingOptions>
+    classPrefix: string,
+    varPrefix: string,
+    includeClassNames: boolean,
+    fileName: string
   ) {
     this.env = env;
-    this.pseudo = pseudo;
-    this.nesting = nesting;
+    this.classPrefix = classPrefix;
+    this.varPrefix = varPrefix;
+    this.includeClassNames = includeClassNames;
+    this.fileName = fileName;
   }
 
   static create(
@@ -33,20 +35,20 @@ export class VaporOptions {
   ): VaporOptions {
     return new VaporOptions(
       overrides.env ?? defaultEnv,
-      overrides.pseudo ?? true,
-      {
-        enabled: overrides.nesting?.enabled ?? false,
-        depth: overrides.nesting?.depth ?? 1,
-        atomic: overrides.nesting?.atomic ?? false,
-      }
+      overrides.classPrefix ?? "vpr-",
+      overrides.varPrefix ?? "vcp-",
+      overrides.includeClassNames ?? true,
+      overrides.fileName ?? "vapor.css"
     );
   }
 
-  toJSON(): VaporPluginOptions {
+  toJSON(): Required<VaporPluginOptions> {
     return {
       env: this.env,
-      pseudo: this.pseudo,
-      nesting: { ...this.nesting },
+      classPrefix: this.classPrefix,
+      varPrefix: this.varPrefix,
+      includeClassNames: this.includeClassNames,
+      fileName: this.fileName,
     };
   }
 }

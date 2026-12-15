@@ -24,6 +24,7 @@ export interface StyleRuleInput {
   value: string | number | Array<string | number>;
   selector?: string;
   atRules?: readonly string[];
+  classPrefix?: string;
 }
 
 export class StyleRule {
@@ -71,7 +72,8 @@ export class StyleRule {
         ? `${atRules.join("")}${selector.value}:${String(orderedValue)}`
         : String(orderedValue);
 
-    const ruleHash = `vpr-${hash(key, hashInput)}`;
+    const prefix = input.classPrefix ?? "vpr-";
+    const ruleHash = `${prefix}${hash(key, hashInput)}`;
 
     let css = `${selector.formatForClass(ruleHash)}{${body}}`;
     for (let i = atRules.length - 1; i >= 0; i--) {

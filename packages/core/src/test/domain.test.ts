@@ -306,16 +306,31 @@ describe("StylesheetCollector", () => {
 
 describe("VaporOptions", () => {
   it("applies explicit defaultEnv and overrides cleanly", () => {
-    const overrides = { nesting: { enabled: true } };
+    const overrides = {
+      classPrefix: "app-",
+      includeClassNames: false,
+    };
 
     const options = VaporOptions.create(overrides, "staging");
 
-    expect(options.env).toBe("staging");
-    expect(options.pseudo).toBe(true);
-    expect(options.nesting).toEqual({
-      enabled: true,
-      depth: 1,
-      atomic: false,
+    expect(options.toJSON()).toEqual({
+      env: "staging",
+      classPrefix: "app-",
+      varPrefix: "vcp-",
+      includeClassNames: false,
+      fileName: "vapor.css",
+    });
+  });
+
+  it("provides sensible defaults when no overrides are given", () => {
+    const options = VaporOptions.create();
+
+    expect(options.toJSON()).toEqual({
+      env: "production",
+      classPrefix: "vpr-",
+      varPrefix: "vcp-",
+      includeClassNames: true,
+      fileName: "vapor.css",
     });
   });
 });

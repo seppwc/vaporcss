@@ -5,6 +5,7 @@ import { ViteVaporAdapter } from "./adapter/vite-vapor-adapter";
 export default function VaporVitePlugin(
   options: VaporPluginOptions = {}
 ): Plugin[] {
+  const fileName = options.fileName ?? "vapor.css";
   const adapter = new ViteVaporAdapter(options);
 
   return [
@@ -40,7 +41,7 @@ export default function VaporVitePlugin(
 
         this.emitFile({
           type: "asset",
-          fileName: "vapor.css",
+          fileName,
           source: css,
         });
       },
@@ -52,7 +53,7 @@ export default function VaporVitePlugin(
               tag: "link",
               attrs: {
                 rel: "stylesheet",
-                href: "/vapor.css",
+                href: `/${fileName}`,
               },
             },
           ],

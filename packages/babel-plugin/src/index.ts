@@ -5,7 +5,6 @@ import { BabelVaporAdapter } from "./adapter/babel-vapor-adapter";
 
 export type {
   VaporEnv,
-  VaporPluginNestingOptions,
   VaporPluginOptions,
 } from "@vaporcss/core";
 

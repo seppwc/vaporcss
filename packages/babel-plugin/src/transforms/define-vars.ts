@@ -22,10 +22,12 @@ export function parseDefineVars(
     )
     .map((arg) => arg.value);
 
+  const options = state.getOptions();
   const cssVar = CssVariable.create({
     name: identifierName,
     scopeKey: state.filename,
     fallbacks,
+    varPrefix: options.varPrefix,
   });
 
   for (const ref of binding.referencePaths) {

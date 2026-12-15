@@ -4,6 +4,7 @@ export interface CssVariableInput {
   name: string;
   scopeKey?: string;
   fallbacks: Array<string | number>;
+  varPrefix?: string;
 }
 
 export class CssVariable {
@@ -24,7 +25,8 @@ export class CssVariable {
     }
 
     const scopeKey = input.scopeKey ?? "";
-    const propertyName = `--vcp-${hash(
+    const prefix = input.varPrefix ?? "vcp-";
+    const propertyName = `--${prefix}${hash(
       input.name + scopeKey,
       input.fallbacks.join("")
     )}`;
