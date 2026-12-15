@@ -24,6 +24,22 @@ export function shouldTransformCode(
   );
 }
 
+function getBabelPlugins(id: string, options: VaporPluginOptions): any[] {
+  const cleanId = id.split(/[?#]/, 1)[0] ?? id;
+  const plugins: any[] = [];
+
+  if (/\.[mc]?ts$/i.test(cleanId)) {
+    plugins.push(["@babel/plugin-syntax-typescript", { isTSX: false }]);
+  } else if (/\.tsx$/i.test(cleanId)) {
+    plugins.push(["@babel/plugin-syntax-typescript", { isTSX: true }]);
+  } else {
+    plugins.push("@babel/plugin-syntax-jsx");
+  }
+
+  plugins.push([VaporCSSPlugin, options]);
+  return plugins;
+}
+
 export async function transformVaporModule(
   inputCode: string,
   id: string,
@@ -37,7 +53,7 @@ export async function transformVaporModule(
   const result = await transformAsync(inputCode, {
     babelrc: false,
     filename: id,
-    plugins: ["@babel/plugin-syntax-jsx", [VaporCSSPlugin, options]],
+    plugins: getBabelPlugins(id, options),
   });
 
   if (result == null || result.code == null) {

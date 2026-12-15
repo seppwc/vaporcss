@@ -1,7 +1,29 @@
 import { describe, it, expect } from 'vitest'
-import {rollup} from 'rollup'
+import { rollup, type Plugin } from 'rollup'
 import path from 'node:path'
+import ts from 'typescript'
 import VaporCSSPlugin from '../src/index'
+
+function transpileTypeScriptPlugin(): Plugin {
+  return {
+    name: 'test-ts-transpile',
+    transform(code, id) {
+      if (!/\.[mc]?tsx?$/i.test(id)) return null;
+      const result = ts.transpileModule(code, {
+        fileName: id,
+        compilerOptions: {
+          module: ts.ModuleKind.ESNext,
+          target: ts.ScriptTarget.ES2020,
+          jsx: ts.JsxEmit.React,
+        },
+      });
+      return {
+        code: result.outputText,
+        map: null,
+      };
+    },
+  };
+}
 
 async function runVaporCSS(file?: string) {
 
@@ -12,6 +34,7 @@ async function runVaporCSS(file?: string) {
       input: path.resolve(__dirname, file),
       plugins: [
         VaporCSSPlugin(),
+        transpileTypeScriptPlugin(),
       ],
     });
 
@@ -84,5 +107,23 @@ async function runVaporCSS(file?: string) {
       "
       `)
   })
+
+    it('should transform TypeScript (.ts) fixtures', async () => {
+      const { css, js } = await runVaporCSS('fixtures/index.ts');
+
+      expect(css).toContain('.vpr-629cc13{background:red;}');
+      expect(css).toContain('.vpr-100c70e3{color:white;}');
+      expect(css).toContain('.vpr-2a9e0b7{background:indigo;}');
+      expect(js).toContain('container vpr-629cc13 vpr-100c70e3');
+      expect(js).toContain('button vpr-2a9e0b7 vpr-100c70e3');
+    });
+
+    it('should transform TSX (.tsx) fixtures', async () => {
+      const { css, js } = await runVaporCSS('fixtures/component.tsx');
+
+      expect(css).toContain('.vpr-a2a26b3{background:blue;}');
+      expect(css).toContain('.vpr-100c70e3{color:white;}');
+      expect(js).toContain('container vpr-a2a26b3 vpr-100c70e3');
+    });
 
   })

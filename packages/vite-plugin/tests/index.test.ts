@@ -8,6 +8,10 @@ async function runVaporCSS(entry?: string) {
   const result = await build({
     root,
     logLevel: "silent",
+    esbuild: {
+      jsx: "transform",
+      jsxFactory: "h",
+    },
     plugins: [VaporCSSPlugin()],
     build: {
       write: false,
@@ -69,5 +73,23 @@ describe("vite-plugin", () => {
     );
     expect(js).toContain("vpr-629cc13");
     expect(js).toContain("vpr-a2a26b3");
+  });
+
+  it("should transform TypeScript (.ts) fixtures", async () => {
+    const { css, js } = await runVaporCSS("index.ts");
+
+    expect(css).toContain(".vpr-629cc13{background:red;}");
+    expect(css).toContain(".vpr-100c70e3{color:white;}");
+    expect(css).toContain(".vpr-2a9e0b7{background:indigo;}");
+    expect(js).toContain("container vpr-629cc13 vpr-100c70e3");
+    expect(js).toContain("button vpr-2a9e0b7 vpr-100c70e3");
+  });
+
+  it("should transform TSX (.tsx) fixtures", async () => {
+    const { css, js } = await runVaporCSS("component.tsx");
+
+    expect(css).toContain(".vpr-a2a26b3{background:blue;}");
+    expect(css).toContain(".vpr-100c70e3{color:white;}");
+    expect(js).toContain("container vpr-a2a26b3 vpr-100c70e3");
   });
 });
