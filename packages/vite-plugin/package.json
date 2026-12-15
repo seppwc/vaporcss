@@ -1,5 +1,5 @@
 {
-  "name": "@vaporcss/plugin-vite",
+  "name": "@vaporcss/vite-plugin",
   "description": "Vite plugin for VaporCSS: A CSS-in-JS solution that compiles away to Atomic CSS Classes",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.0.1-4",

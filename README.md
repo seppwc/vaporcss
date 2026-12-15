@@ -21,7 +21,7 @@ pnpm add -D vaporcss <PLUGIN>
 Available plugins:
 
 - `@vaporcss/babel-plugin`
-- `@vaporcss/plugin-vite`
+- `@vaporcss/vite-plugin`
 - `@vaporcss/rollup-plugin`
 
 ## Usage
