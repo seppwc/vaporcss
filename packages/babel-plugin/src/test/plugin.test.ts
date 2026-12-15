@@ -4,14 +4,16 @@ import VaporCSSPlugin, { VaporPluginOptions } from "../index";
 
 export function transform(
   code: string,
-  options: VaporPluginOptions = {}
+  options: VaporPluginOptions = {},
+  babelOptions: { filename?: string; root?: string } = {}
 ): {
   code: Record<any, string>;
   rules: Array<[string, string]>;
   options: VaporPluginOptions;
 } {
   const res = babelTransform(code, {
-    filename: "test.js",
+    filename: babelOptions.filename ?? "test.js",
+    root: babelOptions.root,
     plugins: [[VaporCSSPlugin, { ...options }], ["@babel/plugin-syntax-jsx"]],
   }) as any;
 
@@ -239,12 +241,12 @@ describe("Babel Plugin", () => {
     `);
 
       expect(res.rules[0][1]).toBe(
-        ".vpr-88c0aa6{background-color:var(--vcp-e43df11,red);}"
+        ".vpr-668e711{background-color:var(--vcp-c5c3301,red);}"
       );
 
       expect(res.code).toMatchInlineSnapshot(`
         "const styles = {
-          container: "container vpr-88c0aa6"
+          container: "container vpr-668e711"
         };"
       `);
     });
@@ -262,11 +264,11 @@ describe("Babel Plugin", () => {
         })
     `);
 
-      expect(res.rules[0][1]).toBe(".vpr-75ccee{--vcp-e43df11:blue;}");
+      expect(res.rules[0][1]).toBe(".vpr-2ada8f8{--vcp-c5c3301:blue;}");
 
       expect(res.code).toMatchInlineSnapshot(`
         "const styles = {
-          container: "container vpr-75ccee"
+          container: "container vpr-2ada8f8"
         };"
       `);
     });
@@ -282,7 +284,49 @@ describe("Babel Plugin", () => {
 
       expect(res.rules).toHaveLength(0);
 
-      expect(res.code).toMatchInlineSnapshot(`""--vcp-e43df11" ? true : false;"`);
+      expect(res.code).toMatchInlineSnapshot(`""--vcp-c5c3301" ? true : false;"`);
+    });
+
+    it("should produce different hashes for files with matching parent directory and filename", () => {
+      const code = `
+        import { defineVar } from 'vaporcss'
+
+        const color = defineVar('red')
+
+        export default color
+      `;
+
+      const uiRes = transform(code, {}, {
+        root: "/project",
+        filename: "/project/src/ui/Button/styles.ts",
+      });
+      const adminRes = transform(code, {}, {
+        root: "/project",
+        filename: "/project/src/admin/Button/styles.ts",
+      });
+
+      expect(uiRes.code).not.toBe(adminRes.code);
+    });
+
+    it("should produce identical hashes for the same project-relative path across different roots", () => {
+      const code = `
+        import { defineVar } from 'vaporcss'
+
+        const color = defineVar('red')
+
+        export default color
+      `;
+
+      const resA = transform(code, {}, {
+        root: "/workspace-a",
+        filename: "/workspace-a/src/ui/Button/styles.ts",
+      });
+      const resB = transform(code, {}, {
+        root: "/workspace-b",
+        filename: "/workspace-b/src/ui/Button/styles.ts",
+      });
+
+      expect(resA.code).toBe(resB.code);
     });
   });
 
