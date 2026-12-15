@@ -1,49 +1,45 @@
-import { NodePath } from "@babel/core";
+import type { NodePath } from "@babel/core";
 import * as t from "@babel/types";
-import { StateManager } from "../lib/state";
-import { hash } from "../lib/utils";
+import { CssVariable } from "@vaporcss/core";
+import type { StateManager } from "../lib/state";
 
 export function parseDefineVars(
   path: NodePath<t.CallExpression>,
   state: StateManager
-) {
+): void {
   const parent = path.parent;
-
   if (!t.isVariableDeclarator(parent) || !t.isIdentifier(parent.id)) return;
 
   const identifierName = parent.id.name;
   const binding = path.scope.getBinding(identifierName);
-  const args = path.node.arguments ?? [];
-
-  const fallbackValues = args
-    .filter(
-      (a): a is t.StringLiteral | t.NumericLiteral =>
-        t.isStringLiteral(a) || t.isNumericLiteral(a)
-    )
-    .map((a) => a.value);
-
-  const variableHashAsProperty = `--vcp-${hash(
-    identifierName + (state.filename ?? ""),
-    fallbackValues.join("")
-  )}`;
-  const variableHashAsValue = `var(${variableHashAsProperty},${fallbackValues.join(
-    ", "
-  )})`;
-
   if (binding === undefined) return;
+
+  const args = path.node.arguments ?? [];
+  const fallbacks = args
+    .filter(
+      (arg): arg is t.StringLiteral | t.NumericLiteral =>
+        t.isStringLiteral(arg) || t.isNumericLiteral(arg)
+    )
+    .map((arg) => arg.value);
+
+  const cssVar = CssVariable.create({
+    name: identifierName,
+    scopeKey: state.filename,
+    fallbacks,
+  });
 
   for (const ref of binding.referencePaths) {
     const refParent = ref.parent;
 
     if (t.isObjectProperty(refParent)) {
       if (refParent.computed) {
-        refParent.key = t.stringLiteral(variableHashAsProperty);
+        refParent.key = t.stringLiteral(cssVar.toPropertyName());
         refParent.computed = false;
       } else {
-        refParent.value = t.stringLiteral(variableHashAsValue);
+        refParent.value = t.stringLiteral(cssVar.toVarExpression());
       }
     } else {
-      ref.replaceWith(t.stringLiteral(variableHashAsProperty));
+      ref.replaceWith(t.stringLiteral(cssVar.toPropertyName()));
     }
   }
 

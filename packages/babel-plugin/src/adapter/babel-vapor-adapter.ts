@@ -1,0 +1,41 @@
+import type { NodePath, PluginPass } from "@babel/core";
+import type * as t from "@babel/types";
+import type { VaporPluginOptions } from "@vaporcss/core";
+import { StateManager } from "../lib/state";
+import { parseDefineStyles } from "../transforms/define-styles";
+import { parseDefineVars } from "../transforms/define-vars";
+import { handleImports } from "../transforms/imports";
+
+export class BabelVaporAdapter {
+  constructor(private readonly options: VaporPluginOptions = {}) {}
+
+  onProgramEnter(path: NodePath<t.Program>, pass: PluginPass): void {
+    const state = new StateManager(pass, this.options);
+
+    path.traverse({
+      ImportDeclaration(importPath) {
+        handleImports(importPath, state);
+      },
+    });
+
+    if (state.imports.hasImport("defineVar")) {
+      path.traverse({
+        CallExpression(callPath) {
+          if (state.imports.isCallTo(callPath, "defineVar")) {
+            parseDefineVars(callPath, state);
+          }
+        },
+      });
+    }
+
+    if (state.imports.hasImport("defineStyles")) {
+      path.traverse({
+        CallExpression(callPath) {
+          if (state.imports.isCallTo(callPath, "defineStyles")) {
+            parseDefineStyles(callPath, state);
+          }
+        },
+      });
+    }
+  }
+}

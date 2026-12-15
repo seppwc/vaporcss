@@ -25,7 +25,7 @@ async function runVaporCSS(entry?: string) {
   });
 
   const outputs = Array.isArray(result) ? result : [result];
-  let css = "";
+  let css: string | undefined;
   let js = "";
   let html = "";
 
@@ -49,17 +49,21 @@ async function runVaporCSS(entry?: string) {
 }
 
 describe("vite-plugin", () => {
-  it("should transform vaporcss and emit vapor.css with stylesheet link", async () => {
+  it("emits vapor.css and injects stylesheet link into index.html", async () => {
     const { css, html } = await runVaporCSS();
 
-    expect(css).toContain(".vpr-629cc13{background:red;}");
-    expect(css).toContain(".vpr-100c70e3{color:white;}");
-    expect(css).toContain(".vpr-2a9e0b7{background:indigo;}");
+    expect(css).toBe(
+      [
+        ".vpr-629cc13{background:red;}",
+        ".vpr-100c70e3{color:white;}",
+        ".vpr-2a9e0b7{background:indigo;}",
+      ].join("\n")
+    );
     expect(html).toContain('rel="stylesheet"');
     expect(html).toContain('href="/vapor.css"');
   });
 
-  it("should deduplicate shared css definitions across multiple calls", async () => {
+  it("deduplicates shared CSS definitions across multiple calls in a bundle", async () => {
     const { css, js } = await runVaporCSS("multiple-calls.js");
 
     expect(css).toBe(
@@ -75,21 +79,37 @@ describe("vite-plugin", () => {
     expect(js).toContain("vpr-a2a26b3");
   });
 
-  it("should transform TypeScript (.ts) fixtures", async () => {
-    const { css, js } = await runVaporCSS("index.ts");
+  it("serves virtual CSS through the serve-mode plugin hooks", async () => {
+    const plugins = VaporCSSPlugin();
+    const transformPlugin = plugins.find(
+      (p) => p.name === "vaporcss:global:transform"
+    )!;
+    const servePlugin = plugins.find((p) => p.name === "vaporcss:global:serve")!;
 
-    expect(css).toContain(".vpr-629cc13{background:red;}");
-    expect(css).toContain(".vpr-100c70e3{color:white;}");
-    expect(css).toContain(".vpr-2a9e0b7{background:indigo;}");
-    expect(js).toContain("container vpr-629cc13 vpr-100c70e3");
-    expect(js).toContain("button vpr-2a9e0b7 vpr-100c70e3");
+    const resolvedId = (transformPlugin.resolveId as any)("vapor.css");
+    await (transformPlugin.transform as any)(
+      `import { defineStyles } from "vaporcss";
+       export const styles = defineStyles({ box: { color: "red" } });`,
+      "/src/box.ts"
+    );
+    const served = (servePlugin.load as any)(resolvedId);
+
+    expect(resolvedId).toBe("\0virtual:vapor-dev.css");
+    expect(served).toEqual({
+      code: ".vpr-c3a1782{color:red;}",
+      map: { mappings: "" },
+    });
   });
 
-  it("should transform TSX (.tsx) fixtures", async () => {
-    const { css, js } = await runVaporCSS("component.tsx");
+  it("omits vapor.css asset when built modules contain no vaporcss styles", async () => {
+    const plugins = VaporCSSPlugin();
+    const buildPlugin = plugins.find((p) => p.name === "vaporcss:global:build")!;
+    const emitted: unknown[] = [];
 
-    expect(css).toContain(".vpr-a2a26b3{background:blue;}");
-    expect(css).toContain(".vpr-100c70e3{color:white;}");
-    expect(js).toContain("container vpr-a2a26b3 vpr-100c70e3");
+    (buildPlugin.generateBundle as any).call({
+      emitFile: (file: unknown) => emitted.push(file),
+    });
+
+    expect(emitted).toEqual([]);
   });
 });

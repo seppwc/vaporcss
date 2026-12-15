@@ -1,5 +1,5 @@
 {
   "extends": "@vaporcss/typescript-config/library.json",
-  "include": ["src", "tests/index.test.ts"],
+  "include": ["src", "tests/*.test.ts"],
   "exclude": ["dist", "build", "node_modules"]
 }

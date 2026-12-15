@@ -1,65 +1,36 @@
 import { declare } from "@babel/helper-plugin-utils";
-import { StateManager } from "./lib/state";
-import { parseDefineStyles } from "./transforms/define-styles";
-import { parseDefineVars } from "./transforms/define-vars";
-import { handleImports } from "./transforms/imports";
-import { isDefineStylesCall, isDefineVarCall } from "./lib/utils";
-import { PluginObj } from "@babel/core";
+import type { PluginObj } from "@babel/core";
+import type { VaporPluginOptions } from "@vaporcss/core";
+import { BabelVaporAdapter } from "./adapter/babel-vapor-adapter";
 
-interface VaporPluginNestingOptions {
-  enabled?: boolean;
-  depth?: number;
-  atomic?: boolean;
-}
-
-export interface VaporPluginOptions {
-  env?: "development" | "production" | "test" | "staging";
-  pseudo?: boolean;
-  nesting?: VaporPluginNestingOptions;
-}
+export type {
+  VaporEnv,
+  VaporPluginNestingOptions,
+  VaporPluginOptions,
+} from "@vaporcss/core";
 
 export {
   compileStyleRules,
   shouldTransformCode,
+  StylesheetCollector,
   transformVaporModule,
-  type StyleRulesMap,
-  type TransformVaporResult,
-  type VaporRule,
+} from "./bundler";
+export { extractRulesFromMeta } from "./lib/module-metadata";
+export type {
+  StyleRulesMap,
+  TransformVaporResult,
+  VaporRule,
 } from "./bundler";
 
 export default declare((_babel, options: VaporPluginOptions): PluginObj => {
+  const adapter = new BabelVaporAdapter(options);
+
   return {
     name: "@vaporcss/babel-plugin",
     visitor: {
       Program: {
-        enter(path, _state) {
-          const state = new StateManager(_state, options);
-
-          path.traverse({
-            ImportDeclaration(importPath) {
-              handleImports(importPath, state);
-            },
-          });
-
-          if (state.hasImport("defineVar")) {
-            path.traverse({
-              CallExpression(p) {
-                if (isDefineVarCall(p, state)) {
-                  parseDefineVars(p, state);
-                }
-              },
-            });
-          }
-
-          if (state.hasImport("defineStyles")) {
-            path.traverse({
-              CallExpression(p) {
-                if (isDefineStylesCall(p, state)) {
-                  parseDefineStyles(p, state);
-                }
-              },
-            });
-          }
+        enter(path, pass) {
+          adapter.onProgramEnter(path, pass);
         },
       },
     },
