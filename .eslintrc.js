@@ -3,5 +3,5 @@
 module.exports = {
   root: true,
   extends: ["@vaporcss/eslint-config/library.js"],
-  ignorePattern: ["apps/**", "packages/**"],
+  ignorePatterns: ["apps/**", "packages/**"],
 };

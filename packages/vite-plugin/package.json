@@ -1,6 +1,6 @@
 {
   "name": "@vaporcss/plugin-vite",
-  "description": "Rollup plugin for VaposCSS: A CSS-in-JS solution that compiles away to Atomic CSS Classes",
+  "description": "Vite plugin for VaporCSS: A CSS-in-JS solution that compiles away to Atomic CSS Classes",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.0.1-4",
   "private": false,
@@ -37,26 +37,28 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "link": "pnpm link @vaporcss/babel-plugin",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint *.ts*",
+    "lint": "eslint \"src/**/*.ts*\" \"tests/**/*.ts*\"",
     "build": "unbuild",
     "dev": "unbuild --stub"
   },
+  "peerDependencies": {
+    "vite": "^5.0.0"
+  },
   "devDependencies": {
-    "@babel/types": "^7.24.0",
+    "@babel/types": "^7.29.17",
     "@types/babel__core": "^7.20.5",
     "@vaporcss/eslint-config": "workspace:*",
     "@vaporcss/typescript-config": "workspace:*",
-    "eslint": "^8.57.0",
-    "tslib": "^2.6.2",
-    "typescript": "^5.4.5",
+    "eslint": "^8.57.1",
+    "tslib": "^2.9.1",
+    "typescript": "^5.9.3",
     "unbuild": "^2.0.0",
-    "vite": "^5.2.0"
+    "vite": "^5.4.21"
   },
   "dependencies": {
-    "@babel/core": "^7.24.3",
+    "@babel/core": "^7.29.17",
     "@vaporcss/babel-plugin": "workspace:*"
   },
   "keywords": [

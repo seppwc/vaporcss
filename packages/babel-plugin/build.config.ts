@@ -1,23 +1,11 @@
-import { defineBuildConfig } from 'unbuild'
+import { defineBuildConfig } from "unbuild";
 
 export default defineBuildConfig({
-  entries: [
-    'src/index',
-  ],
+  entries: ["src/index"],
   clean: true,
   declaration: true,
-  externals: [
-    '@babel/core',
-    '@babel/helper-plugin-utils',
-    '@babel/types'
-  ],
+  externals: ["@babel/core", "@babel/helper-plugin-utils", "@babel/types"],
   rollup: {
     emitCJS: true,
-    esbuild: {
-        minify: true,
-        target: 'es2015',
-    },
-    dts: {
-    }
   },
-})
+});

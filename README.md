@@ -1,145 +1,177 @@
+<img style="display:flex; margin: 0 auto 0;" src="/.github/logo.svg" onerror="this.style.display = 'none';">
 
-<img style="display:flex; margin: 0 auto 0;"  src="/.github/logo.svg" onerror="this.style.display = 'none';"> 
+<h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Type-Safe CSS-in-JS Solution That Compiles to Atomic CSS Classes</h5>
 
+<h1 style="text-align:center; width: 100%; color: #EE4B2B;">THIS PROJECT IS IN PRE-RELEASE: USE AT YOUR OWN RISK.</h1>
 
- <h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Fully Typesafe CSS-in-JS solution that compiles away to Atomic CSS Classes</h5>
+VaporCSS is a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler. At build time, VaporCSS replaces style calls with plain class-name strings and generates a deduplicated atomic CSS stylesheet.
 
+## Installation
 
-<h1 style="text-align:center; width: 100%; color: #EE4B2B;">THIS PROJECT IS CURRENTLY IN PRE-RELEASE: USE AT OWN RISK!</h1>
-
-
-### Installation
-
-installation requires the package `vaporcss` and the most relevant build step plugin for your project, these can be installed as DevDependancies
+Install `vaporcss` and the plugin for your build tool as development dependencies:
 
 ```bash
-npm install -D vaporcss <ADDITIONAL PLUGIN>
-// or
- yarn add -D vaporcss <ADDITIONAL PLUGIN>
-// or 
-pnpm add -D vaporcss <ADDITIONAL PLUGIN>
+npm install -D vaporcss <PLUGIN>
+# or
+yarn add -D vaporcss <PLUGIN>
+# or
+pnpm add -D vaporcss <PLUGIN>
 ```
 
-Plugins:
+Available plugins:
 
 - `@vaporcss/babel-plugin`
-- `@vaporcss/rollup-plugin` 
-- `@vaporcss/vite-plugin`
-- `@vaporcss/next-plugin` // NOT YET AVAILABLE
+- `@vaporcss/plugin-vite`
+- `@vaporcss/rollup-plugin`
 
+## Usage
 
-#### Basic Usage
+### Defining Styles
+
+Write styles with `defineStyles`:
 
 ```tsx
-import { defineStyles } from 'vaporcss'
+import { defineStyles } from "vaporcss";
 
 const styles = defineStyles({
-    container: {
-        background: "#232322",
-        color: "white"
+  container: {
+    background: "#232322",
+    color: "white",
+    ":hover": {
+      background: "#333332",
     },
-    button: {
-        background: "indigo",
-        color: "white"
-    }
-})
+    "@media (min-width: 768px)": {
+      color: "whitesmoke",
+    },
+  },
+  button: {
+    background: "indigo",
+    color: "white",
+  },
+});
 
-
-function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello Vaporcss</p>
-            <button className={styles.button}>click me</button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  );
 }
 ```
 
-compiles to
+Compiled JavaScript output:
 
-
-`js output`
 ```tsx
-
 const styles = {
-    container: "container-0 a-1fj292 a-f22233r",
-    button: "button-0 a-2rf22f2 a-f22233rf"
-}
+  container: "container vpr-251079d4 vpr-100c70e3 vpr-5d576aa2 vpr-4d171c26",
+  button: "button vpr-2a9e0b7 vpr-100c70e3",
+};
 
-function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello Vaporcss</p>
-            <button className={styles.button}>click me</button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  );
 }
-
 ```
 
-`css output`
+Generated CSS output (`vapor.css`):
 
 ```css
-    .a-1fj292{background: #232322;}
-    .a-f22233r{color: white;}
-    .a-2rf22f2{background: indigo;}
+.vpr-251079d4{background:#232322;}
+.vpr-100c70e3{color:white;}
+.vpr-5d576aa2:hover{background:#333332;}
+@media (min-width: 768px){.vpr-4d171c26{color:whitesmoke;}}
+.vpr-2a9e0b7{background:indigo;}
 ```
 
+### CSS Variables
 
-### variables
-
+Define CSS custom properties with `defineVar`:
 
 ```tsx
-import { defineStyles, defineVar } from 'vaporcss'
+import { useState } from "react";
+import { defineStyles, defineVar } from "vaporcss";
 
-const primary = defineVar('red')
+const primary = defineVar("red");
 
 const styles = defineStyles({
-    container: {
-        background: primary,
-        color: "white"
-    },
-    button: {
-        background: "indigo",
-        color: "white"
-    }
-})
+  container: {
+    background: primary,
+    color: "white",
+  },
+  button: {
+    background: "indigo",
+    color: "white",
+  },
+});
 
+export function MyComponent() {
+  const [toggle, setToggle] = useState(false);
 
-function MyComponent(){
-    const [toggle, setToggle] = useState(false)
-
-    return (
-        <div className={styles.container} style={{[primary]: toggle ? "green": undefined}}>
-            <p>Hello Vaporcss</p>
-            <button onclick={()=> setToggle((prev)=> !prev)} className={styles.button}>click me</button>
-        </div>)
+  return (
+    <div
+      className={styles.container}
+      style={{ [primary]: toggle ? "green" : undefined }}
+    >
+      <p>Hello VaporCSS</p>
+      <button
+        onClick={() => setToggle((prev) => !prev)}
+        className={styles.button}
+      >
+        Click me
+      </button>
+    </div>
+  );
 }
 ```
 
-compiles to
+Compiled JavaScript output:
 
-
-`js output`
 ```tsx
-
 const styles = {
-    container: "container-0 v-asd32r2 a-f22233r",
-    button: "button-0 a-2rf22f2 a-f22233rf"
-}
+  container: "container vpr-123456 vpr-100c70e3",
+  button: "button vpr-2a9e0b7 vpr-100c70e3",
+};
 
-function MyComponent(){
-    return (
-        <div className={styles.container} style={{'--v-adad22': toggle ? "green": undefined}}>
-            <p>Hello Vaporcss</p>
-            <button className={styles.button}>click me</button>
-        </div>)
-}
+export function MyComponent() {
+  const [toggle, setToggle] = useState(false);
 
+  return (
+    <div
+      className={styles.container}
+      style={{ "--vcp-e43df11": toggle ? "green" : undefined }}
+    >
+      <p>Hello VaporCSS</p>
+      <button
+        onClick={() => setToggle((prev) => !prev)}
+        className={styles.button}
+      >
+        Click me
+      </button>
+    </div>
+  );
+}
 ```
 
-`css output`
+Generated CSS output (`vapor.css`):
 
 ```css
-    .v-asd32r2{background: var(--v-adad22, red);}
-    .a-f22233r{color: white;}
-    .a-2rf22f2{background: indigo;}
+.vpr-123456{background:var(--vcp-e43df11,red);}
+.vpr-100c70e3{color:white;}
+.vpr-2a9e0b7{background:indigo;}
+```
+
+## Development
+
+Run workspace commands from the repository root with `pnpm`:
+
+```bash
+pnpm install
+pnpm build
+pnpm test
+pnpm lint
 ```

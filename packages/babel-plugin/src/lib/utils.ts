@@ -56,32 +56,35 @@ export function merge(a: any, b: any) {
 }
 
 export function isDefineStylesCall(path: NodePath<any>, state: StateManager) {
-  
-  if (!path.isCallExpression(path.node)) return false;
+  if (!path.isCallExpression()) return false;
 
-  const callee = path.node.callee
+  const callee = path.node.callee;
 
-
-  if(t.isIdentifier(callee)){
-
-
-    return state.isRemapped(callee.name) === 'defineStyles'
+  if (t.isIdentifier(callee)) {
+    return state.isRemapped(callee.name) === "defineStyles";
   }
 
-  if(t.isMemberExpression(callee)){
-    return callee.property.loc?.identifierName === "defineStyles"
+  if (t.isMemberExpression(callee) && t.isIdentifier(callee.property)) {
+    return callee.property.name === "defineStyles";
   }
-  
-  return path.node.callee.loc?.identifierName === "defineStyles"
+
+  return false;
 }
 
 export function isDefineVarCall(path: NodePath<any>, state: StateManager) {
+  if (!path.isCallExpression()) return false;
 
-  if (!path.isCallExpression(path.node)) return false;
+  const callee = path.node.callee;
 
-  const name = path.node.callee.loc?.identifierName
-  
-  return name === "defineVar"
+  if (t.isIdentifier(callee)) {
+    return state.isRemapped(callee.name) === "defineVar";
+  }
+
+  if (t.isMemberExpression(callee) && t.isIdentifier(callee.property)) {
+    return callee.property.name === "defineVar";
+  }
+
+  return false;
 }
 
 

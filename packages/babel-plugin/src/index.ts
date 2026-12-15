@@ -18,33 +18,48 @@ export interface VaporPluginOptions {
   nesting?: VaporPluginNestingOptions;
 }
 
-export default declare((babel, options: VaporPluginOptions): PluginObj => {
-  let state: StateManager;
+export {
+  compileStyleRules,
+  shouldTransformCode,
+  transformVaporModule,
+  type StyleRulesMap,
+  type TransformVaporResult,
+  type VaporRule,
+} from "./bundler";
+
+export default declare((_babel, options: VaporPluginOptions): PluginObj => {
   return {
     name: "@vaporcss/babel-plugin",
     visitor: {
       Program: {
         enter(path, _state) {
-          state = new StateManager(_state, options);
+          const state = new StateManager(_state, options);
 
           path.traverse({
-            ImportDeclaration(path, _state) {
-              handleImports(path, state);
+            ImportDeclaration(importPath) {
+              handleImports(importPath, state);
             },
           });
 
-          path.traverse({
-            CallExpression(p) {
-              if (state.hasImport("defineVar") && isDefineVarCall(p, state))
-                parseDefineVars(p, state);
+          if (state.hasImport("defineVar")) {
+            path.traverse({
+              CallExpression(p) {
+                if (isDefineVarCall(p, state)) {
+                  parseDefineVars(p, state);
+                }
+              },
+            });
+          }
 
-              if (
-                state.hasImport("defineStyles") &&
-                isDefineStylesCall(p, state)
-              )
-                parseDefineStyles(p, state);
-            },
-          });
+          if (state.hasImport("defineStyles")) {
+            path.traverse({
+              CallExpression(p) {
+                if (isDefineStylesCall(p, state)) {
+                  parseDefineStyles(p, state);
+                }
+              },
+            });
+          }
         },
       },
     },

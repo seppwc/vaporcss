@@ -1,21 +1,11 @@
-import { defineBuildConfig } from 'unbuild'
+import { defineBuildConfig } from "unbuild";
 
 export default defineBuildConfig({
-  entries: [
-    'src/index',
-  ],
+  entries: ["src/index"],
   clean: true,
   declaration: true,
-  externals: [
-    "rollup"
-  ],
+  externals: ["rollup", "@vaporcss/babel-plugin", "@babel/core", "@babel/types"],
   rollup: {
     emitCJS: true,
-    esbuild: {
-        minify: true,
-        target: 'es2015',
-    },
-    dts: {
-    }
   },
-})
+});

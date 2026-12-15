@@ -1,156 +1,103 @@
-import { transformAsync } from "@babel/core";
-import type { Plugin, Update, ViteDevServer } from "vite";
-import VaporCSSPlugin from "@vaporcss/babel-plugin";
+import type { Plugin, ViteDevServer } from "vite";
+import {
+  compileStyleRules,
+  transformVaporModule,
+  type StyleRulesMap,
+  type VaporPluginOptions,
+} from "@vaporcss/babel-plugin";
 
 const VAPOR_VIRTUAL_ID = "virtual:vapor-dev.css";
-const StyleRules: Record<string, string> = {};
+const RESOLVED_VIRTUAL_ID = `\0${VAPOR_VIRTUAL_ID}`;
 
-async function compileStyles(): Promise<string> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      const rules = Object.values(StyleRules).flat();
+export default function VaporVitePlugin(
+  options: VaporPluginOptions = {}
+): Plugin[] {
+  const styleRules: StyleRulesMap = {};
+  let server: ViteDevServer | undefined;
 
-      if (rules.length === 0) {
-        return "";
-      }
-
-      const css = Array.from(
-        new Set(rules.filter(Boolean).map((rule) => rule[1]))
-      ).join("\n");
-
-      return resolve(css);
-    }, 100);
-  });
-}
-
-export default function VaporVitePlugin(): Plugin[] {
-  const importSources = ["vaporcss"];
-  let server: ViteDevServer
   return [
     {
       name: "vaporcss:global:transform",
       enforce: "pre",
       configureServer(_server) {
         server = _server;
-
-        server.hot.on("update", (ids: string[]) => {
-          server.hot.send({
-            type: "update",
-            updates: Array.from(ids).map((id) => {
-
-              if (id !== VAPOR_VIRTUAL_ID) return null
-
-              const mod = server.moduleGraph.getModuleById(id);
-
-              if (!mod) return null;
-
-              server.reloadModule(mod)
-
-              return {
-                acceptedPath: mod.url,
-                path: mod.url,
-                type: "js-update",
-              } as Update;
-            }).filter((e)=> e !== null) as Update[],
-          });
-        });
       },
       buildStart() {
-
+        for (const key of Object.keys(styleRules)) {
+          delete styleRules[key];
+        }
       },
       resolveId(id: string) {
-        if (id === "vapor.css") {
-          return { id: VAPOR_VIRTUAL_ID, external: true };
+        if (id === "vapor.css" || id === VAPOR_VIRTUAL_ID) {
+          return RESOLVED_VIRTUAL_ID;
         }
       },
-
       async transform(inputCode: string, id: string) {
-        if (
-          !Array.from(importSources).some(
-            (importName) =>
-              inputCode.includes(`"${importName}"`) ||
-              inputCode.includes(`'${importName}'`)
-          )
-        ) {
-          return;
+        const result = await transformVaporModule(inputCode, id, options);
+
+        if (!result) {
+          return null;
         }
 
-
-        const result = await transformAsync(inputCode, {
-          babelrc: false,
-          filename: id,
-          plugins: ["@babel/plugin-syntax-jsx", VaporCSSPlugin],
-        });
-
-        if (result == null) {
-          console.warn("vaporcss: transformAsync returned null");
-          return { code: "" };
+        if (result.rules.length > 0) {
+          styleRules[id] = result.rules;
+        } else {
+          delete styleRules[id];
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { code, map, metadata } = result as any;
-
-        if (code == null) {
-          console.warn("vaporcss: transformAsync returned null");
-          return { code: "" };
+        if (server) {
+          const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_ID);
+          if (mod) {
+            server.moduleGraph.invalidateModule(mod);
+          }
         }
 
-        if (!metadata) return { code: "" };
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        if ((metadata as any).vaporcss.rules.length > 0) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const rules = (metadata as any).vaporcss.rules;
-          StyleRules[id] = rules;
-        }
- 
-        const hmr = `\n(async function(){try {await import.meta.hot.send('update', ['${VAPOR_VIRTUAL_ID}']);} catch(e){}})()`;
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return { code: code + hmr, map, meta: metadata as any };
+        return {
+          code: result.code,
+          map: result.map,
+          meta: result.metadata,
+        };
       },
     },
     {
       name: "vaporcss:global:serve",
       apply: "serve",
-      async load(id) {
-        if (id === VAPOR_VIRTUAL_ID) {
-          const css = await compileStyles();
+      load(id: string) {
+        if (id === RESOLVED_VIRTUAL_ID) {
           return {
-            code: css,
-            map: {
-              mappings: "",
-            },
+            code: compileStyleRules(styleRules),
+            map: { mappings: "" },
           };
         }
       },
-
     },
     {
       name: "vaporcss:global:build",
       apply: "build",
-      async generateBundle(){
-        const css = await compileStyles();
+      generateBundle() {
+        const css = compileStyleRules(styleRules);
+        if (!css) return;
+
         this.emitFile({
           type: "asset",
           fileName: "vapor.css",
-          source: css
-        })
+          source: css,
+        });
       },
-      transformIndexHtml(html){
+      transformIndexHtml(html) {
         return {
           html,
           tags: [
             {
               tag: "link",
               attrs: {
-                type: "text/css",
-                src: "/vapor.css",
+                rel: "stylesheet",
+                href: "/vapor.css",
               },
-            }
-          ]
-        }
-      }
+            },
+          ],
+        };
+      },
     },
   ];
 }

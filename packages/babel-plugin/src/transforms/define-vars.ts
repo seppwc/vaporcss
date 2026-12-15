@@ -9,38 +9,42 @@ export function parseDefineVars(
 ) {
   const parent = path.parent;
 
-  if (!t.isVariableDeclarator(parent)) return;
+  if (!t.isVariableDeclarator(parent) || !t.isIdentifier(parent.id)) return;
 
-  if (!parent.id.loc?.identifierName) return;
-
-  const identifierName = parent.id.loc.identifierName;
-
+  const identifierName = parent.id.name;
   const binding = path.scope.getBinding(identifierName);
+  const args = path.node.arguments ?? [];
 
-  const args = (path.node.arguments ?? []) as any[]
+  const fallbackValues = args
+    .filter(
+      (a): a is t.StringLiteral | t.NumericLiteral =>
+        t.isStringLiteral(a) || t.isNumericLiteral(a)
+    )
+    .map((a) => a.value);
 
-  const fallbackValues = args.map((a)=> (a as t.StringLiteral | t.NumericLiteral).value)
-
-  const variableHashAsProperty = `--vcp-${hash(identifierName + state.filename, fallbackValues.join(""))}`
-  const variableHashAsValue = `var(${variableHashAsProperty},${fallbackValues.join(", ")})`
+  const variableHashAsProperty = `--vcp-${hash(
+    identifierName + (state.filename ?? ""),
+    fallbackValues.join("")
+  )}`;
+  const variableHashAsValue = `var(${variableHashAsProperty},${fallbackValues.join(
+    ", "
+  )})`;
 
   if (binding === undefined) return;
 
   for (const ref of binding.referencePaths) {
-    const parent = ref.parent;
+    const refParent = ref.parent;
 
-    if (t.isObjectProperty(parent)) {
-        if (parent.computed) {
-            parent.key = t.stringLiteral(variableHashAsProperty)
-        } else {
-            parent.value = t.stringLiteral(variableHashAsValue)
-        }
+    if (t.isObjectProperty(refParent)) {
+      if (refParent.computed) {
+        refParent.key = t.stringLiteral(variableHashAsProperty);
+        refParent.computed = false;
+      } else {
+        refParent.value = t.stringLiteral(variableHashAsValue);
+      }
+    } else {
+      ref.replaceWith(t.stringLiteral(variableHashAsProperty));
     }
-
-    if(!t.isObjectProperty(parent)) {
-        ref.replaceWith(t.stringLiteral(variableHashAsProperty))
-     }
-
   }
 
   path.parentPath.remove();

@@ -1,70 +1,56 @@
-import { transformAsync } from "@babel/core";
 import type { PluginContext, TransformResult, Plugin } from "rollup";
+import {
+  compileStyleRules,
+  transformVaporModule,
+  type StyleRulesMap,
+  type VaporPluginOptions,
+} from "@vaporcss/babel-plugin";
 
-import VaporCSSPlugin from "@vaporcss/babel-plugin";
-
-export default function VaporRollupPlugin():Plugin {
-  const importSources = ["vaporcss"];
-
+export default function VaporRollupPlugin(
+  options: VaporPluginOptions = {}
+): Plugin {
   const fileName = "vapor.css";
+  let styleRules: StyleRulesMap = {};
 
-  let StyleRules: Record<string, string> = {};
   return {
-  
     name: "rollup-plugin-vapor",
     buildStart() {
-      StyleRules = {};
+      styleRules = {};
     },
-    generateBundle(this: PluginContext, options, bundle): any {
-      const rules: Array<any> = Object.values(StyleRules).flat();
+    generateBundle(this: PluginContext) {
+      const css = compileStyleRules(styleRules);
+      if (!css) return;
 
-      if (rules.length == 0) return;
-
-      const css = Array.from(new Set(rules.map((rule) => rule[1]))).join("\n");
-
-     this.emitFile({
+      this.emitFile({
         fileName,
         source: css,
         type: "asset",
-      
-      })
-
+      });
     },
-    shouldTransformCachedModule({ id, meta }: { id: string; meta: any }) {
-      StyleRules[id] = meta.vaporcss.rules;
+    shouldTransformCachedModule({ id, meta }) {
+      const rules = (meta as any)?.vaporcss?.rules;
+      if (rules) {
+        styleRules[id] = rules;
+      }
       return false;
     },
-    
     async transform(
       inputCode: string,
       id: string
     ): Promise<null | TransformResult> {
-      if (!importSources.some((importName) => inputCode.includes(importName))) {
+      const result = await transformVaporModule(inputCode, id, options);
+
+      if (!result) {
         return null;
       }
 
-      const result = await transformAsync(inputCode, {
-        babelrc: false,
-        filename: id,
-        plugins: [[VaporCSSPlugin, {}]],
-      });
+      styleRules[id] = result.rules;
 
-
-
-      if (result == null) {
-        console.warn("vaporcss: transformAsync returned null");
-        return { code: '' };
-      }
-      const { code, map, metadata } = result;
-
-      if (code == null) {
-        console.warn("vaporcss: transformAsync returned null");
-        return { code: '' };
-      }
-
-      StyleRules[id] = (metadata as any).vaporcss.rules;
-
-      return { code, map, meta: metadata as any };
+      return {
+        code: result.code,
+        map: result.map,
+        meta: result.metadata,
+      };
     },
   };
 }

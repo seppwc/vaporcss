@@ -3,6 +3,7 @@
   "pipeline": {
     "link": {},
     "test": {
+      "dependsOn": ["^build"]
     },
     "test:watch": {
       "outputMode": "hash-only",

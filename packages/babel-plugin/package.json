@@ -39,24 +39,28 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint *.ts*",
+    "lint": "eslint \"src/**/*.ts*\"",
     "build": "unbuild",
     "dev": "unbuild --stub"
   },
+  "peerDependencies": {
+    "@babel/core": "^7.24.0"
+  },
   "devDependencies": {
     "@babel/core": "^7.24.5",
-    "@babel/types": "^7.24.5",
+    "@babel/types": "^7.29.17",
     "@types/babel__core": "^7.20.5",
     "@types/babel__helper-plugin-utils": "^7.10.3",
     "@vaporcss/eslint-config": "workspace:*",
     "@vaporcss/typescript-config": "workspace:*",
-    "eslint": "^8.57.0",
-    "typescript": "^5.4.5",
+    "eslint": "^8.57.1",
+    "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   },
   "dependencies": {
-    "@babel/helper-plugin-utils": "^7.24.5",
-    "@babel/plugin-syntax-jsx": "^7.24.1"
+    "@babel/core": "^7.29.17",
+    "@babel/helper-plugin-utils": "^7.29.17",
+    "@babel/plugin-syntax-jsx": "^7.29.17"
   },
   "keywords": [
     "vapor",
