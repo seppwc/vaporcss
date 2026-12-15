@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { PluginPass } from "@babel/core";
 import {
   StyleRule,
@@ -8,6 +9,17 @@ import {
 } from "@vaporcss/core";
 import { ImportRegistry } from "./import-registry";
 import { ModuleMetadata } from "./module-metadata";
+
+function resolveProjectRelativePath(pass: PluginPass): string | undefined {
+  const filename = pass.file.opts.filename;
+  if (!filename) return undefined;
+
+  const root = pass.file.opts.root || process.cwd();
+  return path
+    .relative(root, path.resolve(root, filename))
+    .split(path.sep)
+    .join("/");
+}
 
 export class StateManager {
   public readonly imports = new ImportRegistry();
@@ -23,7 +35,7 @@ export class StateManager {
     this.options = VaporOptions.create(overrides, defaultEnv);
     this.metadata = ModuleMetadata.create(
       this.options.toJSON(),
-      this.pass.file.opts.filename ?? undefined
+      resolveProjectRelativePath(this.pass)
     );
     this.pass.file.metadata = {
       ...this.pass.file.metadata,

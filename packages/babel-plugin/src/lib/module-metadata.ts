@@ -1,5 +1,4 @@
 import {
-  ScopeKey,
   StyleRule,
   type VaporPluginOptions,
   type VaporRule,
@@ -24,9 +23,8 @@ export class ModuleMetadata {
 
   static create(
     options: VaporPluginOptions,
-    filename?: string
+    scopeKey?: string
   ): ModuleMetadata {
-    const scopeKey = ScopeKey.fromFilename(filename)?.value;
     return new ModuleMetadata(scopeKey, {
       options,
       rules: [],

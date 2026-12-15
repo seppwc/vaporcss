@@ -4,14 +4,16 @@ import VaporCSSPlugin, { type VaporPluginOptions } from "../index";
 
 function transform(
   code: string,
-  options: VaporPluginOptions = {}
+  options: VaporPluginOptions = {},
+  babelOptions: { filename?: string; root?: string } = {}
 ): {
   code: string;
   rules: Array<[string, string]>;
   options: VaporPluginOptions;
 } {
   const res = babelTransform(code, {
-    filename: "test.js",
+    filename: babelOptions.filename ?? "test.js",
+    root: babelOptions.root,
     plugins: [[VaporCSSPlugin, { ...options }], ["@babel/plugin-syntax-jsx"]],
   }) as any;
 
@@ -134,14 +136,14 @@ describe("Babel Plugin", () => {
 
       expect(res.rules).toEqual([
         [
-          "vpr-88c0aa6",
-          ".vpr-88c0aa6{background-color:var(--vcp-e43df11,red);}",
+          "vpr-668e711",
+          ".vpr-668e711{background-color:var(--vcp-c5c3301,red);}",
         ],
       ]);
       expect(res.code).toBe(
         [
           "const styles = {",
-          '  container: "container vpr-88c0aa6"',
+          '  container: "container vpr-668e711"',
           "};",
         ].join("\n")
       );
@@ -160,11 +162,13 @@ describe("Babel Plugin", () => {
         })
       `);
 
-      expect(res.rules).toEqual([["vpr-75ccee", ".vpr-75ccee{--vcp-e43df11:blue;}"]]);
+      expect(res.rules).toEqual([
+        ["vpr-2ada8f8", ".vpr-2ada8f8{--vcp-c5c3301:blue;}"],
+      ]);
       expect(res.code).toBe(
         [
           "const styles = {",
-          '  container: "container vpr-75ccee"',
+          '  container: "container vpr-2ada8f8"',
           "};",
         ].join("\n")
       );
@@ -180,7 +184,65 @@ describe("Babel Plugin", () => {
       `);
 
       expect(res.rules).toHaveLength(0);
-      expect(res.code).toBe('"--vcp-e43df11" ? true : false;');
+      expect(res.code).toBe('"--vcp-c5c3301" ? true : false;');
+    });
+
+    it("produces different hashes for files with matching parent directory and filename", () => {
+      const code = `
+        import { defineVar } from 'vaporcss'
+
+        const color = defineVar('red')
+
+        export default color
+      `;
+
+      const uiRes = transform(
+        code,
+        {},
+        {
+          root: "/project",
+          filename: "/project/src/ui/Button/styles.ts",
+        }
+      );
+      const adminRes = transform(
+        code,
+        {},
+        {
+          root: "/project",
+          filename: "/project/src/admin/Button/styles.ts",
+        }
+      );
+
+      expect(uiRes.code).not.toBe(adminRes.code);
+    });
+
+    it("produces identical hashes for the same project-relative path across different roots", () => {
+      const code = `
+        import { defineVar } from 'vaporcss'
+
+        const color = defineVar('red')
+
+        export default color
+      `;
+
+      const resA = transform(
+        code,
+        {},
+        {
+          root: "/workspace-a",
+          filename: "/workspace-a/src/ui/Button/styles.ts",
+        }
+      );
+      const resB = transform(
+        code,
+        {},
+        {
+          root: "/workspace-b",
+          filename: "/workspace-b/src/ui/Button/styles.ts",
+        }
+      );
+
+      expect(resA.code).toBe(resB.code);
     });
 
     it("supports aliased defineVar imports and zero-fallback declarations", () => {
