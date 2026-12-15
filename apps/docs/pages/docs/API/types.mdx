@@ -1,1 +1,27 @@
-# TBC
+# Types
+
+## `VaporPluginOptions`
+
+Use `VaporPluginOptions` to configure the Babel, Vite, and Rollup plugins.
+
+```ts
+export type VaporEnv = "development" | "production" | "test" | "staging";
+
+export interface VaporPluginOptions {
+  env?: VaporEnv;
+  classPrefix?: string;
+  varPrefix?: string;
+  includeClassNames?: boolean;
+  fileName?: string;
+}
+```
+
+### Fields
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `env` | `VaporEnv` | `NODE_ENV` or `"production"` | Sets the build environment in module metadata. |
+| `classPrefix` | `string` | `"vpr-"` | Sets the prefix for generated atomic CSS classes. |
+| `varPrefix` | `string` | `"vcp-"` | Sets the prefix for generated CSS custom properties. |
+| `includeClassNames` | `boolean` | `true` | Includes the original style key in the compiled class string. |
+| `fileName` | `string` | `"vapor.css"` | Sets the output CSS asset file name in bundler plugins. |

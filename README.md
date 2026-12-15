@@ -165,6 +165,28 @@ Generated CSS output (`vapor.css`):
 .vpr-2a9e0b7{background:indigo;}
 ```
 
+## Configuration
+
+All plugins (`@vaporcss/babel-plugin`, `@vaporcss/vite-plugin`, and `@vaporcss/rollup-plugin`) accept `VaporPluginOptions`:
+
+```ts
+VaporVitePlugin({
+  env: "production",
+  classPrefix: "vpr-",
+  varPrefix: "vcp-",
+  includeClassNames: true,
+  fileName: "vapor.css",
+});
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `env` | `NODE_ENV` or `"production"` | Sets the build environment in module metadata. |
+| `classPrefix` | `"vpr-"` | Sets the prefix for generated atomic class names. |
+| `varPrefix` | `"vcp-"` | Sets the prefix for generated CSS custom properties. |
+| `includeClassNames` | `true` | Includes or omits original style keys (such as `"container"`) in compiled class strings. |
+| `fileName` | `"vapor.css"` | Sets the emitted CSS asset file name in Vite and Rollup. |
+
 ## Development
 
 Run workspace commands from the repository root with `pnpm`:
