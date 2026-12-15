@@ -1,6 +1,7 @@
 {
   "name": "docs",
   "version": "0.0.1",
+  "private": true,
   "description": "Vaporcss Documentation",
   "scripts": {
     "dev": "next dev",

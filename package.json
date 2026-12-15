@@ -6,9 +6,13 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@types/node": "^20.19.43",
     "@vaporcss/eslint-config": "workspace:*",
     "eslint": "^8.57.1",
@@ -17,5 +21,5 @@
     "turbo": "^1.13.4",
     "vitest": "^1.6.1"
   },
-  "packageManager": "pnpm@8.9.0"
+  "packageManager": "pnpm@9.10.0"
 }
