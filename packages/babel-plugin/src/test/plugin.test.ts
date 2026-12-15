@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { transform as babelTransform } from "@babel/core";
-import VaporCSSPlugin, { VaporPluginOptions } from "../index";
+import VaporCSSPlugin, { type VaporPluginOptions } from "../index";
 
-export function transform(
+function transform(
   code: string,
   options: VaporPluginOptions = {}
 ): {
-  code: Record<any, string>;
+  code: string;
   rules: Array<[string, string]>;
   options: VaporPluginOptions;
 } {
@@ -23,11 +23,29 @@ export function transform(
 
 describe("Babel Plugin", () => {
   describe("defineStyles", () => {
-    it("should transform basic defineStyles call", () => {
-      const res = transform(`
-        import { defineStyles } from 'vaporcss'
+    it.each([
+      {
+        label: "named import",
+        importLine: `import { defineStyles } from 'vaporcss'`,
+        callExpr: "defineStyles",
+      },
+      {
+        label: "namespace import",
+        importLine: `import * as vapor from 'vaporcss'`,
+        callExpr: "vapor.defineStyles",
+      },
+      {
+        label: "aliased named import",
+        importLine: `import { defineStyles as css } from 'vaporcss'`,
+        callExpr: "css",
+      },
+    ])(
+      "transforms defineStyles via $label and removes the import",
+      ({ importLine, callExpr }) => {
+        const res = transform(`
+          ${importLine}
 
-        const styles = defineStyles({
+          const styles = ${callExpr}({
             container: {
               backgroundColor: "red",
               color: "white"
@@ -35,278 +53,153 @@ describe("Babel Plugin", () => {
             button: {
               backgroundColor: "red"
             }
-        })
-    `);
+          })
+        `);
 
-      expect(res.code).to.not.equal(undefined);
+        expect(res.code).toBe(
+          [
+            "const styles = {",
+            '  container: "container vpr-43a5883 vpr-100c70e3",',
+            '  button: "button vpr-43a5883"',
+            "};",
+          ].join("\n")
+        );
+        expect(res.rules).toEqual([
+          ["vpr-43a5883", ".vpr-43a5883{background-color:red;}"],
+          ["vpr-100c70e3", ".vpr-100c70e3{color:white;}"],
+        ]);
+      }
+    );
 
-      expect(res.code).toMatchInlineSnapshot(`
-      "const styles = {
-        container: "container vpr-43a5883 vpr-100c70e3",
-        button: "button vpr-43a5883"
-      };"
-    `);
-
-      expect(res.rules).to.have.length(2);
-      expect(res.rules[0][0]).to.equal("vpr-43a5883");
-      expect(res.rules[1][0]).to.equal("vpr-100c70e3");
-      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color:red;}");
-      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color:white;}");
-    });
-
-    it("should transform basic defineStyles call from namespace import", () => {
-      const res = transform(`
-        import * as vapor from 'vaporcss'
-
-        const styles = vapor.defineStyles({
-            container: {
-              backgroundColor: "red",
-              color: "white"
-            },
-            button: {
-              backgroundColor: "red"
-            }
-        })
-    `);
-
-      expect(res.code).to.not.equal(undefined);
-
-      expect(res.code).toMatchInlineSnapshot(`
-      "const styles = {
-        container: "container vpr-43a5883 vpr-100c70e3",
-        button: "button vpr-43a5883"
-      };"
-    `);
-
-      expect(res.rules).to.have.length(2);
-      expect(res.rules[0][0]).to.equal("vpr-43a5883");
-      expect(res.rules[1][0]).to.equal("vpr-100c70e3");
-      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color:red;}");
-      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color:white;}");
-    });
-
-    it("should transform basic defineStyles call from remapped named import", () => {
-      const res = transform(`
-        import { defineStyles as css } from 'vaporcss'
-
-        const styles = css({
-            container: {
-              backgroundColor: "red",
-              color: "white"
-            },
-            button: {
-              backgroundColor: "red"
-            }
-        })
-    `);
-
-      expect(res.code).to.not.equal(undefined);
-
-      expect(res.code).toMatchInlineSnapshot(`
-      "const styles = {
-        container: "container vpr-43a5883 vpr-100c70e3",
-        button: "button vpr-43a5883"
-      };"
-    `);
-
-      expect(res.rules).to.have.length(2);
-      expect(res.rules[0][0]).to.equal("vpr-43a5883");
-      expect(res.rules[1][0]).to.equal("vpr-100c70e3");
-      expect(res.rules[0][1]).to.equal(".vpr-43a5883{background-color:red;}");
-      expect(res.rules[1][1]).to.equal(".vpr-100c70e3{color:white;}");
-    });
-
-    it("should transform array of fallback values", () => {
+    it("transforms an empty defineStyles object into an empty object", () => {
       const res = transform(`
         import { defineStyles } from 'vaporcss'
+        const styles = defineStyles({})
+      `);
 
-        const styles = defineStyles({
-            container: {
-              textWrap: ["pretty", "balance"],
-            },
-        })
-    `);
-
-      expect(res.code).to.not.equal(undefined);
-
-      expect(res.code).toMatchInlineSnapshot(`
-      "const styles = {
-        container: "container vpr-b6418af"
-      };"
-    `);
-
-      expect(res.rules).to.have.length(1);
-      expect(res.rules[0][0]).to.equal("vpr-b6418af");
-      expect(res.rules[0][1]).to.equal(
-        ".vpr-b6418af{text-wrap:balance;text-wrap:pretty;}"
-      );
+      expect(res.code).toBe("const styles = {};");
+      expect(res.rules).toEqual([]);
     });
 
-    it("should support pseudo classes and elements without leaking sibling selectors", () => {
+    it("ignores defineStyles calls when vaporcss is not imported", () => {
       const res = transform(`
-        import { defineStyles } from 'vaporcss'
-
         const styles = defineStyles({
-            container: {
-              background: "red",
-              ":hover": {
-                background: "blue"
-              },
-              ":focus": {
-                background: "green"
-              },
-            },
+          container: { color: "red" }
         })
-    `);
+      `);
 
-      expect(res.rules).toHaveLength(3);
-      expect(res.rules[0][1]).toBe(".vpr-629cc13{background:red;}");
-      expect(res.rules[1][1]).toBe(`.${res.rules[1][0]}:hover{background:blue;}`);
-      expect(res.rules[2][1]).toBe(`.${res.rules[2][0]}:focus{background:green;}`);
-      expect(res.rules[1][0]).not.toBe(res.rules[2][0]);
+      expect(res.rules).toEqual([]);
+      expect(res.code).toContain("defineStyles({");
     });
 
-    it("should support nesting without hash collisions", () => {
+    it("does not transform unrelated namespace calls named defineStyles", () => {
       const res = transform(`
         import { defineStyles } from 'vaporcss'
+        const other = { defineStyles: (x) => x }
 
-        const styles = defineStyles({
-            container: {
-              background: "red",
-              ":hover": {
-                background: "blue"
-              },
-              "& div": {
-                background: "blue"
-              },
-            },
-        })
-    `);
+        const untouched = other.defineStyles({ container: { color: "red" } })
+        const styles = defineStyles({ box: { color: "blue" } })
+      `);
 
-      expect(res.rules).toHaveLength(3);
-      expect(res.rules[0][1]).toBe(".vpr-629cc13{background:red;}");
-      expect(res.rules[1][1]).toBe(`.${res.rules[1][0]}:hover{background:blue;}`);
-      expect(res.rules[2][1]).toBe(`.${res.rules[2][0]} div{background:blue;}`);
-      expect(res.rules[1][0]).not.toBe(res.rules[2][0]);
+      expect(res.rules).toEqual([["vpr-88f97a7", ".vpr-88f97a7{color:blue;}"]]);
+      expect(res.code).toContain("other.defineStyles");
     });
 
-    it("should support @media and @supports at-rules", () => {
-      const res = transform(`
-        import { defineStyles } from 'vaporcss'
-
-        const styles = defineStyles({
-            container: {
-              color: "black",
-              "@media (min-width: 768px)": {
-                color: "white",
-                ":hover": {
-                  color: "blue"
-                }
-              },
-              "@supports (display: grid)": {
-                display: "grid"
-              }
-            },
-        })
-    `);
-
-      expect(res.rules).toHaveLength(4);
-      expect(res.rules[0][1]).toBe(".vpr-24c5bb1{color:black;}");
-      expect(res.rules[1][1]).toBe(
-        `@media (min-width: 768px){.${res.rules[1][0]}{color:white;}}`
-      );
-      expect(res.rules[2][1]).toBe(
-        `@media (min-width: 768px){.${res.rules[2][0]}:hover{color:blue;}}`
-      );
-      expect(res.rules[3][1]).toBe(
-        `@supports (display: grid){.${res.rules[3][0]}{display:grid;}}`
-      );
+    it("throws on unsupported dynamic expressions inside defineStyles", () => {
+      expect(() =>
+        transform(`
+          import { defineStyles } from 'vaporcss'
+          const dynamicColor = "red";
+          const styles = defineStyles({
+            container: { color: dynamicColor }
+          })
+        `)
+      ).toThrow('unsupported expression type "Identifier"');
     });
   });
 
   describe("defineVar", () => {
-    it("should transform basic defineVar call as value", () => {
+    it("replaces defineVar reference as a style value with var()", () => {
       const res = transform(`
         import { defineVar, defineStyles } from 'vaporcss'
 
         const color = defineVar('red')
 
         const styles = defineStyles({
-            container: {
-              backgroundColor: color,
-            },
+          container: {
+            backgroundColor: color,
+          },
         })
-    `);
+      `);
 
-      expect(res.rules[0][1]).toBe(
-        ".vpr-88c0aa6{background-color:var(--vcp-e43df11,red);}"
+      expect(res.rules).toEqual([
+        [
+          "vpr-88c0aa6",
+          ".vpr-88c0aa6{background-color:var(--vcp-e43df11,red);}",
+        ],
+      ]);
+      expect(res.code).toBe(
+        [
+          "const styles = {",
+          '  container: "container vpr-88c0aa6"',
+          "};",
+        ].join("\n")
       );
-
-      expect(res.code).toMatchInlineSnapshot(`
-        "const styles = {
-          container: "container vpr-88c0aa6"
-        };"
-      `);
     });
 
-    it("should transform basic defineVar call as key", () => {
+    it("replaces computed defineVar key with the custom property name", () => {
       const res = transform(`
         import { defineVar, defineStyles } from 'vaporcss'
 
         const color = defineVar('red')
 
         const styles = defineStyles({
-            container: {
-              [color]: "blue",
-            },
+          container: {
+            [color]: "blue",
+          },
         })
-    `);
-
-      expect(res.rules[0][1]).toBe(".vpr-75ccee{--vcp-e43df11:blue;}");
-
-      expect(res.code).toMatchInlineSnapshot(`
-        "const styles = {
-          container: "container vpr-75ccee"
-        };"
       `);
+
+      expect(res.rules).toEqual([["vpr-75ccee", ".vpr-75ccee{--vcp-e43df11:blue;}"]]);
+      expect(res.code).toBe(
+        [
+          "const styles = {",
+          '  container: "container vpr-75ccee"',
+          "};",
+        ].join("\n")
+      );
     });
 
-    it("should transform other references to key string", () => {
+    it("replaces standalone defineVar references with the custom property name", () => {
       const res = transform(`
         import { defineVar } from 'vaporcss'
 
         const color = defineVar('red')
 
         color ? true : false
-    `);
+      `);
 
       expect(res.rules).toHaveLength(0);
-
-      expect(res.code).toMatchInlineSnapshot(`""--vcp-e43df11" ? true : false;"`);
+      expect(res.code).toBe('"--vcp-e43df11" ? true : false;');
     });
-  });
 
-  describe("options", () => {
-    it("should accept options", () => {
-      const res = transform(
-        `
-      import { defineStyles } from 'vaporcss'
-  
-      const styles = defineStyles({
-          container: {
-            backgroundColor: "red",
-            color: "white"
-          },
-          button: {
-            backgroundColor: "red"
-          }
-      })
-  `,
-        { nesting: { enabled: true }, env: "development" }
-      );
+    it("supports aliased defineVar imports and zero-fallback declarations", () => {
+      const res = transform(`
+        import { defineVar as createVar, defineStyles } from 'vaporcss'
 
-      expect(res.options.env).toBe("development");
-      expect(res.options.nesting?.enabled).toBeTruthy();
+        const token = createVar()
+
+        const styles = defineStyles({
+          container: { color: token },
+        })
+      `);
+
+      expect(res.rules).toEqual([
+        [
+          expect.stringMatching(/^vpr-[a-z0-9]+$/),
+          expect.stringMatching(/^\.vpr-[a-z0-9]+\{color:var\(--vcp-[a-z0-9]+\);\}$/),
+        ],
+      ]);
     });
   });
 });

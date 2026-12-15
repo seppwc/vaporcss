@@ -1,47 +1,44 @@
-import { StateManager } from "../lib/state";
-import * as t from "@babel/types";
 import type { NodePath } from "@babel/core";
+import * as t from "@babel/types";
+import type { StateManager } from "../lib/state";
 
 export function handleImports(
   path: NodePath<t.ImportDeclaration>,
   state: StateManager
-) {
-  if (path.node.source.value !== "vaporcss") return path.skip();
-  const importSpecifiers = path.get("specifiers");
+): void {
+  if (path.node.source.value !== "vaporcss") {
+    path.skip();
+    return;
+  }
 
-  for (const importSpecifier of importSpecifiers) {
+  for (const importSpecifier of path.get("specifiers")) {
     if (importSpecifier.isImportSpecifier()) {
       const importedNode = importSpecifier.get("imported").node as t.Identifier;
-
-      if (importSpecifier.node.local) {
-        state.reMapImportNames(
-          importedNode.name,
-          importSpecifier.node.local.name,
-        );
-      }
-
-      state.setImport(importedNode.name);
+      state.imports.registerImport(
+        importedNode.name,
+        importSpecifier.node.local?.name ?? importedNode.name
+      );
     }
 
     if (importSpecifier.isImportNamespaceSpecifier()) {
       const scopeName = importSpecifier.get("local").node.name;
+      state.imports.registerNamespace(scopeName);
+
       const binding = path.scope.getBinding(scopeName);
       if (!binding) return;
 
       for (const ref of binding.referencePaths) {
         const container = ref.container;
-
-        if (!container) return;
-
-        if (!t.isNode(container)) return;
-
-        if (!t.isMemberExpression(container)) return;
-
+        if (
+          !container ||
+          !t.isNode(container) ||
+          !t.isMemberExpression(container)
+        ) {
+          return;
+        }
         const prop = container.property;
-
         if (!t.isIdentifier(prop)) return;
-
-        state.setImport(prop.name);
+        state.imports.registerImport(prop.name);
       }
     }
   }

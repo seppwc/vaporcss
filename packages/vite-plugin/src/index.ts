@@ -1,81 +1,41 @@
-import type { Plugin, ViteDevServer } from "vite";
-import {
-  compileStyleRules,
-  transformVaporModule,
-  type StyleRulesMap,
-  type VaporPluginOptions,
-} from "@vaporcss/babel-plugin";
-
-const VAPOR_VIRTUAL_ID = "virtual:vapor-dev.css";
-const RESOLVED_VIRTUAL_ID = `\0${VAPOR_VIRTUAL_ID}`;
+import type { Plugin } from "vite";
+import type { VaporPluginOptions } from "@vaporcss/babel-plugin";
+import { ViteVaporAdapter } from "./adapter/vite-vapor-adapter";
 
 export default function VaporVitePlugin(
   options: VaporPluginOptions = {}
 ): Plugin[] {
-  const styleRules: StyleRulesMap = {};
-  let server: ViteDevServer | undefined;
+  const adapter = new ViteVaporAdapter(options);
 
   return [
     {
       name: "vaporcss:global:transform",
       enforce: "pre",
-      configureServer(_server) {
-        server = _server;
+      configureServer(server) {
+        adapter.onConfigureServer(server);
       },
       buildStart() {
-        for (const key of Object.keys(styleRules)) {
-          delete styleRules[key];
-        }
+        adapter.onBuildStart();
       },
       resolveId(id: string) {
-        if (id === "vapor.css" || id === VAPOR_VIRTUAL_ID) {
-          return RESOLVED_VIRTUAL_ID;
-        }
+        return adapter.onResolveId(id);
       },
-      async transform(inputCode: string, id: string) {
-        const result = await transformVaporModule(inputCode, id, options);
-
-        if (!result) {
-          return null;
-        }
-
-        if (result.rules.length > 0) {
-          styleRules[id] = result.rules;
-        } else {
-          delete styleRules[id];
-        }
-
-        if (server) {
-          const mod = server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_ID);
-          if (mod) {
-            server.moduleGraph.invalidateModule(mod);
-          }
-        }
-
-        return {
-          code: result.code,
-          map: result.map,
-          meta: result.metadata,
-        };
+      transform(inputCode: string, id: string) {
+        return adapter.onTransform(inputCode, id);
       },
     },
     {
       name: "vaporcss:global:serve",
       apply: "serve",
       load(id: string) {
-        if (id === RESOLVED_VIRTUAL_ID) {
-          return {
-            code: compileStyleRules(styleRules),
-            map: { mappings: "" },
-          };
-        }
+        return adapter.onLoad(id);
       },
     },
     {
       name: "vaporcss:global:build",
       apply: "build",
       generateBundle() {
-        const css = compileStyleRules(styleRules);
+        const css = adapter.onGenerateBundle();
         if (!css) return;
 
         this.emitFile({
