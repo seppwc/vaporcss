@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.0 (2026-12-16)
+
+### Features
+
+- feat: add CSS dead-code elimination and update docs (`2db63b2`)
+- feat: post-process generated vapor.css with Lightning CSS (#11) (`b5b39e5`)
+- feat: add defineGlobalStyles for unscoped rules and @font-face (#7) (`a278207`)
+- feat: add defineKeyframes macro and theme.keyframes support (#6) (`d1837e7`)
+- feat(babel-plugin): resolve cross-file design token imports (#8) (`9f75373`)
+
 ## v0.1.1 (2026-12-16)
 
 ### Features
