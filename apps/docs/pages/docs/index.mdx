@@ -45,6 +45,7 @@ CSS Modules, Sass, and Less split styles into separate files with weaker type ch
 - **Co-locate or separate**: Keep styles next to your component or export them from `.css.ts` modules.
 - **No naming collisions**: Atomic hashes and scoped CSS variables prevent global selector conflicts.
 - **Real JS composition**: Reuse local constants, static expressions, and object spreads with full TypeScript support.
+- **Automatic CSS pruning**: During bundle builds, VaporCSS scans emitted chunks and removes unused atomic classes, `@keyframes`, and theme tokens.
 
 ### Minimal API and Predictable Cascade (vs. Other Zero-Runtime CSS-in-JS)
 

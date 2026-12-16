@@ -90,3 +90,16 @@ export default {
 ```
 
 Pass `lightningcss: true` to use default minification settings.
+
+## CSS Dead-Code Elimination
+
+`@vaporcss/vite-plugin` and `@vaporcss/rollup-plugin` automatically prune unused CSS during `generateBundle`. No configuration is required.
+
+Before emitting `fileName`, the bundler plugin scans all emitted JS and HTML chunks for compiled class tokens (`classPrefix`) and theme variable markers (`--${themeVarPrefix}`). It then filters the stylesheet as follows:
+
+- **Atomic classes**: Kept only when the base class token appears in the emitted bundle.
+- **Keyframes**: `@keyframes` rules from `defineKeyframes` are kept only when referenced by surviving CSS rules or emitted bundle code.
+- **Theme tokens**: Rules from `defineTheme` are kept only when `--${themeVarPrefix}` appears in surviving CSS rules or emitted bundle code.
+- **Global styles**: Rules from `defineGlobalStyles` are always kept.
+
+If you build a custom bundler integration on top of `@vaporcss/babel-plugin` or `@vaporcss/core`, you can use `CssDeadCodeFilter.fromSources(sources, { classPrefix, themeVarPrefix })` directly.
