@@ -15,11 +15,19 @@ function transform(
     filename: babelOptions.filename ?? "test.js",
     root: babelOptions.root,
     plugins: [[VaporCSSPlugin, { ...options }], ["@babel/plugin-syntax-jsx"]],
-  }) as any;
+  });
+
+  const metadata = (res?.metadata ?? {}) as {
+    vaporcss?: {
+      rules: Array<[string, string]>;
+      options: VaporPluginOptions;
+    };
+  };
 
   return {
-    code: res.code,
-    ...res.metadata.vaporcss,
+    code: res?.code ?? "",
+    rules: metadata.vaporcss?.rules ?? [],
+    options: metadata.vaporcss?.options ?? {},
   };
 }
 

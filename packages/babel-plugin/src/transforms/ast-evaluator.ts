@@ -1,22 +1,26 @@
 import type { NodePath } from "@babel/core";
 import type * as t from "@babel/types";
-import { isPlainObject } from "@vaporcss/core";
+import {
+  isPlainObject,
+  type StyleDeclarations,
+  type StyleDeclarationValue,
+} from "@vaporcss/core";
 
 export class AstStyleEvaluator {
-  evaluateObject(path: NodePath<t.ObjectExpression>): Record<string, any> {
-    const obj: Record<string, any> = {};
+  evaluateObject(
+    path: NodePath<t.ObjectExpression>
+  ): Record<string, StyleDeclarations> {
+    return this.evaluateObjectNode(path) as Record<string, StyleDeclarations>;
+  }
+
+  private evaluateObjectNode(
+    path: NodePath<t.ObjectExpression>
+  ): StyleDeclarations {
+    const obj: StyleDeclarations = {};
 
     for (const property of path.get("properties")) {
       if (property.isSpreadElement()) {
-        const spreadValue = this.evaluateNode(
-          property.get("argument") as NodePath<t.Node>
-        );
-        if (!isPlainObject(spreadValue)) {
-          throw new Error(
-            `AstStyleEvaluator: unsupported spread expression "${property.get("argument").node.type}" in defineStyles`
-          );
-        }
-        Object.assign(obj, spreadValue);
+        Object.assign(obj, this.evaluateObjectSpread(property));
         continue;
       }
 
@@ -31,34 +35,28 @@ export class AstStyleEvaluator {
     return obj;
   }
 
-  private evaluateNode(path: NodePath<t.Node>): any {
+  private evaluateObjectSpread(
+    property: NodePath<t.SpreadElement>
+  ): StyleDeclarations {
+    const argument = property.get("argument") as NodePath<t.Node>;
+    const spreadValue = this.evaluateNode(argument);
+
+    if (!isPlainObject(spreadValue)) {
+      throw new Error(
+        `AstStyleEvaluator: unsupported spread expression "${argument.node.type}" in defineStyles`
+      );
+    }
+
+    return spreadValue;
+  }
+
+  private evaluateNode(path: NodePath<t.Node>): StyleDeclarationValue {
     if (path.isArrayExpression()) {
-      const result: any[] = [];
-      for (const element of path.get("elements")) {
-        if (element.node == null) {
-          throw new Error(
-            'AstStyleEvaluator: unsupported expression type "EmptyElement" in defineStyles'
-          );
-        }
-        if (element.isSpreadElement()) {
-          const spreadValue = this.evaluateNode(
-            element.get("argument") as NodePath<t.Node>
-          );
-          if (!Array.isArray(spreadValue)) {
-            throw new Error(
-              `AstStyleEvaluator: unsupported spread expression "${element.get("argument").node.type}" in defineStyles`
-            );
-          }
-          result.push(...spreadValue);
-          continue;
-        }
-        result.push(this.evaluateNode(element as NodePath<t.Node>));
-      }
-      return result;
+      return this.evaluateArrayExpression(path);
     }
 
     if (path.isObjectExpression()) {
-      return this.evaluateObject(path);
+      return this.evaluateObjectNode(path);
     }
 
     const evaluated = path.evaluate();
@@ -71,28 +69,79 @@ export class AstStyleEvaluator {
     );
   }
 
-  private isSupportedValue(value: unknown): boolean {
+  private evaluateArrayExpression(
+    path: NodePath<t.ArrayExpression>
+  ): Array<string | number> {
+    const result: Array<string | number> = [];
+
+    for (const element of path.get("elements")) {
+      this.appendArrayElement(result, element);
+    }
+
+    return result;
+  }
+
+  private appendArrayElement(
+    result: Array<string | number>,
+    element: NodePath<t.Node | null>
+  ): void {
+    if (element.node == null) {
+      throw new Error(
+        'AstStyleEvaluator: unsupported expression type "EmptyElement" in defineStyles'
+      );
+    }
+
+    if (element.isSpreadElement()) {
+      const argument = element.get("argument") as NodePath<t.Node>;
+      const spreadValue = this.evaluateNode(argument);
+      if (!this.isPrimitiveArray(spreadValue)) {
+        throw new Error(
+          `AstStyleEvaluator: unsupported spread expression "${argument.node.type}" in defineStyles`
+        );
+      }
+      result.push(...spreadValue);
+      return;
+    }
+
+    const evaluatedElement = this.evaluateNode(element as NodePath<t.Node>);
+    if (
+      typeof evaluatedElement !== "string" &&
+      typeof evaluatedElement !== "number"
+    ) {
+      throw new Error(
+        `AstStyleEvaluator: unsupported expression type "${element.node.type}" in defineStyles`
+      );
+    }
+    result.push(evaluatedElement);
+  }
+
+  private isPrimitiveArray(value: unknown): value is Array<string | number> {
+    return (
+      Array.isArray(value) &&
+      value.every((item) => typeof item === "string" || typeof item === "number")
+    );
+  }
+
+  private isSupportedValue(value: unknown): value is StyleDeclarationValue {
     if (typeof value === "string" || typeof value === "number") {
       return true;
     }
-    if (Array.isArray(value)) {
-      return value.every(
-        (item) => typeof item === "string" || typeof item === "number"
-      );
+    if (this.isPrimitiveArray(value)) {
+      return true;
     }
-    return isPlainObject(value);
+    return isPlainObject(value) && this.isStyleDeclarations(value);
+  }
+
+  private isStyleDeclarations(
+    value: Record<string, unknown>
+  ): value is StyleDeclarations {
+    return Object.values(value).every((entry) => this.isSupportedValue(entry));
   }
 
   private extractKey(property: NodePath<t.ObjectProperty>): string {
     const keyNode = property.get("key");
     if (!property.node.computed) {
-      if (keyNode.isIdentifier()) {
-        return keyNode.node.name;
-      }
-      if (keyNode.isStringLiteral() || keyNode.isNumericLiteral()) {
-        return String(keyNode.node.value);
-      }
-      return "";
+      return this.extractStaticKey(keyNode);
     }
 
     const evaluated = keyNode.evaluate();
@@ -106,5 +155,15 @@ export class AstStyleEvaluator {
     throw new Error(
       `AstStyleEvaluator: unsupported computed key "${keyNode.node.type}" in defineStyles`
     );
+  }
+
+  private extractStaticKey(keyNode: NodePath<t.Node>): string {
+    if (keyNode.isIdentifier()) {
+      return keyNode.node.name;
+    }
+    if (keyNode.isStringLiteral() || keyNode.isNumericLiteral()) {
+      return String(keyNode.node.value);
+    }
+    return "";
   }
 }

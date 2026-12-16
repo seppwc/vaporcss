@@ -86,13 +86,14 @@ describe("vite-plugin", () => {
     )!;
     const servePlugin = plugins.find((p) => p.name === "vaporcss:global:serve")!;
 
-    const resolvedId = (transformPlugin.resolveId as any)("vapor.css");
-    await (transformPlugin.transform as any)(
+    const resolvedId = invokeHook<string>(transformPlugin.resolveId, "vapor.css");
+    await invokeHook(
+      transformPlugin.transform,
       `import { defineStyles } from "vaporcss";
        export const styles = defineStyles({ box: { color: "red" } });`,
       "/src/box.ts"
     );
-    const served = (servePlugin.load as any)(resolvedId);
+    const served = invokeHook(servePlugin.load, resolvedId);
 
     expect(resolvedId).toBe("\0virtual:vapor-dev.css");
     expect(served).toEqual({
@@ -106,10 +107,33 @@ describe("vite-plugin", () => {
     const buildPlugin = plugins.find((p) => p.name === "vaporcss:global:build")!;
     const emitted: unknown[] = [];
 
-    (buildPlugin.generateBundle as any).call({
+    invokeHookWithContext(buildPlugin.generateBundle, {
       emitFile: (file: unknown) => emitted.push(file),
     });
 
     expect(emitted).toEqual([]);
   });
+
+  function invokeHook<T = unknown>(
+    hook: unknown,
+    ...args: unknown[]
+  ): T {
+    const fn =
+      typeof hook === "function"
+        ? hook
+        : (hook as { handler: (...a: unknown[]) => T }).handler;
+    return fn(...args) as T;
+  }
+
+  function invokeHookWithContext(
+    hook: unknown,
+    ctx: unknown,
+    ...args: unknown[]
+  ): unknown {
+    const fn =
+      typeof hook === "function"
+        ? hook
+        : (hook as { handler: (...a: unknown[]) => unknown }).handler;
+    return fn.apply(ctx, args);
+  }
 });

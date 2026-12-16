@@ -1,4 +1,5 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
+import type { ViteDevServer } from "vite";
 import { ViteVaporAdapter } from "../src/adapter/vite-vapor-adapter";
 
 describe("ViteVaporAdapter", () => {
@@ -52,12 +53,10 @@ describe("ViteVaporAdapter", () => {
 
   it("invalidates virtual CSS module in dev server moduleGraph on transform", async () => {
     const adapter = new ViteVaporAdapter();
-    const virtualMod = { id: "\0virtual:vapor-dev.css" };
-    const invalidateModule = vi.fn();
-    const getModuleById = vi.fn().mockReturnValue(virtualMod);
-    adapter.onConfigureServer({
-      moduleGraph: { getModuleById, invalidateModule },
-    } as any);
+    const { server, invalidatedIds } = createFakeDevServer({
+      "\0virtual:vapor-dev.css": { id: "\0virtual:vapor-dev.css" },
+    });
+    adapter.onConfigureServer(server);
 
     await adapter.onTransform(
       `import { defineStyles } from "vaporcss";
@@ -65,29 +64,52 @@ describe("ViteVaporAdapter", () => {
       "/src/box.ts"
     );
 
-    expect(getModuleById).toHaveBeenCalledWith("\0virtual:vapor-dev.css");
-    expect(invalidateModule).toHaveBeenCalledWith(virtualMod);
+    expect(invalidatedIds).toEqual(["\0virtual:vapor-dev.css"]);
   });
 
-  it("does not invalidate moduleGraph when module has no vaporcss import or virtual module is unloaded", async () => {
+  it("skips moduleGraph invalidation when module has no vaporcss import", async () => {
     const adapter = new ViteVaporAdapter();
-    const invalidateModule = vi.fn();
-    const getModuleById = vi.fn().mockReturnValue(undefined);
-    adapter.onConfigureServer({
-      moduleGraph: { getModuleById, invalidateModule },
-    } as any);
+    const { server, invalidatedIds } = createFakeDevServer({
+      "\0virtual:vapor-dev.css": { id: "\0virtual:vapor-dev.css" },
+    });
+    adapter.onConfigureServer(server);
 
-    const noVapor = await adapter.onTransform(
+    const result = await adapter.onTransform(
       `export const x = 1;`,
       "/src/plain.ts"
     );
+
+    expect(result).toBeNull();
+    expect(invalidatedIds).toEqual([]);
+  });
+
+  it("skips moduleGraph invalidation when virtual CSS module is not loaded", async () => {
+    const adapter = new ViteVaporAdapter();
+    const { server, invalidatedIds } = createFakeDevServer({});
+    adapter.onConfigureServer(server);
+
     await adapter.onTransform(
       `import { defineStyles } from "vaporcss";
        export const s = defineStyles({ box: { color: "blue" } });`,
       "/src/box.ts"
     );
 
-    expect(noVapor).toBeNull();
-    expect(invalidateModule).not.toHaveBeenCalled();
+    expect(invalidatedIds).toEqual([]);
   });
+
+  function createFakeDevServer(
+    modulesById: Record<string, { id: string }>
+  ): { server: ViteDevServer; invalidatedIds: string[] } {
+    const invalidatedIds: string[] = [];
+    const server = {
+      moduleGraph: {
+        getModuleById: (id: string) => modulesById[id],
+        invalidateModule: (mod: { id: string }) => {
+          invalidatedIds.push(mod.id);
+        },
+      },
+    } as unknown as ViteDevServer;
+
+    return { server, invalidatedIds };
+  }
 });

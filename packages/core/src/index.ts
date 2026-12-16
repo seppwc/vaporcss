@@ -2,6 +2,9 @@ export {
   StyleCompiler,
   type CompiledStyles,
   type StyleCompilerOptions,
+  type StyleDeclarations,
+  type StyleDeclarationValue,
+  type StylePrimitiveValue,
 } from "./compilation/style-compiler";
 export {
   VaporOptions,

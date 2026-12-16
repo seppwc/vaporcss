@@ -27,7 +27,7 @@ export class ImportRegistry {
     return this.activeImports.has(importedName);
   }
 
-  isCallTo(path: NodePath<any>, targetImport: VaporImportName): boolean {
+  isCallTo(path: NodePath<t.Node>, targetImport: VaporImportName): boolean {
     if (!path.isCallExpression()) return false;
 
     const callee = path.node.callee;

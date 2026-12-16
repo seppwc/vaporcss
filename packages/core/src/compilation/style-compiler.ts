@@ -2,6 +2,14 @@ import { CssSelector } from "../rules/css-selector";
 import { StyleRule } from "../rules/style-rule";
 import { isPlainObject } from "../shared/object";
 
+export type StylePrimitiveValue = string | number | Array<string | number>;
+
+export type StyleDeclarationValue = StylePrimitiveValue | StyleDeclarations;
+
+export interface StyleDeclarations {
+  [property: string]: StyleDeclarationValue;
+}
+
 export interface StyleCompilerOptions {
   classPrefix?: string;
   includeClassNames?: boolean;
@@ -21,7 +29,7 @@ export class StyleCompiler {
     this.includeClassNames = options.includeClassNames ?? true;
   }
 
-  compile(styleObject: Record<string, Record<string, any>>): CompiledStyles {
+  compile(styleObject: Record<string, StyleDeclarations>): CompiledStyles {
     const classMap: Record<string, string> = {};
     const rules: StyleRule[] = [];
     const seenHashes = new Set<string>();
@@ -45,7 +53,7 @@ export class StyleCompiler {
   }
 
   compileDeclarations(
-    declarations: Record<string, any>,
+    declarations: StyleDeclarations,
     selector: CssSelector = CssSelector.root(),
     atRules: string[] = []
   ): StyleRule[] {
@@ -53,12 +61,13 @@ export class StyleCompiler {
 
     for (const property of Object.keys(declarations)) {
       const value = declarations[property];
+      if (value === undefined) continue;
 
       if (!isPlainObject(value)) {
         rules.push(
           StyleRule.create({
             property,
-            value,
+            value: value as StylePrimitiveValue,
             selector: selector.value,
             atRules,
             classPrefix: this.classPrefix,
@@ -69,13 +78,21 @@ export class StyleCompiler {
 
       if (property.startsWith("@")) {
         rules.push(
-          ...this.compileDeclarations(value, selector, [...atRules, property])
+          ...this.compileDeclarations(
+            value as StyleDeclarations,
+            selector,
+            [...atRules, property]
+          )
         );
         continue;
       }
 
       rules.push(
-        ...this.compileDeclarations(value, selector.nest(property), atRules)
+        ...this.compileDeclarations(
+          value as StyleDeclarations,
+          selector.nest(property),
+          atRules
+        )
       );
     }
 

@@ -1,4 +1,8 @@
-import { transformAsync } from "@babel/core";
+import {
+  transformAsync,
+  type BabelFileResult,
+  type PluginItem,
+} from "@babel/core";
 import {
   StyleRule,
   Stylesheet,
@@ -10,17 +14,22 @@ import type {
   VaporRule,
 } from "@vaporcss/core";
 import VaporCSSPlugin from "./index";
+import type { VaporMetadataPayload } from "./lib/module-metadata";
 
 export { StylesheetCollector };
 export type { StyleRulesMap, VaporRule };
 
 const DEFAULT_IMPORT_SOURCES = ["vaporcss"];
 
+export interface VaporBabelMetadata {
+  vaporcss?: VaporMetadataPayload;
+}
+
 export interface TransformVaporResult {
   code: string;
-  map: any;
+  map: BabelFileResult["map"];
   rules: VaporRule[];
-  metadata: Record<string, any>;
+  metadata: VaporBabelMetadata;
 }
 
 export function shouldTransformCode(
@@ -35,13 +44,16 @@ export function shouldTransformCode(
 }
 
 const SYNTAX_PLUGIN_MATCHERS: ReadonlyArray<
-  readonly [pattern: RegExp, plugin: any]
+  readonly [pattern: RegExp, plugin: PluginItem]
 > = [
   [/\.[mc]?ts$/i, ["@babel/plugin-syntax-typescript", { isTSX: false }]],
   [/\.tsx$/i, ["@babel/plugin-syntax-typescript", { isTSX: true }]],
 ];
 
-function getBabelPlugins(id: string, options: VaporPluginOptions): any[] {
+function getBabelPlugins(
+  id: string,
+  options: VaporPluginOptions
+): PluginItem[] {
   const cleanId = id.split(/[?#]/, 1)[0] ?? id;
   const syntaxPlugin =
     SYNTAX_PLUGIN_MATCHERS.find(([pattern]) => pattern.test(cleanId))?.[1] ??
@@ -70,12 +82,12 @@ export async function transformVaporModule(
     return null;
   }
 
-  const metadata = (result.metadata ?? {}) as Record<string, any>;
+  const metadata = (result.metadata ?? {}) as VaporBabelMetadata;
   const rules: VaporRule[] = metadata.vaporcss?.rules ?? [];
 
   return {
     code: result.code,
-    map: result.map,
+    map: result.map ?? null,
     rules,
     metadata,
   };
