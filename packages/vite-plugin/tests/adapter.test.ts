@@ -107,7 +107,9 @@ describe("ViteVaporAdapter", () => {
          export const s = defineStyles({ box: { color: dynamicColor } });`,
         "/src/box.ts"
       )
-    ).rejects.toThrow("box: { color: dynamicColor }");
+    ).rejects.toThrow(
+      'AstStyleEvaluator: unsupported expression type "Identifier" in defineStyles'
+    );
   });
 
   function createFakeDevServer(

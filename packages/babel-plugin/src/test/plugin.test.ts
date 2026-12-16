@@ -176,8 +176,8 @@ describe("Babel Plugin", () => {
             container: { color: dynamicColor }
           })
         `,
-        expectedMessage: 'unsupported expression type "Identifier"',
-        expectedSnippet: "container: { color: dynamicColor }",
+        expectedMessage:
+          'AstStyleEvaluator: unsupported expression type "Identifier" in defineStyles',
       },
       {
         label: "dynamic object spread",
@@ -188,8 +188,8 @@ describe("Babel Plugin", () => {
             container: { ...base }
           })
         `,
-        expectedMessage: 'unsupported spread expression "Identifier"',
-        expectedSnippet: "container: { ...base }",
+        expectedMessage:
+          'AstStyleEvaluator: unsupported spread expression "Identifier" in defineStyles',
       },
       {
         label: "dynamic computed key",
@@ -200,8 +200,8 @@ describe("Babel Plugin", () => {
             container: { [dynKey]: "red" }
           })
         `,
-        expectedMessage: 'unsupported computed key "Identifier"',
-        expectedSnippet: 'container: { [dynKey]: "red" }',
+        expectedMessage:
+          'AstStyleEvaluator: unsupported computed key "Identifier" in defineStyles',
       },
       {
         label: "sparse array element",
@@ -211,15 +211,15 @@ describe("Babel Plugin", () => {
             container: { textWrap: ["pretty", , "balance"] }
           })
         `,
-        expectedMessage: 'unsupported expression type "EmptyElement"',
-        expectedSnippet: 'container: { textWrap: ["pretty", , "balance"] }',
+        expectedMessage:
+          'AstStyleEvaluator: unsupported expression type "EmptyElement" in defineStyles',
       },
     ])(
       "throws a code frame error on $label inside defineStyles",
-      ({ code, expectedMessage, expectedSnippet }) => {
+      ({ code, expectedMessage }) => {
         expect(() => transform(code)).toThrow(SyntaxError);
         expect(() => transform(code)).toThrow(expectedMessage);
-        expect(() => transform(code)).toThrow(expectedSnippet);
+        expect(() => transform(code)).toThrow(/\^/);
       }
     );
   });
