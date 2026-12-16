@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Playground
+    url: https://github.com/seppwc/vaporcss
+    about: Check the docs or test reproductions in the VaporCSS playground.
