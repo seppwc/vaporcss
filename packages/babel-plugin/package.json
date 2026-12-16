@@ -2,7 +2,7 @@
   "name": "@vaporcss/babel-plugin",
   "description": "Babel Plugin for VaporCSS: A CSS-in-JS solution that compiles away to Atomic CSS Classes",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
-  "version": "0.0.2",
+  "version": "0.0.6",
   "private": false,
   "packageManager": "pnpm@8.9.0",
   "license": "MIT",
