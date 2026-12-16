@@ -8,6 +8,7 @@ import {
   type VaporRule,
 } from "@vaporcss/core";
 import { ImportRegistry } from "./import-registry";
+import { ModuleConstantResolver } from "./module-constant-resolver";
 import { ModuleMetadata } from "./module-metadata";
 
 function resolveProjectRelativePath(pass: PluginPass): string | undefined {
@@ -23,6 +24,7 @@ function resolveProjectRelativePath(pass: PluginPass): string | undefined {
 
 export class StateManager {
   public readonly imports = new ImportRegistry();
+  public readonly moduleResolver = new ModuleConstantResolver();
   private readonly options: VaporOptions;
   private readonly metadata: ModuleMetadata;
 
@@ -49,6 +51,10 @@ export class StateManager {
 
   get filename(): string | undefined {
     return this.metadata.scopeKey;
+  }
+
+  get sourceFilename(): string | undefined {
+    return this.pass.file.opts.filename ?? undefined;
   }
 
   get ruleset(): VaporRule[] {

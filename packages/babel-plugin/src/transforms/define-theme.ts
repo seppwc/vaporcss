@@ -8,7 +8,6 @@ import {
 import type { StateManager } from "../lib/state";
 import { AstStyleEvaluator } from "./ast-evaluator";
 
-const evaluator = new AstStyleEvaluator();
 const VALID_IDENTIFIER = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 
 function toPropertyKey(key: string): t.Identifier | t.StringLiteral {
@@ -36,6 +35,10 @@ export function parseDefineTheme(
   if (args.length > 0) {
     const arg = args[0];
     if (!arg || !arg.isObjectExpression()) return;
+    const evaluator = new AstStyleEvaluator({
+      filename: state.sourceFilename,
+      moduleResolver: state.moduleResolver,
+    });
     themeInput = evaluator.evaluateObject(arg) as unknown as ThemeInput;
   }
 

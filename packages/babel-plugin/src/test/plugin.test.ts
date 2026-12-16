@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, it, expect } from "vitest";
 import { transform as babelTransform } from "@babel/core";
 import VaporCSSPlugin, { type VaporPluginOptions } from "../index";
@@ -164,6 +167,44 @@ describe("Babel Plugin", () => {
         ["const styles = {", '  container: "vpr-c3a1782"', "};"].join("\n")
       );
       expect(res.rules).toEqual([["vpr-c3a1782", ".vpr-c3a1782{color:red;}"]]);
+    });
+
+    it("resolves statically analyzable constants imported from local token files", () => {
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-tokens-"));
+      try {
+        fs.writeFileSync(
+          path.join(tempDir, "tokens.ts"),
+          `export const colors = { primary: "indigo" };\nexport const spacing = 8;\n`
+        );
+
+        const res = transform(
+          `
+            import { defineStyles } from 'vaporcss'
+            import { colors, spacing } from './tokens'
+            const styles = defineStyles({
+              container: {
+                color: colors.primary,
+                padding: \`\${spacing * 2}px\`
+              }
+            })
+          `,
+          {},
+          {
+            root: tempDir,
+            filename: path.join(tempDir, "Button.tsx"),
+          }
+        );
+
+        expect(res.rules).toEqual([
+          ["vpr-c23d982", ".vpr-c23d982{color:indigo;}"],
+          ["vpr-8fa37b7", ".vpr-8fa37b7{padding:16px;}"],
+        ]);
+        expect(res.code).toContain(
+          'container: "container vpr-c23d982 vpr-8fa37b7"'
+        );
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
     });
 
     it.each([
