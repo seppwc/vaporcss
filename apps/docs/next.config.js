@@ -1,16 +1,16 @@
+const isGitHubPages = process.env.GITHUB_ACTIONS === 'true'
+const basePath = isGitHubPages ? '/vaporcss' : ''
+
 const withNextra = require('nextra')({
   theme: 'nextra-theme-docs',
   themeConfig: './theme.config.tsx',
 })
 
 module.exports = withNextra({
-  async redirects() {
-    return [
-      {
-        source: '/',
-        destination: '/docs',
-        permanent: true,
-      },
-    ]
+  output: 'export',
+  images: {
+    unoptimized: true,
   },
+  basePath,
+  assetPrefix: basePath,
 })
