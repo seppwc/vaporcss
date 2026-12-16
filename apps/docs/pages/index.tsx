@@ -14,12 +14,12 @@ export default function HomePage() {
       <title>VaporCSS - Zero-Runtime, Type-Safe CSS-in-JS</title>
       <meta
         name="description"
-        content="VaporCSS is a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler."
+        content="VaporCSS - a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler."
       />
       <meta property="og:title" content="VaporCSS" />
       <meta
         property="og:description"
-        content="VaporCSS is a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler."
+        content="VaporCSS - a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler."
       />
       <meta name="twitter:card" content="summary" />
       <meta name="apple-mobile-web-app-title" content="VaporCSS" />
