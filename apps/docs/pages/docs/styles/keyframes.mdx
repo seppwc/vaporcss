@@ -1,0 +1,71 @@
+import { Tabs } from 'nextra/components'
+
+# Keyframes *(Unreleased)*
+
+> This feature is not yet released in `0.1.1`. It is planned for `0.2.0`.
+
+Use `defineKeyframes` to define reusable `@keyframes` animations at compile time. VaporCSS generates a deterministic hashed animation name and emits the `@keyframes` rule into `vapor.css`.
+
+## Basic Usage
+
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
+```tsx
+import { defineKeyframes, defineStyles } from 'vaporcss'
+
+const fadeIn = defineKeyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 },
+})
+
+const styles = defineStyles({
+  card: {
+    animationName: fadeIn,
+    animationDuration: '300ms',
+    animationTimingFunction: 'ease-out',
+  },
+})
+
+export function Card() {
+  return <div className={styles.card}>Hello VaporCSS</div>
+}
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```tsx
+const fadeIn = 'vpr-k-3f8a1b2'
+
+const styles = {
+  card: 'card vpr-9c1d2e3 vpr-4a5b6c7 vpr-8d9e0f1',
+}
+
+export function Card() {
+  return <div className={styles.card}>Hello VaporCSS</div>
+}
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```css
+@keyframes vpr-k-3f8a1b2{from{opacity:0;}to{opacity:1;}}
+.vpr-9c1d2e3{animation-name:vpr-k-3f8a1b2;}
+.vpr-4a5b6c7{animation-duration:300ms;}
+.vpr-8d9e0f1{animation-timing-function:ease-out;}
+```
+  </Tabs.Tab>
+</Tabs>
+
+## Percentage Stops and Fallback Arrays
+
+You can use percentage stops (`"0%"`, `"50%"`, `"100%"`) and fallback value arrays inside `defineKeyframes`:
+
+```tsx
+import { defineKeyframes } from 'vaporcss'
+
+const pulse = defineKeyframes({
+  '0%': { transform: 'scale(1)' },
+  '50%': { transform: 'scale(1.05)' },
+  '100%': { transform: 'scale(1)' },
+})
+```
+
+> **Tip:** You can also define keyframes inside `defineTheme` under the `keyframes` property. See [Defining Themes](/docs/themes/defining-themes).

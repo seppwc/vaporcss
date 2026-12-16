@@ -7,6 +7,15 @@ Use `defineTheme` to define design tokens, composition layouts, and block styles
 VaporCSS emits theme tokens inside `@layer theme` on `:where(:root)` for lowest specificity.
 It emits `composition` and `block` rules inside `@layer composition` and `@layer block` before unlayered utility styles.
 
+## Why CUBE CSS?
+
+VaporCSS models `defineTheme` around [CUBE CSS](https://cube.fyi/) (Composition, Utility, Block, Exception) because it pairs naturally with atomic CSS:
+
+- **Embrace the cascade**: Instead of fighting specificity, tokens live in `@layer theme`, layouts in `@layer composition`, and component styles in `@layer block`.
+- **Composition over repetition**: Layout primitives (`stack`, `cluster`, `grid`) live in `composition` so components stay small and reusable.
+- **Scoped blocks**: Component-specific rules (`card`, `button`) live in `block` without leaking globally.
+- **Predictable overrides**: Unlayered atomic rules from `defineStyles` sit above `@layer` rules, so utility and exception overrides always win cleanly.
+
 ## Basic Usage
 
 <Tabs items={['input', 'js-output', 'css-output']}>
@@ -80,6 +89,7 @@ const theme = {
   block: {
     card: 'card vpr-7c4d9e1',
   },
+  keyframes: {},
 }
 
 const styles = {
@@ -112,3 +122,28 @@ export function Card() {
 - **`theme.variables`** (`theme.variables.colors.primary`): Returns pure `--vth-...` property names to override tokens in styles or inline `style` props.
 - **`theme.composition`** (`theme.composition.stack`): Returns scoped class names inside `@layer composition` for CUBE CSS layout primitives.
 - **`theme.block`** (`theme.block.card`): Returns scoped class names inside `@layer block` for CUBE CSS component blocks.
+- **Prefix configuration**: Set `themeVarPrefix` in `VaporPluginOptions` to customize the `--vth-` prefix.
+
+## Theme Keyframes *(Unreleased)*
+
+> `theme.keyframes` is not yet released in `0.1.1`. It is planned for `0.2.0`.
+
+You can define reusable animations inside `defineTheme` under `keyframes` and reference them via `theme.keyframes.<name>`:
+
+```tsx
+const theme = defineTheme({
+  keyframes: {
+    fadeIn: {
+      from: { opacity: 0 },
+      to: { opacity: 1 },
+    },
+  },
+  block: {
+    modal: {
+      animationName: 'fadeIn',
+    },
+  },
+})
+```
+
+In `defineStyles`, reference `theme.keyframes.fadeIn` to use the generated `@keyframes` name.

@@ -1,5 +1,6 @@
 import { StyleRule, type VaporRule } from "../rules/style-rule";
 import type { CssPostProcessor } from "./css-post-processor";
+import type { CssDeadCodeFilter } from "./css-dead-code-filter";
 import { Stylesheet } from "./stylesheet";
 
 export class StylesheetCollector {
@@ -25,7 +26,11 @@ export class StylesheetCollector {
     this.moduleRules.delete(id);
   }
 
-  compile(postProcessor?: CssPostProcessor, filename?: string): string {
+  compile(
+    postProcessor?: CssPostProcessor,
+    filename?: string,
+    filter?: CssDeadCodeFilter
+  ): string {
     if (this.moduleRules.size === 0) {
       return "";
     }
@@ -35,7 +40,11 @@ export class StylesheetCollector {
       stylesheet.addRules(rules);
     }
 
-    const css = stylesheet.compile();
+    const finalStylesheet = filter
+      ? Stylesheet.fromRules(filter.filter(stylesheet.getRules()))
+      : stylesheet;
+
+    const css = finalStylesheet.compile();
     if (!css || !postProcessor) {
       return css;
     }

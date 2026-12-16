@@ -6,7 +6,7 @@ const config: DocsThemeConfig = {
   logo: <Logo />,
   logoLink: "/",
   project: {
-    link: "https://github.com/Phl3bas/vaporcss",
+    link: "https://github.com/seppwc/vaporcss",
   },
   chat: {
     icon: null,
@@ -15,12 +15,12 @@ const config: DocsThemeConfig = {
     autoCollapse: true,
     toggleButton: true,
   },
-  docsRepositoryBase: "https://github.com/Phl3bas/vaporcss",
+  docsRepositoryBase: "https://github.com/seppwc/vaporcss/tree/main/apps/docs",
   footer: {
     text: (
       <span>
         MIT {new Date().getFullYear()} ©{" "}
-        <a href="https://github.com/Phl3bas/vaporcss" target="_blank">
+        <a href="https://github.com/seppwc/vaporcss" target="_blank">
           VaporCSS
         </a>
         .

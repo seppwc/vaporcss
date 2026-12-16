@@ -2,133 +2,126 @@ import { Tabs } from 'nextra/components'
 
 # Using Variables
 
-### Overriding variables inside `defineVar`
+## Overriding Variables Inside `defineStyles`
 
-<Tabs items={[ 'input', 'js-output','css-output']}>
-  <Tabs.Tab>  
+Assign a new value to `[variable]` inside any `defineStyles` block. VaporCSS compiles the override into an atomic CSS rule.
+
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
 ```tsx
 import { defineStyles, defineVar } from 'vaporcss'
 
-const primary = defineVar("indigo")
+const primary = defineVar('indigo')
 
 const styles = defineStyles({
-    container: {
-        background: primary,
-        color: "white"
-    },
-    button: {
-        [primary]: "red"
-        background: primary,
-        
-    }
+  container: {
+    background: primary,
+    color: 'white',
+  },
+  button: {
+    [primary]: 'crimson',
+    background: primary,
+  },
 })
 
-
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button 
-                className={styles.button} 
-              
-            >
-                click me
-            </button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  )
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```tsx
 const styles = {
-    container: "container a-1fj292 v-asdr123",
-    button: "button v-sds2e2e v-asdr123"
+  container: 'container vpr-e43df11 vpr-100c70e3',
+  button: 'button vpr-9a8b7c6 vpr-e43df11',
 }
 
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button 
-                className={styles.button} 
-                style={{"--v-1111212": "red"}}
-            >
-                click me
-            </button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  )
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```css
-.v-asdr123{background:var(--v-1111212, indigo);}
-.a-1fj292{color:white;}
+.vpr-e43df11{background:var(--vcp-e43df11,indigo);}
+.vpr-100c70e3{color:white;}
+.vpr-9a8b7c6{--vcp-e43df11:crimson;}
 ```
-
   </Tabs.Tab>
 </Tabs>
 
+## Overriding Variables Inline
 
-### Overriding variables inline
+Use computed property syntax `{ [variable]: value }` in inline `style` props for dynamic runtime updates. At build time, VaporCSS replaces `[variable]` with the generated `--vcp-...` property name.
 
-<Tabs items={[ 'input', 'js-output','css-output']}>
-  <Tabs.Tab>  
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
 ```tsx
 import { defineStyles, defineVar } from 'vaporcss'
 
-const primary = defineVar("indigo")
+const primary = defineVar('indigo')
 
 const styles = defineStyles({
-    container: {
-        background: primary,
-        color: "white"
-    },
-    button: {
-        background: primary,
-    }
+  container: {
+    background: primary,
+    color: 'white',
+  },
+  button: {
+    background: primary,
+  },
 })
 
-
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button 
-                className={styles.button} 
-                style={{[primary]: "red"}}
-            >
-                click me
-            </button>
-        </div>)
+export function MyComponent({ active }: { active: boolean }) {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button
+        className={styles.button}
+        style={{ [primary]: active ? 'crimson' : undefined }}
+      >
+        Click me
+      </button>
+    </div>
+  )
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```tsx
 const styles = {
-    container: "container a-1fj292 v-asdr123",
-    button: "button v-sds2e2e v-asdr123"
+  container: 'container vpr-e43df11 vpr-100c70e3',
+  button: 'button vpr-e43df11',
 }
 
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button 
-                className={styles.button} 
-                style={{"--v-1111212": "red"}}
-            >
-                click me
-            </button>
-        </div>)
+export function MyComponent({ active }: { active: boolean }) {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button
+        className={styles.button}
+        style={{ '--vcp-e43df11': active ? 'crimson' : undefined }}
+      >
+        Click me
+      </button>
+    </div>
+  )
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```css
-.v-asdr123{background:var(--v-1111212, indigo);}
-.a-1fj292{color:white;}
+.vpr-e43df11{background:var(--vcp-e43df11,indigo);}
+.vpr-100c70e3{color:white;}
 ```
-
   </Tabs.Tab>
 </Tabs>

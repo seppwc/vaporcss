@@ -5,21 +5,21 @@
 Use `VaporPluginOptions` to configure the Babel, Vite, and Rollup plugins.
 
 ```ts
-export type VaporEnv = "development" | "production" | "test" | "staging";
+export type VaporEnv = 'development' | 'production' | 'test' | 'staging'
 
 export interface LightningCssOptions {
-  minify?: boolean;
-  targets?: Record<string, number>;
+  minify?: boolean
+  targets?: Record<string, number>
 }
 
 export interface VaporPluginOptions {
-  env?: VaporEnv;
-  classPrefix?: string;
-  varPrefix?: string;
-  themeVarPrefix?: string;
-  includeClassNames?: boolean;
-  fileName?: string;
-  lightningcss?: boolean | LightningCssOptions;
+  env?: VaporEnv
+  classPrefix?: string
+  varPrefix?: string
+  themeVarPrefix?: string
+  includeClassNames?: boolean
+  fileName?: string
+  lightningcss?: boolean | LightningCssOptions
 }
 ```
 
@@ -35,6 +35,40 @@ export interface VaporPluginOptions {
 | `fileName` | `string` | `"vapor.css"` | Sets the output CSS asset file name in bundler plugins. |
 | `lightningcss` *(Unreleased)* | `boolean \| LightningCssOptions` | `false` | Enables `lightningcss` minification, vendor prefixing, and syntax lowering in production builds. |
 
+## `ThemeDefinition` and `CompiledTheme`
+
+Use `ThemeDefinition` as the input type for `defineTheme`. The `keyframes` field is unreleased on `main` (planned for `0.2.0`).
+
+```ts
+export type ThemeTokenValue = string | number
+
+export interface ThemeVariables {
+  [key: string]: ThemeTokenValue | ThemeVariables
+}
+
+export interface ThemeDefinition<
+  V extends ThemeVariables = ThemeVariables,
+  C extends string = string,
+  B extends string = string,
+  K extends string = string,
+> {
+  variables?: V
+  composition?: VaporStyles<C>
+  block?: VaporStyles<B>
+  keyframes?: Record<K, VaporKeyframes>
+}
+```
+
+## `VaporKeyframes` *(Unreleased)*
+
+> Not yet released in `0.1.1`; planned for `0.2.0`.
+
+Use `VaporKeyframes` as the input type for `defineKeyframes`.
+
+```ts
+export type VaporKeyframes = Record<string, VaporPropertyBase>
+```
+
 ## `GlobalStyles` *(Unreleased)*
 
 > Not yet released in `0.1.1`; planned for `0.2.0`.
@@ -43,12 +77,11 @@ Use `GlobalStyles` as the input type for `defineGlobalStyles`.
 
 ```ts
 export type GlobalStyles = {
-  "@font-face"?: VaporPropertyBase | VaporPropertyBase[];
+  '@font-face'?: VaporPropertyBase | VaporPropertyBase[]
   [selectorOrAtRule: string]:
     | VaporProperty
     | GlobalStyles
     | VaporPropertyBase[]
-    | undefined;
-};
+    | undefined
+}
 ```
-

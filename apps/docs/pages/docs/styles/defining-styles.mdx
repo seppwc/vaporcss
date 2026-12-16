@@ -2,263 +2,255 @@ import { Tabs } from 'nextra/components'
 
 # Defining Styles with `defineStyles`
 
-<Tabs items={[ 'input', 'js-output','css-output']}>
-  <Tabs.Tab>  
+`defineStyles` compiles style objects into deduplicated atomic CSS classes at build time. Shared property-value pairs reuse the same atomic class across your application.
+
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
 ```tsx
 import { defineStyles } from 'vaporcss'
 
 const styles = defineStyles({
-    container: {
-        background: "#232322",
-        color: "white"
-    },
-    button: {
-        background: "indigo",
-        color: "white"
-    }
+  container: {
+    background: '#232322',
+    color: 'white',
+  },
+  button: {
+    background: 'indigo',
+    color: 'white',
+  },
 })
 
-
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button className={styles.button}>click me</button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  )
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```tsx
 const styles = {
-    container: "container a-1fj292 a-f22233rf",
-    button: "button a-2rf22f2 a-f22233rf"
+  container: 'container vpr-251079d4 vpr-100c70e3',
+  button: 'button vpr-2a9e0b7 vpr-100c70e3',
 }
 
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button className={styles.button}>click me</button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  )
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```css
-.a-1fj292{background:#232322;}
-.a-f22233rf{color:white;}
-.a-2rf22f2{background:indigo;}
+.vpr-251079d4{background:#232322;}
+.vpr-100c70e3{color:white;}
+.vpr-2a9e0b7{background:indigo;}
 ```
-
   </Tabs.Tab>
 </Tabs>
 
+> **Note:** In development builds, `includeClassNames` defaults to `true` and prepends the style key (such as `container`) for easier debugging. In production builds, VaporCSS omits the readable key and emits only atomic hashes.
 
-## Other features of `defineStyles`
+## Pseudo-Classes and LVHA Ordering
 
-### nesting
+Write pseudo-classes with `:hover` or `&:hover`. VaporCSS sorts LVHA pseudo-classes automatically in cascade-safe order: `:link`, `:visited`, `:focus-within`, `:hover`, `:focus`, `:focus-visible`, `:active`.
 
-<Tabs items={[ 'input', 'js-output','css-output']}>
-  <Tabs.Tab>  
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
 ```tsx
 import { defineStyles } from 'vaporcss'
 
 const styles = defineStyles({
-    container: {
-        background: "#232322",
-        color: "white",
-        "&:hover": {
-            background: "indigo"
-        }
+  button: {
+    background: 'indigo',
+    color: 'white',
+    ':hover': {
+      background: 'rebeccapurple',
     },
-    button: {
-        background: "indigo",
-        color: "white"
-    }
+    ':focus-visible': {
+      outline: '2px solid white',
+    },
+  },
 })
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```tsx
 const styles = {
-    container: "container a-1fj292 a-f22233rf a-1fj292:hover",
-    button: "button a-2rf22f2 a-f22233rf"
+  button: 'button vpr-2a9e0b7 vpr-100c70e3 vpr-5d576aa2 vpr-8c19e410',
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```css
-.a-1fj292{background:#232322;}
-.a-f22233rf{color:white;}
-.a-2rf22f2{background:indigo;}
-.a-1fj292:hover{background:indigo;}
+.vpr-2a9e0b7{background:indigo;}
+.vpr-100c70e3{color:white;}
+.vpr-5d576aa2:hover{background:rebeccapurple;}
+.vpr-8c19e410:focus-visible{outline:2px solid white;}
 ```
-
   </Tabs.Tab>
 </Tabs>
 
+## Pseudo-Elements and Combinators
 
-### media queries
+Use `&::before`, `&::after`, or combinator selectors such as `& > p` to style child elements or pseudo-elements.
 
-<Tabs items={[ 'input', 'js-output','css-output']}>
-  <Tabs.Tab>  
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
 ```tsx
 import { defineStyles } from 'vaporcss'
 
 const styles = defineStyles({
-    container: {
-        background: "#232322",
-        color: "white",
-        "@media (min-width: 768px)": {
-            background: "indigo"
-        }
+  card: {
+    background: '#232322',
+    '&::before': {
+      content: "''",
+      display: 'block',
     },
-    button: {
-        background: "indigo",
-        color: "white"
-    }
+    '& > p': {
+      color: 'whitesmoke',
+    },
+  },
 })
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```tsx
 const styles = {
-    container: "container a-1fj292 a-f22233rf",
-    button: "button a-2rf22f2 a-f22233rf"
+  card: 'card vpr-251079d4 vpr-9f12a3b4 vpr-7e31c5d6 vpr-4d171c26',
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```css
-  .a-1fj292{background:#232322;}
-  .a-f22233rf{color:white;}
-  .a-2rf22f2{background:indigo;}
-  @media (min-width: 768px){.a-1fj292{background:indigo;}}
+.vpr-251079d4{background:#232322;}
+.vpr-9f12a3b4::before{content:'';}
+.vpr-7e31c5d6::before{display:block;}
+.vpr-4d171c26 > p{color:whitesmoke;}
 ```
   </Tabs.Tab>
-
 </Tabs>
 
-### pseudo elements/classes
+## Media Queries and Feature Queries
 
-<Tabs items={[ 'input', 'js-output','css-output']}>
-  <Tabs.Tab>  
+Nest `@media` and `@supports` blocks inside any style object. VaporCSS emits `@media` rules after base rules and `@supports` rules after `@media`.
+
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
 ```tsx
 import { defineStyles } from 'vaporcss'
 
 const styles = defineStyles({
-    container: {
-        background: "#232322",
-        color: "white",
-        "&::before": {
-            content: "''",
-            background: "indigo"
-        }
+  container: {
+    padding: '1rem',
+    '@media (min-width: 768px)': {
+      padding: '2rem',
     },
-    button: {
-        background: "indigo",
-        color: "white",
-        "&:hover": {
-            background: "blue"
-        }
-    }
+    '@supports (display: grid)': {
+      display: 'grid',
+    },
+  },
 })
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```tsx
 const styles = {
-    container: "container a-1fj292 a-f22233rf a-1fj292::before",
-    button: "button a-2rf22f2 a-f22233rf a-2rf22f2:hover"
+  container: 'container vpr-1a2b3c4d vpr-5e6f7a8b vpr-9c0d1e2f',
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```css
-  .a-1fj292{background:#232322;}
-  .a-f22233rf{color:white;}
-  .a-2rf22f2{background:indigo;}
-  .a-1fj292::before{content:'';background:indigo;}
-  .a-2rf22f2:hover{background:blue;}
+.vpr-1a2b3c4d{padding:1rem;}
+@media (min-width: 768px){.vpr-5e6f7a8b{padding:2rem;}}
+@supports (display: grid){.vpr-9c0d1e2f{display:grid;}}
 ```
   </Tabs.Tab>
-
 </Tabs>
 
-### keyframes
+## Fallback Value Arrays
 
-<Tabs items={[ 'input', 'js-output','css-output']}>
-  <Tabs.Tab>  
+Pass an array of values to emit multiple declarations for progressive browser support. VaporCSS writes the array items in order so later values override earlier fallbacks.
+
 ```tsx
 import { defineStyles } from 'vaporcss'
 
 const styles = defineStyles({
-    container: {
-        background: "#232322",
-        color: "white",
-        animation: {
-            name: "fade",
-            duration: "2s",
-            iterationCount: "infinite"
-        }
-    },
-    button: {
-        background: "indigo",
-        color: "white",
-        "&:hover": {
-            background: "blue"
-        }
-    }
+  layout: {
+    display: ['-webkit-flex', 'flex'],
+    minHeight: ['100vh', '100dvh'],
+  },
 })
 ```
-</Tabs.Tab>
-  <Tabs.Tab>
-```tsx
-const styles = {
-    container: "container a-1fj292 a-f22233rf a-1fj292::before",
-    button: "button a-2rf22f2 a-f22233rf a-2rf22f2:hover"
-}
-```
-</Tabs.Tab>
-  <Tabs.Tab>
+
+Generated CSS output:
+
 ```css
-  .a-1fj292{background:#232322;}
-  .a-f22233rf{color:white;}
-  .a-2rf22f2{background:indigo;}
-  @keyframes fade{from{opacity:0;}to{opacity:1;}}
-  .a-1fj292{animation:fade 2s infinite;}
-  .a-2rf22f2:hover{background:blue;}
+.vpr-3a4b5c6d{display:-webkit-flex;display:flex;}
+.vpr-7e8f9a0b{min-height:100vh;min-height:100dvh;}
 ```
-  </Tabs.Tab>
 
-</Tabs>
+## Static Constants and Style Composition
 
-### Static constants and style composition
+VaporCSS stays zero-runtime. You can use local `const` values, template literals, static arithmetic, TypeScript `as`/`satisfies` expressions, and object spread inside `defineStyles`.
 
-VaporCSS stays 100% zero-runtime.
-You can use local `const` values, static expressions, and object spread inside `defineStyles`.
-Compose shared style objects at build time so later properties override earlier ones cleanly.
-Avoid concatenating multiple `defineStyles` class strings for conflicting properties because CSS source order determines the winner.
+Compose shared style objects at build time so later properties override earlier ones cleanly. Avoid concatenating multiple `defineStyles` class strings for conflicting properties because CSS source order determines the winner.
 
 ```tsx
-import { defineStyles } from "vaporcss";
+import { defineStyles } from 'vaporcss'
 
-const spacing = 8;
+const spacing = 8
 const baseButton = {
-  color: "white",
-  padding: `${spacing}px`,
-};
+  color: 'white',
+  padding: `${spacing}px ${spacing * 2}px`,
+} as const
 
 const styles = defineStyles({
   primary: {
     ...baseButton,
-    background: "indigo",
+    background: 'indigo',
   },
   danger: {
     ...baseButton,
-    background: "crimson",
+    background: 'crimson',
   },
-});
+})
 ```
 
+## Cross-File Design Tokens *(Unreleased)*
+
+> This feature is not yet released in `0.1.1`. It is planned for `0.2.0`.
+
+You can import static constants, token objects, and `.json` files from relative modules (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.json`) and use them inside `defineStyles`, `defineTheme`, `defineKeyframes`, `defineGlobalStyles`, and `defineVar`.
+
+```tsx
+// tokens.ts
+export const colors = {
+  brand: '#4f46e5',
+  surface: '#ffffff',
+} as const
+
+export const spaceMd = '16px'
+```
+
+```tsx
+// button.tsx
+import { defineStyles } from 'vaporcss'
+import { colors, spaceMd } from './tokens'
+
+const styles = defineStyles({
+  button: {
+    backgroundColor: colors.brand,
+    color: colors.surface,
+    padding: spaceMd,
+  },
+})
+```
