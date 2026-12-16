@@ -1,4 +1,4 @@
-import { hash } from "../primitives/hash";
+import { hash } from "../shared/hash";
 
 export interface CssVariableInput {
   name: string;

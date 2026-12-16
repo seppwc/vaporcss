@@ -3,6 +3,34 @@ import * as t from "@babel/types";
 import { CssVariable } from "@vaporcss/core";
 import type { StateManager } from "../lib/state";
 
+function extractFallbacks(
+  args: t.CallExpression["arguments"]
+): Array<string | number> {
+  return args
+    .filter(
+      (arg): arg is t.StringLiteral | t.NumericLiteral =>
+        t.isStringLiteral(arg) || t.isNumericLiteral(arg)
+    )
+    .map((arg) => arg.value);
+}
+
+function replaceVarReference(ref: NodePath<t.Node>, cssVar: CssVariable): void {
+  const refParent = ref.parent;
+
+  if (!t.isObjectProperty(refParent)) {
+    ref.replaceWith(t.stringLiteral(cssVar.toPropertyName()));
+    return;
+  }
+
+  if (refParent.computed) {
+    refParent.key = t.stringLiteral(cssVar.toPropertyName());
+    refParent.computed = false;
+    return;
+  }
+
+  refParent.value = t.stringLiteral(cssVar.toVarExpression());
+}
+
 export function parseDefineVars(
   path: NodePath<t.CallExpression>,
   state: StateManager
@@ -14,13 +42,7 @@ export function parseDefineVars(
   const binding = path.scope.getBinding(identifierName);
   if (binding === undefined) return;
 
-  const args = path.node.arguments ?? [];
-  const fallbacks = args
-    .filter(
-      (arg): arg is t.StringLiteral | t.NumericLiteral =>
-        t.isStringLiteral(arg) || t.isNumericLiteral(arg)
-    )
-    .map((arg) => arg.value);
+  const fallbacks = extractFallbacks(path.node.arguments ?? []);
 
   const options = state.getOptions();
   const cssVar = CssVariable.create({
@@ -31,18 +53,7 @@ export function parseDefineVars(
   });
 
   for (const ref of binding.referencePaths) {
-    const refParent = ref.parent;
-
-    if (t.isObjectProperty(refParent)) {
-      if (refParent.computed) {
-        refParent.key = t.stringLiteral(cssVar.toPropertyName());
-        refParent.computed = false;
-      } else {
-        refParent.value = t.stringLiteral(cssVar.toVarExpression());
-      }
-    } else {
-      ref.replaceWith(t.stringLiteral(cssVar.toPropertyName()));
-    }
+    replaceVarReference(ref, cssVar);
   }
 
   path.parentPath.remove();

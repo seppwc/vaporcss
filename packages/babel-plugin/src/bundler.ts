@@ -34,20 +34,20 @@ export function shouldTransformCode(
   );
 }
 
+const SYNTAX_PLUGIN_MATCHERS: ReadonlyArray<
+  readonly [pattern: RegExp, plugin: any]
+> = [
+  [/\.[mc]?ts$/i, ["@babel/plugin-syntax-typescript", { isTSX: false }]],
+  [/\.tsx$/i, ["@babel/plugin-syntax-typescript", { isTSX: true }]],
+];
+
 function getBabelPlugins(id: string, options: VaporPluginOptions): any[] {
   const cleanId = id.split(/[?#]/, 1)[0] ?? id;
-  const plugins: any[] = [];
+  const syntaxPlugin =
+    SYNTAX_PLUGIN_MATCHERS.find(([pattern]) => pattern.test(cleanId))?.[1] ??
+    "@babel/plugin-syntax-jsx";
 
-  if (/\.[mc]?ts$/i.test(cleanId)) {
-    plugins.push(["@babel/plugin-syntax-typescript", { isTSX: false }]);
-  } else if (/\.tsx$/i.test(cleanId)) {
-    plugins.push(["@babel/plugin-syntax-typescript", { isTSX: true }]);
-  } else {
-    plugins.push("@babel/plugin-syntax-jsx");
-  }
-
-  plugins.push([VaporCSSPlugin, options]);
-  return plugins;
+  return [syntaxPlugin, [VaporCSSPlugin, options]];
 }
 
 export async function transformVaporModule(

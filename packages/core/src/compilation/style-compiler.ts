@@ -1,6 +1,6 @@
-import { CssSelector } from "./css-selector";
-import { isPlainObject } from "../primitives/hash";
-import { StyleRule } from "./style-rule";
+import { CssSelector } from "../rules/css-selector";
+import { StyleRule } from "../rules/style-rule";
+import { isPlainObject } from "../shared/object";
 
 export interface StyleCompilerOptions {
   classPrefix?: string;
@@ -26,9 +26,9 @@ export class StyleCompiler {
     const rules: StyleRule[] = [];
     const seenHashes = new Set<string>();
 
-    for (const clsName of Object.keys(styleObject)) {
-      const classNames: string[] = this.includeClassNames ? [clsName] : [];
-      const generated = this.compileDeclarations(styleObject[clsName] ?? {});
+    for (const className of Object.keys(styleObject)) {
+      const classNames: string[] = this.includeClassNames ? [className] : [];
+      const generated = this.compileDeclarations(styleObject[className] ?? {});
 
       for (const rule of generated) {
         if (!seenHashes.has(rule.hash)) {
@@ -38,7 +38,7 @@ export class StyleCompiler {
         classNames.push(rule.hash);
       }
 
-      classMap[clsName] = classNames.join(" ");
+      classMap[className] = classNames.join(" ");
     }
 
     return { classMap, rules };
@@ -54,26 +54,28 @@ export class StyleCompiler {
     for (const property of Object.keys(declarations)) {
       const value = declarations[property];
 
-      if (isPlainObject(value)) {
-        if (property.startsWith("@")) {
-          rules.push(
-            ...this.compileDeclarations(value, selector, [...atRules, property])
-          );
-        } else {
-          const nextSelector = selector.nest(property);
-          rules.push(...this.compileDeclarations(value, nextSelector, atRules));
-        }
+      if (!isPlainObject(value)) {
+        rules.push(
+          StyleRule.create({
+            property,
+            value,
+            selector: selector.value,
+            atRules,
+            classPrefix: this.classPrefix,
+          })
+        );
+        continue;
+      }
+
+      if (property.startsWith("@")) {
+        rules.push(
+          ...this.compileDeclarations(value, selector, [...atRules, property])
+        );
         continue;
       }
 
       rules.push(
-        StyleRule.create({
-          property,
-          value,
-          selector: selector.value,
-          atRules,
-          classPrefix: this.classPrefix,
-        })
+        ...this.compileDeclarations(value, selector.nest(property), atRules)
       );
     }
 
