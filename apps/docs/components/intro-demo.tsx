@@ -128,11 +128,72 @@ function CodeView({
 function RenderPreview({
   scene,
   hoverSimulated,
+  isPending,
 }: {
   scene: IntroScene;
   hoverSimulated: boolean;
+  isPending: boolean;
 }) {
   const [clicks, setClicks] = useState(0);
+
+  if (isPending) {
+    return (
+      <div className={styles.renderStage}>
+        <div className={styles.renderCenter}>
+          <div className={styles.previewCardWrap}>
+            <div
+              style={{
+                padding: "20px",
+                borderRadius: "12px",
+                backgroundColor: "#171717",
+                border: "1px solid #262626",
+                color: "#f3f4f6",
+                fontFamily: "system-ui, -apple-system, sans-serif",
+              }}
+            >
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "#9ca3af",
+                }}
+              >
+                VaporCSS · {scene.featureTag}
+              </span>
+              <h3 className={styles.previewTitle}>Zero-Runtime CSS-in-JS</h3>
+              <p className={styles.previewDesc}>
+                Typed style objects compile into atomic CSS at build time.
+              </p>
+              <button
+                type="button"
+                style={{
+                  marginTop: "14px",
+                  padding: "8px 16px",
+                  borderRadius: "8px",
+                  backgroundColor: "#262626",
+                  color: "#e5e7eb",
+                  fontWeight: 600,
+                  fontSize: "13px",
+                  border: "1px solid #404040",
+                  cursor: "pointer",
+                }}
+                onClick={() => setClicks((prev) => prev + 1)}
+              >
+                {clicks > 0 ? `Clicked ${clicks}×` : "Get Started"}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className={styles.renderFooter}>
+          <span className={styles.runtimePill}>0 B style runtime</span>
+          <span>0 atomic rules in vapor.css</span>
+        </div>
+      </div>
+    );
+  }
 
   const cardClassName = scene.hasThemedOverride && scene.classMap.themed
     ? `${scene.classMap.card} ${scene.classMap.themed}`
@@ -190,11 +251,23 @@ export function IntroDemo() {
   );
 
   const isTypingDone = typedChars >= totalHighlightedChars;
-  const outputScene = isTypingDone
-    ? currentScene
-    : INTRO_SCENES[(sceneIndex - 1 + INTRO_SCENES.length) % INTRO_SCENES.length];
+  const isPendingFirstStep = sceneIndex === 0 && !isTypingDone;
 
-  const activeOutputScene = sceneIndex === 0 && !isTypingDone ? currentScene : outputScene;
+  const pendingScene: IntroScene = useMemo(
+    () => ({
+      ...INTRO_SCENES[0],
+      jsOutput: "// Compiling...",
+      cssOutput: "/* Waiting for build... */",
+      ruleCount: 0,
+    }),
+    []
+  );
+
+  const activeOutputScene = isTypingDone
+    ? currentScene
+    : isPendingFirstStep
+      ? pendingScene
+      : INTRO_SCENES[sceneIndex - 1];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -386,6 +459,7 @@ export function IntroDemo() {
             <RenderPreview
               scene={activeOutputScene}
               hoverSimulated={hoverSimulated}
+              isPending={isPendingFirstStep}
             />
           ) : rightTab === "js" ? (
             <CodeView code={activeOutputScene.jsOutput} language="ts" />

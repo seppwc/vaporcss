@@ -1,65 +1,7 @@
-import { Tabs } from 'nextra/components'
+import { DefiningVarsDemo } from '../../../components/page-demos'
 
 # Defining CSS Variables with `defineVar`
 
-Use `defineVar` to create scoped CSS custom properties with optional fallback values.
+Use `defineVar` to create scoped CSS custom properties with optional single or array fallback values.
 
-<Tabs items={['input', 'js-output', 'css-output']}>
-  <Tabs.Tab>
-```tsx
-import { defineStyles, defineVar } from 'vaporcss'
-
-const primary = defineVar('indigo')
-
-const styles = defineStyles({
-  container: {
-    background: primary,
-    color: 'white',
-  },
-  button: {
-    background: primary,
-  },
-})
-
-export function MyComponent() {
-  return (
-    <div className={styles.container}>
-      <p>Hello VaporCSS</p>
-      <button className={styles.button}>Click me</button>
-    </div>
-  )
-}
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```tsx
-const styles = {
-  container: 'container vpr-e43df11 vpr-100c70e3',
-  button: 'button vpr-e43df11',
-}
-
-export function MyComponent() {
-  return (
-    <div className={styles.container}>
-      <p>Hello VaporCSS</p>
-      <button className={styles.button}>Click me</button>
-    </div>
-  )
-}
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```css
-.vpr-e43df11{background:var(--vcp-e43df11,indigo);}
-.vpr-100c70e3{color:white;}
-```
-  </Tabs.Tab>
-</Tabs>
-
-## Multiple Fallbacks
-
-You can pass an array of fallback values to `defineVar`:
-
-```tsx
-const accent = defineVar(['oklch(0.6 0.2 260)', 'indigo'])
-```
+<DefiningVarsDemo />

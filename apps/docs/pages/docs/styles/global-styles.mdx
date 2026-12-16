@@ -1,36 +1,14 @@
+import { GlobalStylesDemo } from '../../../components/page-demos'
+
 # Global Styles
 
 Use `defineGlobalStyles` to emit unscoped CSS rules directly into `vapor.css`. You can define `:root` variables, `html` and `body` resets, and `@font-face` declarations.
 
-## Basic Usage
+## Basic Usage and Nested Selectors
 
 Call `defineGlobalStyles` with a map of CSS selectors or at-rules. VaporCSS removes the call at build time and writes the rules into `vapor.css`.
 
-```tsx
-import { defineGlobalStyles } from "vaporcss";
-
-defineGlobalStyles({
-  ":root": {
-    "--font-sans": "system-ui, sans-serif",
-    colorScheme: "light dark",
-  },
-  "*, *::before, *::after": {
-    boxSizing: "border-box",
-  },
-  "html, body": {
-    margin: 0,
-    fontFamily: "var(--font-sans)",
-  },
-});
-```
-
-Generated CSS output (`vapor.css`):
-
-```css
-:root{--font-sans:system-ui, sans-serif;color-scheme:light dark;}
-*, *::before, *::after{box-sizing:border-box;}
-html, body{margin:0;font-family:var(--font-sans);}
-```
+<GlobalStylesDemo />
 
 ## `@font-face` Declarations
 
@@ -54,27 +32,5 @@ defineGlobalStyles({
       fontDisplay: "swap",
     },
   ],
-});
-```
-
-## Nested Selectors and At-Rules
-
-You can nest pseudo-classes, child selectors, `@media`, and `@layer` rules inside `defineGlobalStyles`.
-
-```tsx
-import { defineGlobalStyles } from "vaporcss";
-
-defineGlobalStyles({
-  a: {
-    color: "inherit",
-    ":hover": {
-      textDecoration: "underline",
-    },
-  },
-  "@media (prefers-color-scheme: dark)": {
-    body: {
-      backgroundColor: "#111",
-    },
-  },
 });
 ```

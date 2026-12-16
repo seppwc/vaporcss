@@ -1,60 +1,10 @@
-import { Tabs } from 'nextra/components'
+import { DefiningStylesDemo } from '../../../components/page-demos'
 
 # Defining Styles with `defineStyles`
 
 `defineStyles` compiles style objects into deduplicated atomic CSS classes at build time. Shared property-value pairs reuse the same atomic class across your application.
 
-<Tabs items={['input', 'js-output', 'css-output']}>
-  <Tabs.Tab>
-```tsx
-import { defineStyles } from 'vaporcss'
-
-const styles = defineStyles({
-  container: {
-    background: '#232322',
-    color: 'white',
-  },
-  button: {
-    background: 'indigo',
-    color: 'white',
-  },
-})
-
-export function MyComponent() {
-  return (
-    <div className={styles.container}>
-      <p>Hello VaporCSS</p>
-      <button className={styles.button}>Click me</button>
-    </div>
-  )
-}
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```tsx
-const styles = {
-  container: 'container vpr-251079d4 vpr-100c70e3',
-  button: 'button vpr-2a9e0b7 vpr-100c70e3',
-}
-
-export function MyComponent() {
-  return (
-    <div className={styles.container}>
-      <p>Hello VaporCSS</p>
-      <button className={styles.button}>Click me</button>
-    </div>
-  )
-}
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```css
-.vpr-251079d4{background:#232322;}
-.vpr-100c70e3{color:white;}
-.vpr-2a9e0b7{background:indigo;}
-```
-  </Tabs.Tab>
-</Tabs>
+<DefiningStylesDemo />
 
 > **Note:** In development builds, `includeClassNames` defaults to `true` and prepends the style key (such as `container`) for easier debugging. In production builds, VaporCSS omits the readable key and emits only atomic hashes.
 
@@ -62,119 +12,13 @@ export function MyComponent() {
 
 Write pseudo-classes with `:hover` or `&:hover`. VaporCSS sorts LVHA pseudo-classes automatically in cascade-safe order: `:link`, `:visited`, `:focus-within`, `:hover`, `:focus`, `:focus-visible`, `:active`.
 
-<Tabs items={['input', 'js-output', 'css-output']}>
-  <Tabs.Tab>
-```tsx
-import { defineStyles } from 'vaporcss'
-
-const styles = defineStyles({
-  button: {
-    background: 'indigo',
-    color: 'white',
-    ':hover': {
-      background: 'rebeccapurple',
-    },
-    ':focus-visible': {
-      outline: '2px solid white',
-    },
-  },
-})
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```tsx
-const styles = {
-  button: 'button vpr-2a9e0b7 vpr-100c70e3 vpr-5d576aa2 vpr-8c19e410',
-}
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```css
-.vpr-2a9e0b7{background:indigo;}
-.vpr-100c70e3{color:white;}
-.vpr-5d576aa2:hover{background:rebeccapurple;}
-.vpr-8c19e410:focus-visible{outline:2px solid white;}
-```
-  </Tabs.Tab>
-</Tabs>
-
 ## Pseudo-Elements and Combinators
 
 Use `&::before`, `&::after`, or combinator selectors such as `& > p` to style child elements or pseudo-elements.
 
-<Tabs items={['input', 'js-output', 'css-output']}>
-  <Tabs.Tab>
-```tsx
-import { defineStyles } from 'vaporcss'
-
-const styles = defineStyles({
-  card: {
-    background: '#232322',
-    '&::before': {
-      content: "''",
-      display: 'block',
-    },
-    '& > p': {
-      color: 'whitesmoke',
-    },
-  },
-})
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```tsx
-const styles = {
-  card: 'card vpr-251079d4 vpr-9f12a3b4 vpr-7e31c5d6 vpr-4d171c26',
-}
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```css
-.vpr-251079d4{background:#232322;}
-.vpr-9f12a3b4::before{content:'';}
-.vpr-7e31c5d6::before{display:block;}
-.vpr-4d171c26 > p{color:whitesmoke;}
-```
-  </Tabs.Tab>
-</Tabs>
-
 ## Media Queries and Feature Queries
 
 Nest `@media` and `@supports` blocks inside any style object. VaporCSS emits `@media` rules after base rules and `@supports` rules after `@media`.
-
-<Tabs items={['input', 'js-output', 'css-output']}>
-  <Tabs.Tab>
-```tsx
-import { defineStyles } from 'vaporcss'
-
-const styles = defineStyles({
-  container: {
-    padding: '1rem',
-    '@media (min-width: 768px)': {
-      padding: '2rem',
-    },
-    '@supports (display: grid)': {
-      display: 'grid',
-    },
-  },
-})
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```tsx
-const styles = {
-  container: 'container vpr-1a2b3c4d vpr-5e6f7a8b vpr-9c0d1e2f',
-}
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```css
-.vpr-1a2b3c4d{padding:1rem;}
-@media (min-width: 768px){.vpr-5e6f7a8b{padding:2rem;}}
-@supports (display: grid){.vpr-9c0d1e2f{display:grid;}}
-```
-  </Tabs.Tab>
-</Tabs>
 
 ## Fallback Value Arrays
 
