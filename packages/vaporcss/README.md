@@ -110,9 +110,7 @@ Generated CSS output (`vapor.css`):
 .vpr-2a9e0b7{background:indigo;}
 ```
 
-#### `defineGlobalStyles` *(Unreleased)*
-
-> Not yet included in `0.1.1`; planned for `0.2.0`.
+#### `defineGlobalStyles`
 
 ```tsx
 import { defineGlobalStyles } from "vaporcss";

@@ -165,9 +165,7 @@ Generated CSS output (`vapor.css`):
 .vpr-2a9e0b7{background:indigo;}
 ```
 
-### Global Styles *(Unreleased)*
-
-> Available on `feat/7-define-global-styles` (planned for `0.2.0`); not yet included in `0.1.1`.
+### Global Styles
 
 Define unscoped CSS rules, resets, and `@font-face` declarations with `defineGlobalStyles`:
 
@@ -221,7 +219,7 @@ VaporVitePlugin({
 | `themeVarPrefix` | `varPrefix` or `"vth-"` | Sets the prefix for generated theme CSS custom properties. |
 | `includeClassNames` | `env !== "production"` | Includes original style keys (such as `"container"`) in compiled class strings. |
 | `fileName` | `"vapor.css"` | Sets the emitted CSS asset file name in Vite and Rollup. |
-| `lightningcss` *(Unreleased)* | `false` | Post-processes `vapor.css` with `lightningcss` in production builds (`boolean` or `{ minify?, targets? }`). |
+| `lightningcss` | `false` | Post-processes `vapor.css` with `lightningcss` in production builds (`boolean` or `{ minify?, targets? }`). |
 
 ## Development
 

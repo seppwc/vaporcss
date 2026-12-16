@@ -33,11 +33,11 @@ export interface VaporPluginOptions {
 | `themeVarPrefix` | `string` | `varPrefix` or `"vth-"` | Sets the prefix for generated theme CSS custom properties. |
 | `includeClassNames` | `boolean` | `env !== "production"` | Includes the original style key in the compiled class string. |
 | `fileName` | `string` | `"vapor.css"` | Sets the output CSS asset file name in bundler plugins. |
-| `lightningcss` *(Unreleased)* | `boolean \| LightningCssOptions` | `false` | Enables `lightningcss` minification, vendor prefixing, and syntax lowering in production builds. |
+| `lightningcss` | `boolean \| LightningCssOptions` | `false` | Enables `lightningcss` minification, vendor prefixing, and syntax lowering in production builds. |
 
 ## `ThemeDefinition` and `CompiledTheme`
 
-Use `ThemeDefinition` as the input type for `defineTheme`. The `keyframes` field is unreleased on `main` (planned for `0.2.0`).
+Use `ThemeDefinition` as the input type for `defineTheme`.
 
 ```ts
 export type ThemeTokenValue = string | number
@@ -59,9 +59,7 @@ export interface ThemeDefinition<
 }
 ```
 
-## `VaporKeyframes` *(Unreleased)*
-
-> Not yet released in `0.1.1`; planned for `0.2.0`.
+## `VaporKeyframes`
 
 Use `VaporKeyframes` as the input type for `defineKeyframes`.
 
@@ -69,9 +67,7 @@ Use `VaporKeyframes` as the input type for `defineKeyframes`.
 export type VaporKeyframes = Record<string, VaporPropertyBase>
 ```
 
-## `GlobalStyles` *(Unreleased)*
-
-> Not yet released in `0.1.1`; planned for `0.2.0`.
+## `GlobalStyles`
 
 Use `GlobalStyles` as the input type for `defineGlobalStyles`.
 
