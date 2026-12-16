@@ -17,6 +17,7 @@ describe("VaporOptions", () => {
       themeVarPrefix: "vth-",
       includeClassNames: false,
       fileName: "vapor.css",
+      lightningcss: false,
     });
   });
 
@@ -30,6 +31,7 @@ describe("VaporOptions", () => {
       themeVarPrefix: "vth-",
       includeClassNames: false,
       fileName: "vapor.css",
+      lightningcss: false,
     });
   });
 

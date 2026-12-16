@@ -44,7 +44,13 @@
     "dev": "unbuild --stub"
   },
   "peerDependencies": {
-    "@babel/core": "^7.24.0"
+    "@babel/core": "^7.24.0",
+    "lightningcss": "^1.33.0"
+  },
+  "peerDependenciesMeta": {
+    "lightningcss": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@babel/core": "^7.24.5",
@@ -55,6 +61,7 @@
     "@vaporcss/eslint-config": "workspace:*",
     "@vaporcss/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
+    "lightningcss": "^1.33.0",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   },

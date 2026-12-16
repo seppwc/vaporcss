@@ -4,6 +4,8 @@ import type { VaporPluginOptions } from "@vaporcss/core";
 import { BabelVaporAdapter } from "./adapter/babel-vapor-adapter";
 
 export type {
+  CssPostProcessor,
+  LightningCssOptions,
   VaporEnv,
   VaporPluginOptions,
 } from "@vaporcss/core";
@@ -14,6 +16,10 @@ export {
   StylesheetCollector,
   transformVaporModule,
 } from "./bundler";
+export {
+  createCssPostProcessor,
+  LightningCssProcessor,
+} from "./lib/lightningcss-processor";
 export { extractRulesFromMeta } from "./lib/module-metadata";
 export type {
   StyleRulesMap,

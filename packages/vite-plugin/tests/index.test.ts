@@ -114,6 +114,26 @@ describe("vite-plugin", () => {
     expect(emitted).toEqual([]);
   });
 
+  it("post-processes vapor.css with lightningcss when enabled", async () => {
+    const root = path.resolve(__dirname, "fixtures");
+    const result = await build({
+      root,
+      logLevel: "silent",
+      esbuild: { jsx: "transform", jsxFactory: "h" },
+      plugins: [VaporCSSPlugin({ lightningcss: true })],
+      build: { write: false },
+    });
+
+    const outputs = Array.isArray(result) ? result : [result];
+    const asset = outputs
+      .flatMap((o) => ("output" in o ? o.output : []))
+      .find((item) => item.fileName === "vapor.css" && item.type === "asset");
+
+    expect(asset && asset.type === "asset" ? String(asset.source) : "").toBe(
+      ".vpr-629cc13{background:red}.vpr-100c70e3{color:#fff}.vpr-2a9e0b7{background:indigo}"
+    );
+  });
+
   function invokeHook<T = unknown>(
     hook: unknown,
     ...args: unknown[]

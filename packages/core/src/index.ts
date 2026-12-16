@@ -15,6 +15,7 @@ export {
 } from "./compilation/style-compiler";
 export {
   VaporOptions,
+  type LightningCssOptions,
   type VaporEnv,
   type VaporPluginOptions,
 } from "./config/vapor-options";
@@ -36,6 +37,7 @@ export { hash } from "./shared/hash";
 export { isPlainObject } from "./shared/object";
 export { ScopeKey } from "./shared/scope-key";
 export { kebabize } from "./shared/string";
+export type { CssPostProcessor } from "./stylesheet/css-post-processor";
 export { Stylesheet, type StyleRulesMap } from "./stylesheet/stylesheet";
 export { StylesheetCollector } from "./stylesheet/stylesheet-collector";
 export {

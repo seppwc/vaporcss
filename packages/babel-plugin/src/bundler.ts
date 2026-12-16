@@ -9,15 +9,17 @@ import {
   StylesheetCollector,
 } from "@vaporcss/core";
 import type {
+  CssPostProcessor,
   StyleRulesMap,
   VaporPluginOptions,
   VaporRule,
 } from "@vaporcss/core";
 import VaporCSSPlugin from "./index";
+import { createCssPostProcessor } from "./lib/lightningcss-processor";
 import type { VaporMetadataPayload } from "./lib/module-metadata";
 
 export { StylesheetCollector };
-export type { StyleRulesMap, VaporRule };
+export type { CssPostProcessor, StyleRulesMap, VaporRule };
 
 const DEFAULT_IMPORT_SOURCES = ["vaporcss"];
 
@@ -93,7 +95,10 @@ export async function transformVaporModule(
   };
 }
 
-export function compileStyleRules(styleRules: StyleRulesMap): string {
+export function compileStyleRules(
+  styleRules: StyleRulesMap,
+  options: VaporPluginOptions = {}
+): string {
   const stylesheet = new Stylesheet();
 
   for (const rules of Object.values(styleRules)) {
@@ -102,5 +107,11 @@ export function compileStyleRules(styleRules: StyleRulesMap): string {
     }
   }
 
-  return stylesheet.compile();
+  const css = stylesheet.compile();
+  const postProcessor = createCssPostProcessor(options);
+  if (!css || !postProcessor) {
+    return css;
+  }
+
+  return postProcessor.process(css, options.fileName ?? "vapor.css");
 }
