@@ -15,10 +15,16 @@ type VaporProperty =
 
 type VaporStyles<C extends string> = Record<C, VaporProperty>;
 
+export type VaporKeyframes = Record<string, VaporPropertyBase>;
+
 export function defineStyles<C extends string>(
   _styles: VaporStyles<C>
 ): Record<C, string> {
   throw Error("defineStyles: Should not be called at runtime");
+}
+
+export function defineKeyframes(_keyframes: VaporKeyframes): string {
+  throw Error("defineKeyframes: Should not be called at runtime");
 }
 
 export function defineVar(
@@ -43,20 +49,24 @@ export interface ThemeDefinition<
   V extends ThemeVariables = ThemeVariables,
   C extends string = string,
   B extends string = string,
+  K extends string = string,
 > {
   variables?: V;
   composition?: VaporStyles<C>;
   block?: VaporStyles<B>;
+  keyframes?: Record<K, VaporKeyframes>;
 }
 
 export type CompiledTheme<
   V extends ThemeVariables = ThemeVariables,
   C extends string = never,
   B extends string = never,
+  K extends string = never,
 > = ThemeVariableRefs<V> & {
   variables: ThemeVariableRefs<V>;
   composition: Record<C, string>;
   block: Record<B, string>;
+  keyframes: Record<K, string>;
 };
 
 export type Theme = Record<string, never>;
@@ -65,7 +75,8 @@ export function defineTheme<
   V extends ThemeVariables = Record<string, never>,
   C extends string = never,
   B extends string = never,
->(_theme?: ThemeDefinition<V, C, B>): CompiledTheme<V, C, B> {
+  K extends string = never,
+>(_theme?: ThemeDefinition<V, C, B, K>): CompiledTheme<V, C, B, K> {
   throw Error("defineTheme: Should not be called at runtime");
 }
 
