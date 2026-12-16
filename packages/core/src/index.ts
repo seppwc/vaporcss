@@ -38,6 +38,10 @@ export { isPlainObject } from "./shared/object";
 export { ScopeKey } from "./shared/scope-key";
 export { kebabize } from "./shared/string";
 export type { CssPostProcessor } from "./stylesheet/css-post-processor";
+export {
+  CssDeadCodeFilter,
+  type CssDeadCodeFilterOptions,
+} from "./stylesheet/css-dead-code-filter";
 export { Stylesheet, type StyleRulesMap } from "./stylesheet/stylesheet";
 export { StylesheetCollector } from "./stylesheet/stylesheet-collector";
 export {

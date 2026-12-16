@@ -11,4 +11,6 @@ const styles = defineStyles({
     }
 })
 
+console.log(styles)
+
 export default styles

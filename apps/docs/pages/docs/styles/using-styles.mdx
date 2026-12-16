@@ -1,58 +1,88 @@
 # Using Styles
 
+## Co-Located Styles
 
-## Basic Usage
+Define styles in the same file as your component. At build time, `defineStyles` compiles to a plain object of class-name strings.
+
 ```tsx
 import { defineStyles } from 'vaporcss'
 
 const styles = defineStyles({
-    container: {
-        background: "#232322",
-        color: "white"
-    },
-    button: {
-        background: "indigo",
-        color: "white"
-    }
+  container: {
+    background: '#232322',
+    color: 'white',
+  },
+  button: {
+    background: 'indigo',
+    color: 'white',
+  },
 })
 
-
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button className={styles.button}>click me</button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  )
 }
 ```
 
-## Exporting Stylings
+## Shared Style Modules
+
+Export styles from a dedicated file when multiple components share the same rules.
 
 ```tsx
-// component.css.ts
+// button.css.ts
 import { defineStyles } from 'vaporcss'
 
-export default defineStyles({
-    container: {
-        background: "#232322",
-        color: "white"
-    },
-    button: {
-        background: "indigo",
-        color: "white"
-    }
+export const buttonStyles = defineStyles({
+  base: {
+    borderRadius: '6px',
+    padding: '8px 16px',
+    color: 'white',
+  },
+  primary: {
+    background: 'indigo',
+  },
+  secondary: {
+    background: '#333332',
+  },
 })
 ```
 
 ```tsx
-// component.tsx
-import styles from './component.css.ts'
+// button.tsx
+import { buttonStyles } from './button.css'
 
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button className={styles.button}>click me</button>
-        </div>)
+export function Button({ variant }: { variant: 'primary' | 'secondary' }) {
+  return (
+    <button className={`${buttonStyles.base} ${buttonStyles[variant]}`}>
+      Click me
+    </button>
+  )
 }
+```
+
+> **Tip:** Only combine non-conflicting classes when concatenating class strings. If two styles set the same CSS property (such as `background`), compose them with object spread inside `defineStyles` instead.
+
+## Using Keyframes in Styles *(Unreleased)*
+
+> `defineKeyframes` is not yet released in `0.1.1`. It is planned for `0.2.0`.
+
+Pass the animation name returned by `defineKeyframes` to `animationName` or `animation` inside `defineStyles`:
+
+```tsx
+import { defineKeyframes, defineStyles } from 'vaporcss'
+
+const slideUp = defineKeyframes({
+  from: { opacity: 0, transform: 'translateY(8px)' },
+  to: { opacity: 1, transform: 'translateY(0)' },
+})
+
+const styles = defineStyles({
+  panel: {
+    animation: `${slideUp} 200ms ease-out`,
+  },
+})
 ```

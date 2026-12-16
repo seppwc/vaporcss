@@ -16,6 +16,7 @@ export {
   StylesheetCollector,
   transformVaporModule,
 } from "./bundler";
+export { CssDeadCodeFilter, VaporOptions } from "@vaporcss/core";
 export {
   createCssPostProcessor,
   LightningCssProcessor,

@@ -1,10 +1,34 @@
 import type { ViteDevServer } from "vite";
 import {
   createCssPostProcessor,
+  CssDeadCodeFilter,
   StylesheetCollector,
   transformVaporModule,
+  VaporOptions,
   type VaporPluginOptions,
 } from "@vaporcss/babel-plugin";
+
+export type VaporBundleEntry =
+  | { type: "chunk"; code: string }
+  | { type: "asset"; source: string | Uint8Array };
+
+export type VaporOutputBundle = Record<string, VaporBundleEntry>;
+
+function extractBundleSources(
+  bundle: VaporOutputBundle,
+  cssFileName: string
+): string[] {
+  const sources: string[] = [];
+  for (const [entryName, entry] of Object.entries(bundle)) {
+    if (entryName === cssFileName) continue;
+    if (entry.type === "chunk") {
+      sources.push(entry.code);
+    } else if (typeof entry.source === "string") {
+      sources.push(entry.source);
+    }
+  }
+  return sources;
+}
 
 const VAPOR_VIRTUAL_ID = "virtual:vapor-dev.css";
 const RESOLVED_VIRTUAL_ID = `\0${VAPOR_VIRTUAL_ID}`;
@@ -66,10 +90,22 @@ export class ViteVaporAdapter {
     return undefined;
   }
 
-  onGenerateBundle(): string | null {
+  onGenerateBundle(bundle?: VaporOutputBundle): string | null {
+    const resolved = VaporOptions.create(this.options);
+    const filter = bundle
+      ? CssDeadCodeFilter.fromSources(
+          extractBundleSources(bundle, this.fileName),
+          {
+            classPrefix: resolved.classPrefix,
+            themeVarPrefix: resolved.themeVarPrefix,
+          }
+        )
+      : undefined;
+
     const css = this.collector.compile(
       createCssPostProcessor(this.options),
-      this.fileName
+      this.fileName,
+      filter
     );
     return css || null;
   }

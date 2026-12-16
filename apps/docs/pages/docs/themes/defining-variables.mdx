@@ -1,55 +1,65 @@
 import { Tabs } from 'nextra/components'
 
-# Defining css variables with `defineVar`
+# Defining CSS Variables with `defineVar`
 
-<Tabs items={[ 'input', 'js-output','css-output']}>
-  <Tabs.Tab>  
+Use `defineVar` to create scoped CSS custom properties with optional fallback values.
+
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
 ```tsx
 import { defineStyles, defineVar } from 'vaporcss'
 
-const primary = defineVar("indigo")
+const primary = defineVar('indigo')
 
 const styles = defineStyles({
-    container: {
-        background: primary,
-        color: "white"
-    },
-    button: {
-        background: primary,
-    }
+  container: {
+    background: primary,
+    color: 'white',
+  },
+  button: {
+    background: primary,
+  },
 })
 
-
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button className={styles.button}>click me</button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  )
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```tsx
 const styles = {
-    container: "container a-1fj292 v-asdr123",
-    button: "button v-asdr123"
+  container: 'container vpr-e43df11 vpr-100c70e3',
+  button: 'button vpr-e43df11',
 }
 
-export function MyComponent(){
-    return (
-        <div className={styles.container}>
-            <p>Hello VaporCSS</p>
-            <button className={styles.button}>click me</button>
-        </div>)
+export function MyComponent() {
+  return (
+    <div className={styles.container}>
+      <p>Hello VaporCSS</p>
+      <button className={styles.button}>Click me</button>
+    </div>
+  )
 }
 ```
-</Tabs.Tab>
+  </Tabs.Tab>
   <Tabs.Tab>
 ```css
-.v-asdr123{background:var(--v-1111212, indigo);}
-.a-1fj292{color:white;}
+.vpr-e43df11{background:var(--vcp-e43df11,indigo);}
+.vpr-100c70e3{color:white;}
 ```
-
   </Tabs.Tab>
 </Tabs>
+
+## Multiple Fallbacks
+
+You can pass an array of fallback values to `defineVar`:
+
+```tsx
+const accent = defineVar(['oklch(0.6 0.2 260)', 'indigo'])
+```

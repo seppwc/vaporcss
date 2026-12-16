@@ -1,11 +1,35 @@
 import type { TransformResult } from "rollup";
 import {
   createCssPostProcessor,
+  CssDeadCodeFilter,
   extractRulesFromMeta,
   StylesheetCollector,
   transformVaporModule,
+  VaporOptions,
   type VaporPluginOptions,
 } from "@vaporcss/babel-plugin";
+
+export type VaporBundleEntry =
+  | { type: "chunk"; code: string }
+  | { type: "asset"; source: string | Uint8Array };
+
+export type VaporOutputBundle = Record<string, VaporBundleEntry>;
+
+function extractBundleSources(
+  bundle: VaporOutputBundle,
+  cssFileName: string
+): string[] {
+  const sources: string[] = [];
+  for (const [entryName, entry] of Object.entries(bundle)) {
+    if (entryName === cssFileName) continue;
+    if (entry.type === "chunk") {
+      sources.push(entry.code);
+    } else if (typeof entry.source === "string") {
+      sources.push(entry.source);
+    }
+  }
+  return sources;
+}
 
 export class RollupVaporAdapter {
   private readonly collector = new StylesheetCollector();
@@ -42,10 +66,20 @@ export class RollupVaporAdapter {
     };
   }
 
-  onGenerateBundle(): string | null {
+  onGenerateBundle(bundle?: VaporOutputBundle): string | null {
+    const resolved = VaporOptions.create(this.options);
+    const fileName = resolved.fileName;
+    const filter = bundle
+      ? CssDeadCodeFilter.fromSources(extractBundleSources(bundle, fileName), {
+          classPrefix: resolved.classPrefix,
+          themeVarPrefix: resolved.themeVarPrefix,
+        })
+      : undefined;
+
     const css = this.collector.compile(
       createCssPostProcessor(this.options),
-      this.options.fileName ?? "vapor.css"
+      fileName,
+      filter
     );
     return css || null;
   }

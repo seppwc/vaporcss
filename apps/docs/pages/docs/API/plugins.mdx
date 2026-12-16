@@ -1,49 +1,52 @@
 # Plugins
 
-All VaporCSS plugins accept `VaporPluginOptions`.
+All VaporCSS plugins accept `VaporPluginOptions`. See [Types](/docs/API/types) for all option fields and defaults.
 
 ## Vite (`@vaporcss/vite-plugin`)
 
 Add `VaporVitePlugin` to `vite.config.ts`:
 
 ```ts
-import { defineConfig } from "vite";
-import VaporVitePlugin from "@vaporcss/vite-plugin";
+import { defineConfig } from 'vite'
+import VaporVitePlugin from '@vaporcss/vite-plugin'
 
 export default defineConfig({
   plugins: [
     VaporVitePlugin({
-      classPrefix: "app-",
-      varPrefix: "theme-",
+      classPrefix: 'app-',
+      varPrefix: 'var-',
+      themeVarPrefix: 'theme-',
       includeClassNames: false,
-      fileName: "styles.css",
+      fileName: 'styles.css',
     }),
   ],
-});
+})
 ```
 
-In production builds, the plugin emits the CSS file at `fileName` and adds a `<link>` tag to `index.html`.
+- **Development**: Serves compiled styles from a virtual module (`virtual:vapor-dev.css`) and invalidates it on file changes for HMR.
+- **Production**: Emits the deduplicated CSS asset at `fileName` and injects a `<link>` tag into `index.html`.
 
 ## Rollup (`@vaporcss/rollup-plugin`)
 
 Add `VaporRollupPlugin` to `rollup.config.js`:
 
 ```js
-import VaporRollupPlugin from "@vaporcss/rollup-plugin";
+import VaporRollupPlugin from '@vaporcss/rollup-plugin'
 
 export default {
   plugins: [
     VaporRollupPlugin({
-      classPrefix: "app-",
-      varPrefix: "theme-",
+      classPrefix: 'app-',
+      varPrefix: 'var-',
+      themeVarPrefix: 'theme-',
       includeClassNames: false,
-      fileName: "styles.css",
+      fileName: 'styles.css',
     }),
   ],
-};
+}
 ```
 
-During `generateBundle`, the plugin emits the compiled CSS asset at `fileName`.
+During `generateBundle`, the plugin emits the compiled CSS asset at `fileName` and restores cached module rules across watch rebuilds.
 
 ## Babel (`@vaporcss/babel-plugin`)
 
@@ -56,7 +59,8 @@ Pass options to `@vaporcss/babel-plugin` in your Babel configuration:
       "@vaporcss/babel-plugin",
       {
         "classPrefix": "app-",
-        "varPrefix": "theme-",
+        "varPrefix": "var-",
+        "themeVarPrefix": "theme-",
         "includeClassNames": false
       }
     ]
@@ -64,4 +68,27 @@ Pass options to `@vaporcss/babel-plugin` in your Babel configuration:
 }
 ```
 
-The Babel plugin transforms `defineStyles` and `defineVar` calls and stores the generated rules in `file.metadata.vaporcss`.
+The Babel plugin transforms VaporCSS macro calls and stores generated CSS rules in `file.metadata.vaporcss`.
+
+## Lightning CSS Post-Processing *(Unreleased)*
+
+> This option is not yet released in `0.1.1`. It is planned for `0.2.0`.
+
+In production builds (`env === "production"`), enable `lightningcss` to minify, add vendor prefixes, and lower modern CSS syntax. Install `lightningcss` as a dev dependency first.
+
+```ts
+import VaporVitePlugin from '@vaporcss/vite-plugin'
+
+export default {
+  plugins: [
+    VaporVitePlugin({
+      lightningcss: {
+        minify: true,
+        targets: { chrome: 95 << 16, safari: 15 << 16 },
+      },
+    }),
+  ],
+}
+```
+
+Pass `lightningcss: true` to use default minification settings.

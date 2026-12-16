@@ -35,8 +35,8 @@ export default function VaporVitePlugin(
     {
       name: "vaporcss:global:build",
       apply: "build",
-      generateBundle() {
-        const css = adapter.onGenerateBundle();
+      generateBundle(_options, bundle) {
+        const css = adapter.onGenerateBundle(bundle);
         if (!css) return;
 
         this.emitFile({

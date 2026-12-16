@@ -13,8 +13,8 @@ export default function VaporRollupPlugin(
     buildStart() {
       adapter.onBuildStart();
     },
-    generateBundle(this: PluginContext) {
-      const css = adapter.onGenerateBundle();
+    generateBundle(this: PluginContext, _options, bundle) {
+      const css = adapter.onGenerateBundle(bundle);
       if (!css) return;
 
       this.emitFile({

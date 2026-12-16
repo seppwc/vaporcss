@@ -97,6 +97,24 @@ describe("ViteVaporAdapter", () => {
     expect(invalidatedIds).toEqual([]);
   });
 
+  it("prunes unused CSS rules when bundle chunks are passed to onGenerateBundle", async () => {
+    const adapter = new ViteVaporAdapter();
+    adapter.onBuildStart();
+
+    await adapter.onTransform(
+      `import { defineStyles } from "vaporcss";
+       export const used = defineStyles({ box: { color: "red" } });
+       export const unused = defineStyles({ box: { color: "blue" } });`,
+      "/src/styles.ts"
+    );
+
+    const css = adapter.onGenerateBundle({
+      "index.js": { type: "chunk", code: `const cls = "box vpr-c3a1782";` },
+    });
+
+    expect(css).toBe(".vpr-c3a1782{color:red;}");
+  });
+
   it("rejects with a code frame error on unsupported expressions in defineStyles", async () => {
     const adapter = new ViteVaporAdapter();
 

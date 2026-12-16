@@ -2,28 +2,72 @@ import { Logo } from '../../components/logo'
 
 <Logo />
 
+## What is VaporCSS?
 
-## What is Vapor?
+VaporCSS is a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler.
 
-Vapor is a Zero-Runtime, Typesafe, Framework-Agnostic, Atomic, CSS-in-JS library.
+You write typed style objects in JavaScript or TypeScript. At build time, VaporCSS compiles your style calls into plain class-name strings and generates one deduplicated atomic CSS stylesheet (`vapor.css`).
 
-Using Vapor during development you're able to write CSS-in-JS styling, and get the benefits of typescript typings in enforcing valid values, 
-aswell as the option to either co-locate styles with components or keep them in separate files if separation of concerns if what you're all about!
+No style runtime ships to the browser. Your VaporCSS calls evaporate during the build.
 
-Unlike other CSS-in-JS libraries which either are entirely runtime based or have some build time but still include runtime code. Vapor is ZERO RUNTIME! 
+## How VaporCSS Works
 
-Vapor code really EVAPORATATES from your code base at built time! leaving you with ATOMIC CSS class built from your definitions, to keep your css payloads to a minimum!
+1. **Write styles in JS or TS**: Call `defineStyles`, `defineVar`, or `defineTheme` inside component files or separate style modules.
+2. **Compile at build time**: The VaporCSS plugin evaluates static values, extracts CSS rules, and replaces macro calls with plain string objects.
+3. **Ship minimal CSS and JS**: Repeated declarations share one atomic class hash, so your stylesheet stays small as your app grows.
 
+## Benefits of VaporCSS Over Other Solutions
 
+### Zero Runtime Overhead (vs. Runtime CSS-in-JS)
 
-### Main Features
+Libraries such as Styled Components and Emotion parse styles, generate hashes, and inject `<style>` tags in the browser. That runtime work increases bundle size and slows hydration.
 
-some of the main features of Vapor include:
+VaporCSS removes all styling logic at build time:
 
-| Feature | Description |
-|---|---|
-| Type-Safety | VaporCSS is fully type safe, making use of the package `cssType` to supply this typesafety in your css, so you can stay confident that the values your are passing to your properties are valid!|
-| Framework Agnostic | Due to VaporCSS's compiler base strategy, it comes as mostly Framework Agnostic out of the box, React, Vue, Preact, Solid. Pair VaporCSS with the framework of your choice rather than be bound to one option|
-| Atomic CSS Output | Atomic CSS has been shown to provide MUST smaller css file sizes are scale, no need to decifer the atomic class names yourself, write css-in-js like normal and let VaporCSS generate the atomic classes for you |
-| Simple API | No complicated set-up or massive API list for developers to get their head around, VaporCSS provides several super simple compiler macros and thats it!|
-| Zero Runtime | Unlike are other CSS-in-JS library there is no extra runtime code shipped with Vapor. Vapor transpiles your JS macros into a simple object of strings containing your generated classes and gives you the output CSS file |
+- **Zero runtime JS**: Only plain object literals of class strings remain in your JavaScript bundle.
+- **Faster rendering**: The browser reads static CSS rules directly with no runtime style recalculation.
+- **Server Component ready**: Works with React Server Components, SSR, and static site generators without runtime context providers.
+
+### Type Safety Without Class Soup (vs. Utility-First CSS)
+
+Utility frameworks such as Tailwind CSS keep CSS small, but they move styling into long `className` strings and custom class names.
+
+VaporCSS gives you atomic CSS output with a typed JavaScript API:
+
+- **Full `csstype` checking**: Your editor validates CSS properties and values before you build.
+- **Readable components**: Keep style objects organized in `defineStyles` instead of long utility strings in JSX.
+- **No scanner or safelist config**: VaporCSS compiles the styles you write directly into atomic rules.
+
+### One Language and Dead-Code Elimination (vs. CSS Modules & Preprocessors)
+
+CSS Modules, Sass, and Less split styles into separate files with weaker type checking and manual naming conventions.
+
+- **Co-locate or separate**: Keep styles next to your component or export them from `.css.ts` modules.
+- **No naming collisions**: Atomic hashes and scoped CSS variables prevent global selector conflicts.
+- **Real JS composition**: Reuse local constants, static expressions, and object spreads with full TypeScript support.
+
+### Minimal API and Predictable Cascade (vs. Other Zero-Runtime CSS-in-JS)
+
+Many zero-runtime CSS-in-JS tools require complex CLI codegen, strict file-naming rules, or heavy configuration.
+
+- **Small macro surface**: Learn a few focused functions (`defineStyles`, `defineVar`, `defineTheme`) and start building.
+- **Framework-agnostic**: Use VaporCSS with React, Vue, Preact, Solid, Svelte, or vanilla TypeScript.
+- **Deterministic rule ordering**: VaporCSS sorts `@layer` rules, base rules, `@media` queries, `@supports` queries, and LVHA pseudo-classes (`:link`, `:visited`, `:focus-within`, `:hover`, `:focus`, `:focus-visible`, `:active`) automatically.
+- **[CUBE CSS](https://cube.fyi/) `@layer` theming**: `defineTheme` emits tokens in `@layer theme`, layouts in `@layer composition`, and components in `@layer block` so overrides stay predictable.
+
+## What You Can Build with VaporCSS
+
+| Capability | Description | Status |
+| --- | --- | --- |
+| **Atomic Styles** | Compile `defineStyles` objects into deduplicated atomic classes. | `0.1.1` |
+| **Pseudo-Classes & Selectors** | Write `:hover`, `:focus-visible`, `&::before`, and combinators (`& > p`). | `0.1.1` |
+| **Media & Feature Queries** | Nest `@media` and `@supports` blocks inside style definitions. | `0.1.1` |
+| **Fallback Value Arrays** | Pass arrays such as `["-webkit-flex", "flex"]` for progressive fallbacks. | `0.1.1` |
+| **Static Expressions** | Use local `const` values, template literals, object spreads, and TypeScript assertions. | `0.1.1` |
+| **Scoped CSS Variables** | Create and override custom properties safely with `defineVar`. | `0.1.1` |
+| **CUBE CSS Themes** | Organize tokens, `composition`, and `block` layers with `defineTheme`. | `0.1.1` |
+| **Cross-File Design Tokens** | Import static constants and JSON tokens across relative modules. | *Unreleased (`main`)* |
+| **Keyframes** | Generate scoped `@keyframes` names with `defineKeyframes` and `theme.keyframes`. | *Unreleased (`main`)* |
+| **Global Styles & `@font-face`** | Emit unscoped resets, `:root` tokens, and `@font-face` rules with `defineGlobalStyles`. | *Unreleased (`main`)* |
+| **CSS Dead-Code Elimination** | Prune unused atomic classes, keyframes, and theme tokens from the final bundle. | *Unreleased (`main`)* |
+| **Lightning CSS Optimization** | Minify, vendor-prefix, and lower syntax in production with `lightningcss`. | *Unreleased (`main`)* |

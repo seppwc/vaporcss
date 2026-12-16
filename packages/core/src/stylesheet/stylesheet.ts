@@ -5,6 +5,12 @@ export type StyleRulesMap = Record<string, VaporRule[]>;
 export class Stylesheet {
   private readonly rulesByHash = new Map<string, StyleRule>();
 
+  static fromRules(rules: Iterable<StyleRule>): Stylesheet {
+    const stylesheet = new Stylesheet();
+    stylesheet.addRules(rules);
+    return stylesheet;
+  }
+
   addRule(rule: StyleRule): void {
     if (!this.rulesByHash.has(rule.hash)) {
       this.rulesByHash.set(rule.hash, rule);
