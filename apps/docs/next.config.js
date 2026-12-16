@@ -8,10 +8,19 @@ const withNextra = require('nextra')({
 
 module.exports = withNextra({
   output: 'export',
-  swcMinify: false,
   images: {
     unoptimized: true,
   },
   basePath,
   assetPrefix: basePath,
+  webpack(config) {
+    const existingNoParse = config.module.noParse
+    const prettierNoParse = /prettier[\\/](standalone|plugins)/
+    config.module.noParse = existingNoParse
+      ? Array.isArray(existingNoParse)
+        ? [...existingNoParse, prettierNoParse]
+        : [existingNoParse, prettierNoParse]
+      : prettierNoParse
+    return config
+  },
 })

@@ -1,8 +1,8 @@
-import * as prettier from "prettier/standalone";
-import babelPlugin from "prettier/plugins/babel";
-import estreePlugin from "prettier/plugins/estree";
-import htmlPlugin from "prettier/plugins/html";
-import typescriptPlugin from "prettier/plugins/typescript";
+import * as prettier from "prettier/standalone.js";
+import babelPlugin from "prettier/plugins/babel.js";
+import estreePlugin from "prettier/plugins/estree.js";
+import htmlPlugin from "prettier/plugins/html.js";
+import typescriptPlugin from "prettier/plugins/typescript.js";
 import type { PlaygroundFramework } from "./templates";
 
 export async function formatPlaygroundCode(
