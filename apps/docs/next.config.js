@@ -13,7 +13,13 @@ module.exports = withNextra({
   },
   basePath,
   assetPrefix: basePath,
-  webpack(config) {
+  webpack(config, { dev }) {
+    if (dev) {
+      config.watchOptions = {
+        ...config.watchOptions,
+        ignored: ['**/node_modules/**', '**/.git/**', '**/.next/**', '**/out/**'],
+      }
+    }
     const existingNoParse = config.module.noParse
     const prettierNoParse = /prettier[\\/](standalone|plugins)/
     config.module.noParse = existingNoParse

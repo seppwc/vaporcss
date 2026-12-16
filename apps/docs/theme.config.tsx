@@ -1,6 +1,10 @@
 import React from "react";
-import { DocsThemeConfig } from "nextra-theme-docs";
+import { useRouter } from "next/router";
+import { DocsThemeConfig, useConfig } from "nextra-theme-docs";
 import { Logo } from "./components/logo";
+
+const DEFAULT_DESCRIPTION =
+  "VaporCSS is a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler.";
 
 const config: DocsThemeConfig = {
   logo: <Logo />,
@@ -31,6 +35,29 @@ const config: DocsThemeConfig = {
     return {
       titleTemplate: "%s - VaporCSS",
     };
+  },
+  head() {
+    const { frontMatter } = useConfig();
+    const { basePath } = useRouter();
+    const description = frontMatter.description || DEFAULT_DESCRIPTION;
+
+    return (
+      <>
+        <meta name="msapplication-TileColor" content="#4791FF" />
+        <meta httpEquiv="Content-Language" content="en" />
+        {!frontMatter.description && (
+          <meta name="description" content={description} />
+        )}
+        <meta name="twitter:card" content="summary" />
+        <meta property="og:description" content={description} />
+        <meta name="apple-mobile-web-app-title" content="VaporCSS" />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          href={`${basePath}/favicon.svg`}
+        />
+      </>
+    );
   },
   primaryHue: { light: 206, dark: 206 },
   primarySaturation: { light: 70, dark: 100 },

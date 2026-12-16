@@ -4,7 +4,7 @@
   "private": true,
   "description": "Vaporcss Documentation",
   "scripts": {
-    "dev": "next dev",
+    "dev": "WATCHPACK_POLLING=true next dev",
     "build": "next build",
     "start": "next start"
   },
