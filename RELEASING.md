@@ -32,4 +32,4 @@ The script performs these actions in order:
 
 ## CI Publish
 
-Pushing a `v*` tag triggers the `Publish to npm` job in `.github/workflows/ci.yml`. The job runs `pnpm build` and `changeset publish` after CI checks pass.
+Pushing a `v*` tag triggers the `Publish to npm` job in `.github/workflows/ci.yml`. After CI checks pass, the job runs `pnpm build`, runs `changeset publish`, and creates the GitHub Release.
