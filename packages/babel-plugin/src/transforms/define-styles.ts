@@ -4,8 +4,6 @@ import { StyleCompiler } from "@vaporcss/core";
 import type { StateManager } from "../lib/state";
 import { AstStyleEvaluator } from "./ast-evaluator";
 
-const evaluator = new AstStyleEvaluator();
-
 export function parseDefineStyles(
   path: NodePath<t.CallExpression>,
   state: StateManager
@@ -19,6 +17,10 @@ export function parseDefineStyles(
     includeClassNames: options.includeClassNames,
   });
 
+  const evaluator = new AstStyleEvaluator({
+    filename: state.sourceFilename,
+    moduleResolver: state.moduleResolver,
+  });
   const plainObject = evaluator.evaluateObject(arg);
   const { classMap, rules } = compiler.compile(plainObject);
 
