@@ -2,6 +2,7 @@ import type { NodePath, PluginPass } from "@babel/core";
 import type * as t from "@babel/types";
 import type { VaporPluginOptions } from "@vaporcss/core";
 import { StateManager } from "../lib/state";
+import { parseDefineKeyframes } from "../transforms/define-keyframes";
 import { parseDefineStyles } from "../transforms/define-styles";
 import { parseDefineTheme } from "../transforms/define-theme";
 import { parseDefineVars } from "../transforms/define-vars";
@@ -34,6 +35,16 @@ export class BabelVaporAdapter {
         CallExpression(callPath) {
           if (state.imports.isCallTo(callPath, "defineTheme")) {
             parseDefineTheme(callPath, state);
+          }
+        },
+      });
+    }
+
+    if (state.imports.hasImport("defineKeyframes")) {
+      path.traverse({
+        CallExpression(callPath) {
+          if (state.imports.isCallTo(callPath, "defineKeyframes")) {
+            parseDefineKeyframes(callPath, state);
           }
         },
       });

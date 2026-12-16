@@ -471,7 +471,7 @@ describe("Babel Plugin", () => {
         `);
 
         expect(res.code).toMatch(
-          /^export const theme = \{\n\s+colors: \{\n\s+primary: "var\(--vth-[a-z0-9]+\)"\n\s+\},\n\s+variables: \{\n\s+colors: \{\n\s+primary: "--vth-[a-z0-9]+"\n\s+\}\n\s+\},\n\s+composition: \{\},\n\s+block: \{\}\n\};$/
+          /^export const theme = \{\n\s+colors: \{\n\s+primary: "var\(--vth-[a-z0-9]+\)"\n\s+\},\n\s+variables: \{\n\s+colors: \{\n\s+primary: "--vth-[a-z0-9]+"\n\s+\}\n\s+\},\n\s+composition: \{\},\n\s+block: \{\},\n\s+keyframes: \{\}\n\};$/
         );
         expect(res.rules).toEqual([
           [
@@ -598,6 +598,184 @@ describe("Babel Plugin", () => {
       expect(res.code).toContain('"--th-');
       expect(res.code).toMatch(/card: "app-[a-z0-9]+"/);
       expect(res.code).not.toContain('card: "card app-');
+    });
+
+    it("compiles keyframes on defineTheme and allows referencing them in defineStyles", () => {
+      const res = transform(`
+        import { defineTheme, defineStyles } from 'vaporcss'
+
+        const theme = defineTheme({
+          keyframes: {
+            fadeIn: {
+              from: { opacity: 0 },
+              to: { opacity: 1 },
+            },
+          },
+        })
+
+        const styles = defineStyles({
+          panel: {
+            animationName: theme.keyframes.fadeIn,
+            animationDuration: "200ms",
+          },
+        })
+      `);
+
+      expect(res.rules).toHaveLength(3);
+      const keyframeRule = res.rules[0]!;
+      expect(keyframeRule[0]).toMatch(/^vpr-k-[0-9a-f]+$/);
+      expect(keyframeRule[1]).toBe(
+        `@keyframes ${keyframeRule[0]}{from{opacity:0;}to{opacity:1;}}`
+      );
+      expect(res.code).toContain(`fadeIn: "${keyframeRule[0]}"`);
+      expect(res.rules[1]![1]).toMatch(
+        new RegExp(`^\\.vpr-[a-z0-9]+\\{animation-name:${keyframeRule[0]};\\}$`)
+      );
+    });
+  });
+
+  describe("defineKeyframes", () => {
+    it.each([
+      {
+        label: "named import",
+        importLine: `import { defineKeyframes } from 'vaporcss'`,
+        callExpr: "defineKeyframes",
+      },
+      {
+        label: "namespace import",
+        importLine: `import * as vapor from 'vaporcss'`,
+        callExpr: "vapor.defineKeyframes",
+      },
+      {
+        label: "aliased named import",
+        importLine: `import { defineKeyframes as kf } from 'vaporcss'`,
+        callExpr: "kf",
+      },
+    ])(
+      "transforms defineKeyframes via $label and removes the import",
+      ({ importLine, callExpr }) => {
+        const res = transform(`
+          ${importLine}
+
+          const fadeIn = ${callExpr}({
+            from: { opacity: 0 },
+            to: { opacity: 1 }
+          })
+        `);
+
+        expect(res.rules).toHaveLength(1);
+        const [hashName, css] = res.rules[0]!;
+        expect(hashName).toMatch(/^vpr-k-[0-9a-f]+$/);
+        expect(css).toBe(
+          `@keyframes ${hashName}{from{opacity:0;}to{opacity:1;}}`
+        );
+        expect(res.code).toBe(`const fadeIn = "${hashName}";`);
+      }
+    );
+
+    it("transforms an empty defineKeyframes object into an empty string with no rules", () => {
+      const res = transform(`
+        import { defineKeyframes } from 'vaporcss'
+        const empty = defineKeyframes({})
+      `);
+
+      expect(res.code).toBe('const empty = "";');
+      expect(res.rules).toEqual([]);
+    });
+
+    it("ignores defineKeyframes calls when vaporcss is not imported", () => {
+      const res = transform(`
+        const fadeIn = defineKeyframes({
+          from: { opacity: 0 },
+          to: { opacity: 1 }
+        })
+      `);
+
+      expect(res.rules).toEqual([]);
+      expect(res.code).toContain("defineKeyframes({");
+    });
+
+    it("supports defineKeyframes referenced by and inlined inside defineStyles", () => {
+      const res = transform(`
+        import { defineKeyframes, defineStyles } from 'vaporcss'
+
+        const fadeIn = defineKeyframes({
+          from: { opacity: 0 },
+          to: { opacity: 1 }
+        })
+
+        const styles = defineStyles({
+          panel: {
+            animationName: fadeIn,
+            animationDuration: "300ms"
+          },
+          badge: {
+            animationName: defineKeyframes({
+              "0%": { transform: "scale(0.9)" },
+              "100%": { transform: "scale(1)" }
+            })
+          }
+        })
+      `);
+
+      expect(res.rules).toHaveLength(5);
+      const keyframeRules = res.rules.filter(([ruleHash]) =>
+        ruleHash.startsWith("vpr-k-")
+      );
+      expect(keyframeRules).toHaveLength(2);
+      expect(res.code).toContain(`const fadeIn = "${keyframeRules[0]![0]}";`);
+      expect(
+        res.rules.some(
+          ([, css]) =>
+            css.includes(`animation-name:${keyframeRules[0]![0]};`)
+        )
+      ).toBe(true);
+      expect(
+        res.rules.some(
+          ([, css]) =>
+            css.includes(`animation-name:${keyframeRules[1]![0]};`)
+        )
+      ).toBe(true);
+    });
+
+    it("evaluates local constants, spreads, and defineVar inside defineKeyframes", () => {
+      const res = transform(`
+        import { defineKeyframes, defineVar } from 'vaporcss'
+
+        const startColor = defineVar("red");
+        const baseTo = { opacity: 1 };
+
+        const pulse = defineKeyframes({
+          from: { opacity: 0, color: startColor },
+          to: { ...baseTo, color: "blue" }
+        })
+      `);
+
+      expect(res.rules).toHaveLength(1);
+      const [hashName, css] = res.rules[0]!;
+      expect(css).toMatch(
+        new RegExp(
+          `^@keyframes ${hashName}\\{from\\{opacity:0;color:var\\(--vcp-[a-z0-9]+,red\\);\\}to\\{opacity:1;color:blue;\\}\\}$`
+        )
+      );
+    });
+
+    it("applies custom classPrefix to defineKeyframes", () => {
+      const res = transform(
+        `
+        import { defineKeyframes } from 'vaporcss'
+
+        const fadeIn = defineKeyframes({
+          from: { opacity: 0 },
+          to: { opacity: 1 }
+        })
+      `,
+        { classPrefix: "app-" }
+      );
+
+      expect(res.rules).toHaveLength(1);
+      expect(res.rules[0]![0]).toMatch(/^app-k-[0-9a-f]+$/);
+      expect(res.code).toBe(`const fadeIn = "${res.rules[0]![0]}";`);
     });
   });
 });

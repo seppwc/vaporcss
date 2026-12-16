@@ -1,10 +1,15 @@
 import type { NodePath } from "@babel/core";
 import * as t from "@babel/types";
 
-export type VaporImportName = "defineStyles" | "defineVar" | "defineTheme";
+export type VaporImportName =
+  | "defineStyles"
+  | "defineKeyframes"
+  | "defineVar"
+  | "defineTheme";
 
 const VALID_IMPORTS = new Set<string>([
   "defineStyles",
+  "defineKeyframes",
   "defineVar",
   "defineTheme",
 ]);

@@ -11,6 +11,13 @@ export {
   type VaporEnv,
   type VaporPluginOptions,
 } from "./config/vapor-options";
+export {
+  KeyframesCompiler,
+  type CompiledKeyframes,
+  type KeyframeDeclarations,
+  type KeyframesCompilerOptions,
+  type KeyframesInput,
+} from "./keyframes/keyframes-compiler";
 export { CssSelector } from "./rules/css-selector";
 export {
   StyleRule,

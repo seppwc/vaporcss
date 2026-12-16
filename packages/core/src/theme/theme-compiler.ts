@@ -2,6 +2,10 @@ import type {
   StyleDeclarations,
   StylePrimitiveValue,
 } from "../compilation/style-compiler";
+import {
+  KeyframesCompiler,
+  type KeyframesInput,
+} from "../keyframes/keyframes-compiler";
 import { CssSelector } from "../rules/css-selector";
 import { StyleRule } from "../rules/style-rule";
 import { hash } from "../shared/hash";
@@ -19,6 +23,7 @@ export interface ThemeInput {
   variables?: ThemeVariablesInput;
   composition?: Record<string, StyleDeclarations>;
   block?: Record<string, StyleDeclarations>;
+  keyframes?: Record<string, KeyframesInput>;
 }
 
 export interface ThemeCompilerOptions {
@@ -39,7 +44,12 @@ interface DeclarationGroup {
   declarations: Array<[property: string, value: StylePrimitiveValue]>;
 }
 
-const RESERVED_THEME_KEYS = new Set(["variables", "composition", "block"]);
+const RESERVED_THEME_KEYS = new Set([
+  "variables",
+  "composition",
+  "block",
+  "keyframes",
+]);
 
 function formatDeclarationEntries(
   declarations: ReadonlyArray<readonly [property: string, value: StylePrimitiveValue]>
@@ -141,15 +151,39 @@ export class ThemeCompiler {
       rules
     );
     const block = this.compileScopedLayer("block", input.block ?? {}, rules);
+    const keyframes = this.compileKeyframes(input.keyframes ?? {}, rules);
 
     const themeObject: Record<string, unknown> = {
       ...tokenRefs,
       variables: variableNames,
       composition,
       block,
+      keyframes,
     };
 
     return { themeObject, rules };
+  }
+
+  private compileKeyframes(
+    entries: Record<string, KeyframesInput>,
+    rules: StyleRule[]
+  ): Record<string, string> {
+    const keyframesMap: Record<string, string> = {};
+    const keyframesCompiler = new KeyframesCompiler({
+      classPrefix: this.classPrefix,
+    });
+
+    for (const entryName of Object.keys(entries)) {
+      const entry = entries[entryName];
+      if (!entry) continue;
+
+      const { animationName, rules: keyframeRules } =
+        keyframesCompiler.compile(entry);
+      keyframesMap[entryName] = animationName;
+      rules.push(...keyframeRules);
+    }
+
+    return keyframesMap;
   }
 
   private compileVariables(variablesInput: ThemeVariablesInput): {

@@ -78,6 +78,26 @@ describe("ThemeCompiler", () => {
     expect(block.card).toMatch(/^c-[a-z0-9]+$/);
   });
 
+  it("compiles keyframes into @keyframes rules and exposes animation names on themeObject.keyframes", () => {
+    const compiler = new ThemeCompiler({ classPrefix: "app-" });
+
+    const result = compiler.compile({
+      keyframes: {
+        fadeIn: {
+          from: { opacity: 0 },
+          to: { opacity: 1 },
+        },
+      },
+    });
+
+    const keyframes = result.themeObject.keyframes as Record<string, string>;
+    expect(keyframes.fadeIn).toMatch(/^app-k-[0-9a-f]+$/);
+    expect(result.rules).toHaveLength(1);
+    expect(result.rules[0]!.toCss()).toBe(
+      `@keyframes ${keyframes.fadeIn}{from{opacity:0;}to{opacity:1;}}`
+    );
+  });
+
   it("rejects reserved top-level variable group names", () => {
     const compiler = new ThemeCompiler();
 
@@ -86,5 +106,10 @@ describe("ThemeCompiler", () => {
         variables: { composition: { primary: "red" } },
       })
     ).toThrow('top-level variable group "composition" conflicts with reserved theme property');
+    expect(() =>
+      compiler.compile({
+        variables: { keyframes: { fadeIn: "1" } },
+      })
+    ).toThrow('top-level variable group "keyframes" conflicts with reserved theme property');
   });
 });

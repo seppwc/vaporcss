@@ -1,11 +1,26 @@
 import { describe, it, expect } from "vitest";
-import { defineStyles, defineTheme, defineVar, theme } from "./index";
+import {
+  defineKeyframes,
+  defineStyles,
+  defineTheme,
+  defineVar,
+  theme,
+} from "./index";
 
 describe("vaporcss runtime stubs", () => {
   it("throws when defineStyles is called at runtime", () => {
     expect(() => defineStyles({ root: { color: "red" } })).toThrow(
       "defineStyles: Should not be called at runtime"
     );
+  });
+
+  it("throws when defineKeyframes is called at runtime", () => {
+    expect(() =>
+      defineKeyframes({
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+      })
+    ).toThrow("defineKeyframes: Should not be called at runtime");
   });
 
   it("throws when defineVar is called at runtime", () => {
