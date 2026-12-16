@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.2.1 (2026-12-16)
+
+### Features
+
+- feat(core): wrap defineGlobalStyles in @layer global and fix playground :root scoping (`0aa8e15`)
+- feat(docs): add TypeScript autocomplete and Prettier formatting to playground (`6a3a249`)
+- feat(docs): add live interactive playground (`c9fe099`)
+
+### Bug Fixes
+
+- fix(docs): configure webpack noParse for Prettier standalone bundles (`a03c720`)
+- fix(docs): disable swcMinify to prevent corrupting Prettier bundle (`44c067b`)
+- fix(docs): support computed property keys and defineVar overrides in playground (`a305eb2`)
+
+### Documentation
+
+- docs: add community health files and GitHub templates (`835a2b1`)
+- docs: document CSS dead-code elimination (`0ebb00b`)
+- docs: configure static export and GitHub Pages deployment (`26f663e`)
+- docs: mark v0.2.0 features as released (`279e4b4`)
+
+### Maintenance
+
+- style(docs): soften light mode surface colors across docs and sidebars (`c73eb46`)
+- ci(docs): build workspace dependencies before docs (`f2a0d71`)
+
 ## v0.2.0 (2026-12-16)
 
 ### Features

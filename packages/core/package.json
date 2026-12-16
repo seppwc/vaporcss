@@ -2,7 +2,7 @@
   "name": "@vaporcss/core",
   "description": "Core domain model, value objects, and CSS compiler for VaporCSS",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "license": "MIT",
   "homepage": "https://github.com/Phl3bas/vaporcss#readme",
