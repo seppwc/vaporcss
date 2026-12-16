@@ -11,7 +11,7 @@ export default function HomePage() {
 
   return (
     <Head>
-      <title>VaporCSS - Zero-Runtime, Type-Safe CSS-in-JS</title>
+      <title>VaporCSS - A Fully Typesafe CSS-in-JS solution that compiles away</title>
       <meta
         name="description"
         content="VaporCSS - a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler."

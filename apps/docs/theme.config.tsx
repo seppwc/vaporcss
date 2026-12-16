@@ -32,6 +32,12 @@ const config: DocsThemeConfig = {
     ),
   },
   useNextSeoProps() {
+    const { asPath } = useRouter();
+    if (asPath === "/docs" || asPath === "/docs/") {
+      return {
+        titleTemplate: "%s",
+      };
+    }
     return {
       titleTemplate: "%s - VaporCSS",
     };
