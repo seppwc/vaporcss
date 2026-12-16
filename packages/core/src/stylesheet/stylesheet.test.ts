@@ -79,4 +79,26 @@ describe("Stylesheet", () => {
       "@supports (display: grid){.vpr-supports{display:grid;}}",
     ]);
   });
+
+  it("sorts global reset rules before atomic rules", () => {
+    const stylesheet = new Stylesheet();
+    const atomic = StyleRule.create({ property: "margin", value: "16px" });
+    const globalNot = StyleRule.fromTuple([
+      "vpr-global-not",
+      "@layer global{*:not(dialog){margin:0;}}",
+    ]);
+    const globalMedia = StyleRule.fromTuple([
+      "vpr-global-media",
+      "@layer global{@media (prefers-reduced-motion: no-preference){html{interpolate-size:allow-keywords;}}}",
+    ]);
+
+    stylesheet.addRules([atomic, globalMedia, globalNot]);
+    const css = stylesheet.compile();
+
+    expect(css.split("\n")).toEqual([
+      "@layer global{*:not(dialog){margin:0;}}",
+      "@layer global{@media (prefers-reduced-motion: no-preference){html{interpolate-size:allow-keywords;}}}",
+      atomic.toCss(),
+    ]);
+  });
 });

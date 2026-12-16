@@ -250,7 +250,13 @@ export class GlobalStyleCompiler {
     const baseCss = group.selector.value
       ? `${group.selector.value}{${body}}`
       : body;
-    const css = wrapWithAtRules(baseCss, group.atRules);
+    const isFontFace = group.atRules[group.atRules.length - 1] === "@font-face";
+    const hasLayer = group.atRules.some((rule) => rule.startsWith("@layer"));
+    const atRules =
+      hasLayer || isFontFace
+        ? group.atRules
+        : ["@layer global", ...group.atRules];
+    const css = wrapWithAtRules(baseCss, atRules);
     const ruleHash = `${this.classPrefix}global-${hash("global", css)}`;
 
     return StyleRule.fromTuple([ruleHash, css]);

@@ -4,6 +4,11 @@ import { kebabize } from "../shared/string";
 
 export type VaporRule = [hash: string, css: string];
 
+const RULE_ORIGIN_TIER = {
+  GLOBAL: 0,
+  ATOMIC: 1,
+} as const;
+
 const AT_RULE_TIER = {
   LAYER: 0,
   NONE: 1,
@@ -13,12 +18,13 @@ const AT_RULE_TIER = {
 } as const;
 
 const LAYER_ORDER: Record<string, number> = {
-  theme: 0,
-  composition: 1,
-  block: 2,
+  global: 0,
+  theme: 1,
+  composition: 2,
+  block: 3,
 };
 
-const DEFAULT_LAYER_ORDER = 3;
+const DEFAULT_LAYER_ORDER = 4;
 
 const SELECTOR_TIER = {
   BASE: 0,
@@ -46,6 +52,7 @@ const PSEUDO_CLASS_ORDER: Record<string, number> = {
 };
 
 export interface RuleSortKey {
+  originTier: number;
   atRuleTier: number;
   layerOrder: number;
   nestedAtRuleCount: number;
@@ -201,6 +208,9 @@ export class StyleRule {
   }
 
   getSortKey(): RuleSortKey {
+    const originTier = this.hash.includes("global-")
+      ? RULE_ORIGIN_TIER.GLOBAL
+      : RULE_ORIGIN_TIER.ATOMIC;
     const atRuleTier = StyleRule.getAtRuleTier(this.atRules);
     const layerOrder = StyleRule.getLayerOrder(this.atRules);
     const nestedAtRuleCount = this.atRules.length;
@@ -209,6 +219,7 @@ export class StyleRule {
     );
 
     return {
+      originTier,
       atRuleTier,
       layerOrder,
       nestedAtRuleCount,
@@ -273,6 +284,9 @@ export class StyleRule {
     const keyA = a.getSortKey();
     const keyB = b.getSortKey();
 
+    if (keyA.originTier !== keyB.originTier) {
+      return keyA.originTier - keyB.originTier;
+    }
     if (keyA.atRuleTier !== keyB.atRuleTier) {
       return keyA.atRuleTier - keyB.atRuleTier;
     }

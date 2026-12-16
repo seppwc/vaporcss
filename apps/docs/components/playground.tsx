@@ -144,7 +144,7 @@ export default function Playground() {
     cleanupMountedApps();
 
     const styleElement = document.createElement("style");
-    styleElement.textContent = compiled.css;
+    styleElement.textContent = compiled.css.replace(/:root\b/g, ":host");
     shadow.appendChild(styleElement);
 
     const mountNode = document.createElement("div");

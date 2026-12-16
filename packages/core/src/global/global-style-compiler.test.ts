@@ -22,9 +22,9 @@ describe("GlobalStyleCompiler", () => {
     });
 
     expect(rules.map((rule) => rule.toCss())).toEqual([
-      ":root{--font-sans:system-ui, sans-serif;--myVar:10px;color-scheme:light dark;}",
-      "*, *::before, *::after{box-sizing:border-box;}",
-      "body{margin:0;font-family:var(--font-sans);text-wrap:balance;text-wrap:pretty;}",
+      "@layer global{:root{--font-sans:system-ui, sans-serif;--myVar:10px;color-scheme:light dark;}}",
+      "@layer global{*, *::before, *::after{box-sizing:border-box;}}",
+      "@layer global{body{margin:0;font-family:var(--font-sans);text-wrap:balance;text-wrap:pretty;}}",
     ]);
   });
 
@@ -47,10 +47,10 @@ describe("GlobalStyleCompiler", () => {
     });
 
     expect(rules.map((rule) => rule.toCss())).toEqual([
-      "a{color:inherit;}",
-      "a:hover{text-decoration:underline;}",
-      "a.active{font-weight:700;}",
-      "@media (min-width: 768px){a{font-size:18px;}}",
+      "@layer global{a{color:inherit;}}",
+      "@layer global{a:hover{text-decoration:underline;}}",
+      "@layer global{a.active{font-weight:700;}}",
+      "@layer global{@media (min-width: 768px){a{font-size:18px;}}}",
     ]);
   });
 
@@ -102,7 +102,7 @@ describe("GlobalStyleCompiler", () => {
     expect(rules.map((rule) => rule.toCss())).toEqual([
       "@layer base{@font-face{font-family:'Mono';src:url('/mono.woff2') format('woff2');}}",
       "@layer base{body{margin:0;}}",
-      "@media (prefers-color-scheme: dark){:root{--bg:#111;}}",
+      "@layer global{@media (prefers-color-scheme: dark){:root{--bg:#111;}}}",
     ]);
   });
 

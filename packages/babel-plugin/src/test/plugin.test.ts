@@ -823,8 +823,8 @@ describe("Babel Plugin", () => {
 
         expect(res.code).toBe("export const ready = true;");
         expect(res.rules.map(([, css]) => css)).toEqual([
-          ":root{--font-sans:system-ui, sans-serif;color-scheme:light dark;}",
-          "html, body{margin:0;font-family:var(--font-sans);}",
+          "@layer global{:root{--font-sans:system-ui, sans-serif;color-scheme:light dark;}}",
+          "@layer global{html, body{margin:0;font-family:var(--font-sans);}}",
           "@font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-display:swap;}",
         ]);
       }
@@ -865,9 +865,9 @@ describe("Babel Plugin", () => {
       expect(res.rules.map(([, css]) => css)).toEqual([
         "@font-face{font-family:'Inter';src:url('/fonts/inter-400.woff2') format('woff2');font-weight:400;}",
         "@font-face{font-family:'Inter';src:url('/fonts/inter-700.woff2') format('woff2');font-weight:700;}",
-        "a{color:inherit;}",
-        "a:hover{text-decoration:underline;}",
-        "@media (prefers-color-scheme: dark){body{background-color:#111;}}",
+        "@layer global{a{color:inherit;}}",
+        "@layer global{a:hover{text-decoration:underline;}}",
+        "@layer global{@media (prefers-color-scheme: dark){body{background-color:#111;}}}",
       ]);
     });
 
@@ -895,9 +895,9 @@ describe("Babel Plugin", () => {
         expect.stringMatching(
           /^@layer theme\{:where\(:root\)\{--vth-[a-z0-9]+:#fff;\}\}$/
         ),
-        expect.stringMatching(/^:root\{--vcp-[a-z0-9]+:#111;\}$/),
+        expect.stringMatching(/^@layer global\{:root\{--vcp-[a-z0-9]+:#111;\}\}$/),
         expect.stringMatching(
-          /^body\{color:var\(--vcp-[a-z0-9]+,#222\);background-color:var\(--vth-[a-z0-9]+\);\}$/
+          /^@layer global\{body\{color:var\(--vcp-[a-z0-9]+,#222\);background-color:var\(--vth-[a-z0-9]+\);\}\}$/
         ),
       ]);
     });
@@ -923,7 +923,7 @@ describe("Babel Plugin", () => {
       );
 
       expect(res.rules[0]?.[0]).toMatch(/^app-global-/);
-      expect(res.rules[0]?.[1]).toBe("body{margin:0;}");
+      expect(res.rules[0]?.[1]).toBe("@layer global{body{margin:0;}}");
     });
   });
 });

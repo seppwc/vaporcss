@@ -113,7 +113,7 @@ describe("compilePlaygroundCode", () => {
     const result = compilePlaygroundCode("react", code);
 
     expect(result.error).toBeUndefined();
-    expect(result.css).toContain("*{box-sizing:border-box;}");
+    expect(result.css).toContain("@layer global{*{box-sizing:border-box;}}");
   });
 
   it("supports defineTheme with variables, composition, block, and keyframes", () => {
