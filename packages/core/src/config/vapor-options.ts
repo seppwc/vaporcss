@@ -1,5 +1,10 @@
 export type VaporEnv = "development" | "production" | "test" | "staging";
 
+export interface LightningCssOptions {
+  minify?: boolean;
+  targets?: Record<string, number>;
+}
+
 export interface VaporPluginOptions {
   env?: VaporEnv;
   classPrefix?: string;
@@ -7,6 +12,7 @@ export interface VaporPluginOptions {
   themeVarPrefix?: string;
   includeClassNames?: boolean;
   fileName?: string;
+  lightningcss?: boolean | LightningCssOptions;
 }
 
 export class VaporOptions {
@@ -16,6 +22,7 @@ export class VaporOptions {
   public readonly themeVarPrefix: string;
   public readonly includeClassNames: boolean;
   public readonly fileName: string;
+  public readonly lightningcss: boolean | LightningCssOptions;
 
   private constructor(
     env: VaporEnv,
@@ -23,7 +30,8 @@ export class VaporOptions {
     varPrefix: string,
     themeVarPrefix: string,
     includeClassNames: boolean,
-    fileName: string
+    fileName: string,
+    lightningcss: boolean | LightningCssOptions
   ) {
     this.env = env;
     this.classPrefix = classPrefix;
@@ -31,6 +39,7 @@ export class VaporOptions {
     this.themeVarPrefix = themeVarPrefix;
     this.includeClassNames = includeClassNames;
     this.fileName = fileName;
+    this.lightningcss = lightningcss;
   }
 
   static create(
@@ -47,7 +56,8 @@ export class VaporOptions {
       overrides.varPrefix ?? "vcp-",
       overrides.themeVarPrefix ?? overrides.varPrefix ?? "vth-",
       includeClassNames,
-      overrides.fileName ?? "vapor.css"
+      overrides.fileName ?? "vapor.css",
+      overrides.lightningcss ?? false
     );
   }
 
@@ -59,6 +69,7 @@ export class VaporOptions {
       themeVarPrefix: this.themeVarPrefix,
       includeClassNames: this.includeClassNames,
       fileName: this.fileName,
+      lightningcss: this.lightningcss,
     };
   }
 }

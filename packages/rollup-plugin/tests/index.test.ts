@@ -147,4 +147,32 @@ describe("rollup-plugin", () => {
     );
     expect(js).toContain("container vpr-a2a26b3 vpr-100c70e3");
   });
+
+  it("post-processes vapor.css with lightningcss when enabled", async () => {
+    const bundle = await rollup({
+      input: "entry.js",
+      plugins: [
+        virtualEntryPlugin({
+          "entry.js": `
+            import { defineStyles } from "vaporcss";
+            export const styles = defineStyles({
+              container: { background: "red", color: "white" },
+            });
+          `,
+        }),
+        VaporCSSPlugin({ lightningcss: true }),
+      ],
+    });
+
+    const { output } = await bundle.generate({
+      file: path.resolve(__dirname, "builds/bundle.js"),
+    });
+    const asset = output.find(
+      (item) => item.fileName === "vapor.css" && item.type === "asset"
+    );
+
+    expect(asset && asset.type === "asset" ? String(asset.source) : "").toBe(
+      ".vpr-629cc13{background:red}.vpr-100c70e3{color:#fff}"
+    );
+  });
 });

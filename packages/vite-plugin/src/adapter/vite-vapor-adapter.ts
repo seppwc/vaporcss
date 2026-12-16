@@ -1,5 +1,6 @@
 import type { ViteDevServer } from "vite";
 import {
+  createCssPostProcessor,
   StylesheetCollector,
   transformVaporModule,
   type VaporPluginOptions,
@@ -66,7 +67,10 @@ export class ViteVaporAdapter {
   }
 
   onGenerateBundle(): string | null {
-    const css = this.collector.compile();
+    const css = this.collector.compile(
+      createCssPostProcessor(this.options),
+      this.fileName
+    );
     return css || null;
   }
 }

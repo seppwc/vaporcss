@@ -7,6 +7,11 @@ Use `VaporPluginOptions` to configure the Babel, Vite, and Rollup plugins.
 ```ts
 export type VaporEnv = "development" | "production" | "test" | "staging";
 
+export interface LightningCssOptions {
+  minify?: boolean;
+  targets?: Record<string, number>;
+}
+
 export interface VaporPluginOptions {
   env?: VaporEnv;
   classPrefix?: string;
@@ -14,6 +19,7 @@ export interface VaporPluginOptions {
   themeVarPrefix?: string;
   includeClassNames?: boolean;
   fileName?: string;
+  lightningcss?: boolean | LightningCssOptions;
 }
 ```
 
@@ -27,6 +33,7 @@ export interface VaporPluginOptions {
 | `themeVarPrefix` | `string` | `varPrefix` or `"vth-"` | Sets the prefix for generated theme CSS custom properties. |
 | `includeClassNames` | `boolean` | `env !== "production"` | Includes the original style key in the compiled class string. |
 | `fileName` | `string` | `"vapor.css"` | Sets the output CSS asset file name in bundler plugins. |
+| `lightningcss` *(Unreleased)* | `boolean \| LightningCssOptions` | `false` | Enables `lightningcss` minification, vendor prefixing, and syntax lowering in production builds. |
 
 ## `GlobalStyles` *(Unreleased)*
 

@@ -10,7 +10,12 @@ export default defineBuildConfig({
       new URL("../core/src/index.ts", import.meta.url)
     ),
   },
-  externals: ["@babel/core", "@babel/helper-plugin-utils", "@babel/types"],
+  externals: [
+    "@babel/core",
+    "@babel/helper-plugin-utils",
+    "@babel/types",
+    "lightningcss",
+  ],
   rollup: {
     emitCJS: true,
     inlineDependencies: true,

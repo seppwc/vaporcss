@@ -221,6 +221,7 @@ VaporVitePlugin({
 | `themeVarPrefix` | `varPrefix` or `"vth-"` | Sets the prefix for generated theme CSS custom properties. |
 | `includeClassNames` | `env !== "production"` | Includes original style keys (such as `"container"`) in compiled class strings. |
 | `fileName` | `"vapor.css"` | Sets the emitted CSS asset file name in Vite and Rollup. |
+| `lightningcss` *(Unreleased)* | `false` | Post-processes `vapor.css` with `lightningcss` in production builds (`boolean` or `{ minify?, targets? }`). |
 
 ## Development
 

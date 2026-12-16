@@ -1,5 +1,6 @@
 import type { TransformResult } from "rollup";
 import {
+  createCssPostProcessor,
   extractRulesFromMeta,
   StylesheetCollector,
   transformVaporModule,
@@ -42,7 +43,10 @@ export class RollupVaporAdapter {
   }
 
   onGenerateBundle(): string | null {
-    const css = this.collector.compile();
+    const css = this.collector.compile(
+      createCssPostProcessor(this.options),
+      this.options.fileName ?? "vapor.css"
+    );
     return css || null;
   }
 }
