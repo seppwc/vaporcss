@@ -35,10 +35,10 @@ function transformTypeScript(code: string, isTSX: boolean): string {
   const result = Babel.transform(code, {
     filename: isTSX ? "App.tsx" : "index.ts",
     presets: [
-      ["env", { modules: "commonjs" }],
       ...(isTSX ? [["react", { runtime: "classic" }]] : []),
       ["typescript", { isTSX, allExtensions: true }],
     ],
+    plugins: ["transform-modules-commonjs"],
   });
 
   if (!result.code) {

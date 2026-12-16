@@ -24,6 +24,25 @@ export interface VaporRuntime {
   getRuleCount: () => number;
 }
 
+function normalizeStyleKeys(
+  obj: Record<string, unknown>
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+
+  for (const [rawKey, value] of Object.entries(obj)) {
+    const varMatch = rawKey.match(/^var\((--[^,)]+)/);
+    const key = varMatch ? varMatch[1] : rawKey;
+
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      result[key] = normalizeStyleKeys(value as Record<string, unknown>);
+    } else {
+      result[key] = value;
+    }
+  }
+
+  return result;
+}
+
 export function createVaporRuntime(): VaporRuntime {
   const stylesheet = new Stylesheet();
   const styleCompiler = new StyleCompiler();
@@ -34,7 +53,10 @@ export function createVaporRuntime(): VaporRuntime {
 
   const vaporModule: VaporRuntime["vaporModule"] = {
     defineStyles(styles: Record<string, StyleDeclarations>) {
-      const { classMap, rules } = styleCompiler.compile(styles);
+      const normalized = normalizeStyleKeys(
+        styles as Record<string, unknown>
+      ) as Record<string, StyleDeclarations>;
+      const { classMap, rules } = styleCompiler.compile(normalized);
       stylesheet.addRules(rules);
       return classMap;
     },
