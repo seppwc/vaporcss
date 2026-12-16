@@ -97,6 +97,21 @@ describe("ViteVaporAdapter", () => {
     expect(invalidatedIds).toEqual([]);
   });
 
+  it("rejects with a code frame error on unsupported expressions in defineStyles", async () => {
+    const adapter = new ViteVaporAdapter();
+
+    await expect(
+      adapter.onTransform(
+        `import { defineStyles } from "vaporcss";
+         const dynamicColor = getColor();
+         export const s = defineStyles({ box: { color: dynamicColor } });`,
+        "/src/box.ts"
+      )
+    ).rejects.toThrow(
+      'AstStyleEvaluator: unsupported expression type "Identifier" in defineStyles'
+    );
+  });
+
   function createFakeDevServer(
     modulesById: Record<string, { id: string }>
   ): { server: ViteDevServer; invalidatedIds: string[] } {

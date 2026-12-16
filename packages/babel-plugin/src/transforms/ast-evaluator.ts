@@ -42,7 +42,7 @@ export class AstStyleEvaluator {
     const spreadValue = this.evaluateNode(argument);
 
     if (!isPlainObject(spreadValue)) {
-      throw new Error(
+      throw argument.buildCodeFrameError(
         `AstStyleEvaluator: unsupported spread expression "${argument.node.type}" in defineStyles`
       );
     }
@@ -64,7 +64,7 @@ export class AstStyleEvaluator {
       return evaluated.value;
     }
 
-    throw new Error(
+    throw path.buildCodeFrameError(
       `AstStyleEvaluator: unsupported expression type "${path.node.type}" in defineStyles`
     );
   }
@@ -75,7 +75,7 @@ export class AstStyleEvaluator {
     const result: Array<string | number> = [];
 
     for (const element of path.get("elements")) {
-      this.appendArrayElement(result, element);
+      this.appendArrayElement(result, element, path);
     }
 
     return result;
@@ -83,10 +83,11 @@ export class AstStyleEvaluator {
 
   private appendArrayElement(
     result: Array<string | number>,
-    element: NodePath<t.Node | null>
+    element: NodePath<t.Node | null>,
+    arrayPath: NodePath<t.ArrayExpression>
   ): void {
     if (element.node == null) {
-      throw new Error(
+      throw arrayPath.buildCodeFrameError(
         'AstStyleEvaluator: unsupported expression type "EmptyElement" in defineStyles'
       );
     }
@@ -95,7 +96,7 @@ export class AstStyleEvaluator {
       const argument = element.get("argument") as NodePath<t.Node>;
       const spreadValue = this.evaluateNode(argument);
       if (!this.isPrimitiveArray(spreadValue)) {
-        throw new Error(
+        throw argument.buildCodeFrameError(
           `AstStyleEvaluator: unsupported spread expression "${argument.node.type}" in defineStyles`
         );
       }
@@ -108,7 +109,7 @@ export class AstStyleEvaluator {
       typeof evaluatedElement !== "string" &&
       typeof evaluatedElement !== "number"
     ) {
-      throw new Error(
+      throw element.buildCodeFrameError(
         `AstStyleEvaluator: unsupported expression type "${element.node.type}" in defineStyles`
       );
     }
@@ -152,7 +153,7 @@ export class AstStyleEvaluator {
       return String(evaluated.value);
     }
 
-    throw new Error(
+    throw keyNode.buildCodeFrameError(
       `AstStyleEvaluator: unsupported computed key "${keyNode.node.type}" in defineStyles`
     );
   }

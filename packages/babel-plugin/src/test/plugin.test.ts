@@ -166,17 +166,62 @@ describe("Babel Plugin", () => {
       expect(res.rules).toEqual([["vpr-c3a1782", ".vpr-c3a1782{color:red;}"]]);
     });
 
-    it("throws on unsupported dynamic expressions inside defineStyles", () => {
-      expect(() =>
-        transform(`
+    it.each([
+      {
+        label: "dynamic property value",
+        code: `
           import { defineStyles } from 'vaporcss'
           const dynamicColor = getColor();
           const styles = defineStyles({
             container: { color: dynamicColor }
           })
-        `)
-      ).toThrow('unsupported expression type "Identifier"');
-    });
+        `,
+        expectedMessage:
+          'AstStyleEvaluator: unsupported expression type "Identifier" in defineStyles',
+      },
+      {
+        label: "dynamic object spread",
+        code: `
+          import { defineStyles } from 'vaporcss'
+          const base = "not-an-object";
+          const styles = defineStyles({
+            container: { ...base }
+          })
+        `,
+        expectedMessage:
+          'AstStyleEvaluator: unsupported spread expression "Identifier" in defineStyles',
+      },
+      {
+        label: "dynamic computed key",
+        code: `
+          import { defineStyles } from 'vaporcss'
+          const dynKey = getKey();
+          const styles = defineStyles({
+            container: { [dynKey]: "red" }
+          })
+        `,
+        expectedMessage:
+          'AstStyleEvaluator: unsupported computed key "Identifier" in defineStyles',
+      },
+      {
+        label: "sparse array element",
+        code: `
+          import { defineStyles } from 'vaporcss'
+          const styles = defineStyles({
+            container: { textWrap: ["pretty", , "balance"] }
+          })
+        `,
+        expectedMessage:
+          'AstStyleEvaluator: unsupported expression type "EmptyElement" in defineStyles',
+      },
+    ])(
+      "throws a code frame error on $label inside defineStyles",
+      ({ code, expectedMessage }) => {
+        expect(() => transform(code)).toThrow(SyntaxError);
+        expect(() => transform(code)).toThrow(expectedMessage);
+        expect(() => transform(code)).toThrow(/\^/);
+      }
+    );
   });
 
   describe("defineVar", () => {
