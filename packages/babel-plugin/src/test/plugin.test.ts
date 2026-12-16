@@ -166,17 +166,62 @@ describe("Babel Plugin", () => {
       expect(res.rules).toEqual([["vpr-c3a1782", ".vpr-c3a1782{color:red;}"]]);
     });
 
-    it("throws on unsupported dynamic expressions inside defineStyles", () => {
-      expect(() =>
-        transform(`
+    it.each([
+      {
+        label: "dynamic property value",
+        code: `
           import { defineStyles } from 'vaporcss'
           const dynamicColor = getColor();
           const styles = defineStyles({
             container: { color: dynamicColor }
           })
-        `)
-      ).toThrow('unsupported expression type "Identifier"');
-    });
+        `,
+        expectedMessage: 'unsupported expression type "Identifier"',
+        expectedSnippet: "container: { color: dynamicColor }",
+      },
+      {
+        label: "dynamic object spread",
+        code: `
+          import { defineStyles } from 'vaporcss'
+          const base = "not-an-object";
+          const styles = defineStyles({
+            container: { ...base }
+          })
+        `,
+        expectedMessage: 'unsupported spread expression "Identifier"',
+        expectedSnippet: "container: { ...base }",
+      },
+      {
+        label: "dynamic computed key",
+        code: `
+          import { defineStyles } from 'vaporcss'
+          const dynKey = getKey();
+          const styles = defineStyles({
+            container: { [dynKey]: "red" }
+          })
+        `,
+        expectedMessage: 'unsupported computed key "Identifier"',
+        expectedSnippet: 'container: { [dynKey]: "red" }',
+      },
+      {
+        label: "sparse array element",
+        code: `
+          import { defineStyles } from 'vaporcss'
+          const styles = defineStyles({
+            container: { textWrap: ["pretty", , "balance"] }
+          })
+        `,
+        expectedMessage: 'unsupported expression type "EmptyElement"',
+        expectedSnippet: 'container: { textWrap: ["pretty", , "balance"] }',
+      },
+    ])(
+      "throws a code frame error on $label inside defineStyles",
+      ({ code, expectedMessage, expectedSnippet }) => {
+        expect(() => transform(code)).toThrow(SyntaxError);
+        expect(() => transform(code)).toThrow(expectedMessage);
+        expect(() => transform(code)).toThrow(expectedSnippet);
+      }
+    );
   });
 
   describe("defineVar", () => {

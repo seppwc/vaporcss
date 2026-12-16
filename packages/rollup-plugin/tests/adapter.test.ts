@@ -86,4 +86,17 @@ describe("RollupVaporAdapter", () => {
 
     expect(css).toBeNull();
   });
+
+  it("rejects with a code frame error on unsupported expressions in defineStyles", async () => {
+    const adapter = new RollupVaporAdapter();
+
+    await expect(
+      adapter.onTransform(
+        `import { defineStyles } from "vaporcss";
+         const dynamicColor = getColor();
+         export const s = defineStyles({ box: { color: dynamicColor } });`,
+        "/src/box.ts"
+      )
+    ).rejects.toThrow("box: { color: dynamicColor }");
+  });
 });
