@@ -11,6 +11,7 @@ export interface VaporPluginOptions {
   env?: VaporEnv;
   classPrefix?: string;
   varPrefix?: string;
+  themeVarPrefix?: string;
   includeClassNames?: boolean;
   fileName?: string;
 }
@@ -23,5 +24,6 @@ export interface VaporPluginOptions {
 | `env` | `VaporEnv` | `NODE_ENV` or `"production"` | Sets the build environment in module metadata. |
 | `classPrefix` | `string` | `"vpr-"` | Sets the prefix for generated atomic CSS classes. |
 | `varPrefix` | `string` | `"vcp-"` | Sets the prefix for generated CSS custom properties. |
+| `themeVarPrefix` | `string` | `varPrefix` or `"vth-"` | Sets the prefix for generated theme CSS custom properties. |
 | `includeClassNames` | `boolean` | `env !== "production"` | Includes the original style key in the compiled class string. |
 | `fileName` | `string` | `"vapor.css"` | Sets the output CSS asset file name in bundler plugins. |

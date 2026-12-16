@@ -27,9 +27,45 @@ export function defineVar(
   throw Error("defineVar: Should not be called at runtime");
 }
 
+export type ThemeTokenValue = string | number;
+
+export interface ThemeVariables {
+  [key: string]: ThemeTokenValue | ThemeVariables;
+}
+
+export type ThemeVariableRefs<T extends ThemeVariables> = {
+  [K in keyof T]: T[K] extends ThemeVariables
+    ? ThemeVariableRefs<T[K]>
+    : string;
+};
+
+export interface ThemeDefinition<
+  V extends ThemeVariables = ThemeVariables,
+  C extends string = string,
+  B extends string = string,
+> {
+  variables?: V;
+  composition?: VaporStyles<C>;
+  block?: VaporStyles<B>;
+}
+
+export type CompiledTheme<
+  V extends ThemeVariables = ThemeVariables,
+  C extends string = never,
+  B extends string = never,
+> = ThemeVariableRefs<V> & {
+  variables: ThemeVariableRefs<V>;
+  composition: Record<C, string>;
+  block: Record<B, string>;
+};
+
 export type Theme = Record<string, never>;
 
-export function defineTheme(): Theme {
+export function defineTheme<
+  V extends ThemeVariables = Record<string, never>,
+  C extends string = never,
+  B extends string = never,
+>(_theme?: ThemeDefinition<V, C, B>): CompiledTheme<V, C, B> {
   throw Error("defineTheme: Should not be called at runtime");
 }
 

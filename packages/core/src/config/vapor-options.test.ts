@@ -14,6 +14,7 @@ describe("VaporOptions", () => {
       env: "staging",
       classPrefix: "app-",
       varPrefix: "vcp-",
+      themeVarPrefix: "vth-",
       includeClassNames: false,
       fileName: "vapor.css",
     });
@@ -26,6 +27,7 @@ describe("VaporOptions", () => {
       env: "production",
       classPrefix: "vpr-",
       varPrefix: "vcp-",
+      themeVarPrefix: "vth-",
       includeClassNames: false,
       fileName: "vapor.css",
     });

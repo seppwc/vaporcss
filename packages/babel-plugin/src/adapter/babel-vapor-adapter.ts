@@ -3,6 +3,7 @@ import type * as t from "@babel/types";
 import type { VaporPluginOptions } from "@vaporcss/core";
 import { StateManager } from "../lib/state";
 import { parseDefineStyles } from "../transforms/define-styles";
+import { parseDefineTheme } from "../transforms/define-theme";
 import { parseDefineVars } from "../transforms/define-vars";
 import { handleImports } from "../transforms/imports";
 
@@ -23,6 +24,16 @@ export class BabelVaporAdapter {
         CallExpression(callPath) {
           if (state.imports.isCallTo(callPath, "defineVar")) {
             parseDefineVars(callPath, state);
+          }
+        },
+      });
+    }
+
+    if (state.imports.hasImport("defineTheme")) {
+      path.traverse({
+        CallExpression(callPath) {
+          if (state.imports.isCallTo(callPath, "defineTheme")) {
+            parseDefineTheme(callPath, state);
           }
         },
       });

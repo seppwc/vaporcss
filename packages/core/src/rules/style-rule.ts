@@ -5,11 +5,20 @@ import { kebabize } from "../shared/string";
 export type VaporRule = [hash: string, css: string];
 
 const AT_RULE_TIER = {
-  NONE: 0,
-  MEDIA: 1,
-  SUPPORTS: 2,
-  OTHER: 3,
+  LAYER: 0,
+  NONE: 1,
+  MEDIA: 2,
+  SUPPORTS: 3,
+  OTHER: 4,
 } as const;
+
+const LAYER_ORDER: Record<string, number> = {
+  theme: 0,
+  composition: 1,
+  block: 2,
+};
+
+const DEFAULT_LAYER_ORDER = 3;
 
 const SELECTOR_TIER = {
   BASE: 0,
@@ -19,6 +28,7 @@ const SELECTOR_TIER = {
 } as const;
 
 const AT_RULE_TIERS: ReadonlyArray<readonly [prefix: string, tier: number]> = [
+  ["@layer", AT_RULE_TIER.LAYER],
   ["@media", AT_RULE_TIER.MEDIA],
   ["@supports", AT_RULE_TIER.SUPPORTS],
 ];
@@ -37,6 +47,8 @@ const PSEUDO_CLASS_ORDER: Record<string, number> = {
 
 export interface RuleSortKey {
   atRuleTier: number;
+  layerOrder: number;
+  nestedAtRuleCount: number;
   selectorTier: number;
   pseudoOrder: number;
 }
@@ -190,11 +202,29 @@ export class StyleRule {
 
   getSortKey(): RuleSortKey {
     const atRuleTier = StyleRule.getAtRuleTier(this.atRules);
+    const layerOrder = StyleRule.getLayerOrder(this.atRules);
+    const nestedAtRuleCount = this.atRules.length;
     const { selectorTier, pseudoOrder } = StyleRule.getSelectorSortKey(
       this.selector
     );
 
-    return { atRuleTier, selectorTier, pseudoOrder };
+    return {
+      atRuleTier,
+      layerOrder,
+      nestedAtRuleCount,
+      selectorTier,
+      pseudoOrder,
+    };
+  }
+
+  private static getLayerOrder(atRules: readonly string[]): number {
+    const outerAtRule = atRules[0];
+    if (!outerAtRule || !outerAtRule.startsWith("@layer")) {
+      return 0;
+    }
+
+    const layerName = outerAtRule.slice("@layer".length).trim();
+    return LAYER_ORDER[layerName] ?? DEFAULT_LAYER_ORDER;
   }
 
   private static getAtRuleTier(atRules: readonly string[]): number {
@@ -245,6 +275,12 @@ export class StyleRule {
 
     if (keyA.atRuleTier !== keyB.atRuleTier) {
       return keyA.atRuleTier - keyB.atRuleTier;
+    }
+    if (keyA.layerOrder !== keyB.layerOrder) {
+      return keyA.layerOrder - keyB.layerOrder;
+    }
+    if (keyA.nestedAtRuleCount !== keyB.nestedAtRuleCount) {
+      return keyA.nestedAtRuleCount - keyB.nestedAtRuleCount;
     }
     if (keyA.selectorTier !== keyB.selectorTier) {
       return keyA.selectorTier - keyB.selectorTier;
