@@ -28,7 +28,7 @@ export default function HomePage() {
         type="image/svg+xml"
         href={`${router.basePath}/favicon.svg`}
       />
-      <meta httpEquiv="refresh" content="0;url=docs" />
+      <meta httpEquiv="refresh" content={`0;url=${router.basePath}/docs`} />
     </Head>
   );
 }

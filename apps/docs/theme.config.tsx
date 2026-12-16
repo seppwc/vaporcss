@@ -8,7 +8,7 @@ const DEFAULT_DESCRIPTION =
 
 const config: DocsThemeConfig = {
   logo: <Logo />,
-  logoLink: "/",
+  logoLink: "/docs",
   project: {
     link: "https://github.com/seppwc/vaporcss",
   },
