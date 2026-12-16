@@ -59,6 +59,13 @@ export class AstStyleEvaluator {
       return this.evaluateObjectNode(path);
     }
 
+    if (path.isMemberExpression()) {
+      const resolved = this.resolveMemberExpression(path);
+      if (resolved !== undefined) {
+        return resolved;
+      }
+    }
+
     const evaluated = path.evaluate();
     if (evaluated.confident && this.isSupportedValue(evaluated.value)) {
       return evaluated.value;
@@ -153,6 +160,13 @@ export class AstStyleEvaluator {
       return String(evaluated.value);
     }
 
+    if (keyNode.isMemberExpression()) {
+      const resolved = this.resolveMemberExpression(keyNode);
+      if (typeof resolved === "string" || typeof resolved === "number") {
+        return String(resolved);
+      }
+    }
+
     throw keyNode.buildCodeFrameError(
       `AstStyleEvaluator: unsupported computed key "${keyNode.node.type}" in defineStyles`
     );
@@ -166,5 +180,50 @@ export class AstStyleEvaluator {
       return String(keyNode.node.value);
     }
     return "";
+  }
+
+  private resolveMemberExpression(
+    path: NodePath<t.MemberExpression>
+  ): StyleDeclarationValue | undefined {
+    const segments: string[] = [];
+    let current: NodePath<t.Node> = path;
+
+    while (current.isMemberExpression()) {
+      const propPath = current.get("property");
+      if (!current.node.computed && propPath.isIdentifier()) {
+        segments.unshift(propPath.node.name);
+      } else {
+        const evaluatedProp = propPath.evaluate();
+        if (
+          !evaluatedProp.confident ||
+          (typeof evaluatedProp.value !== "string" &&
+            typeof evaluatedProp.value !== "number")
+        ) {
+          return undefined;
+        }
+        segments.unshift(String(evaluatedProp.value));
+      }
+      current = current.get("object");
+    }
+
+    if (!current.isIdentifier()) return undefined;
+
+    const binding = current.scope.getBinding(current.node.name);
+    if (!binding?.constant || !binding.path.isVariableDeclarator()) {
+      return undefined;
+    }
+
+    const init = binding.path.get("init");
+    if (!init || !init.isObjectExpression()) return undefined;
+
+    let value: StyleDeclarationValue = this.evaluateObjectNode(init);
+    for (const segment of segments) {
+      if (!isPlainObject(value) || !(segment in value)) {
+        return undefined;
+      }
+      value = value[segment]!;
+    }
+
+    return this.isSupportedValue(value) ? value : undefined;
   }
 }

@@ -21,6 +21,13 @@ describe("vaporcss runtime stubs", () => {
     expect(() => defineTheme()).toThrow(
       "defineTheme: Should not be called at runtime"
     );
+    expect(() =>
+      defineTheme({
+        variables: { colors: { primary: "indigo" } },
+        composition: { stack: { display: "flex" } },
+        block: { card: { padding: "1rem" } },
+      })
+    ).toThrow("defineTheme: Should not be called at runtime");
   });
 
   it("exports theme as an empty object", () => {

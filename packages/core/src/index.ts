@@ -24,4 +24,12 @@ export { ScopeKey } from "./shared/scope-key";
 export { kebabize } from "./shared/string";
 export { Stylesheet, type StyleRulesMap } from "./stylesheet/stylesheet";
 export { StylesheetCollector } from "./stylesheet/stylesheet-collector";
+export {
+  ThemeCompiler,
+  type CompiledThemeResult,
+  type ThemeCompilerOptions,
+  type ThemeInput,
+  type ThemeTokenValue,
+  type ThemeVariablesInput,
+} from "./theme/theme-compiler";
 export { CssVariable, type CssVariableInput } from "./variables/css-variable";

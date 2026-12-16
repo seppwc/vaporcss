@@ -1,9 +1,13 @@
 import type { NodePath } from "@babel/core";
 import * as t from "@babel/types";
 
-export type VaporImportName = "defineStyles" | "defineVar";
+export type VaporImportName = "defineStyles" | "defineVar" | "defineTheme";
 
-const VALID_IMPORTS = new Set<string>(["defineStyles", "defineVar"]);
+const VALID_IMPORTS = new Set<string>([
+  "defineStyles",
+  "defineVar",
+  "defineTheme",
+]);
 
 export class ImportRegistry {
   private readonly activeImports = new Set<VaporImportName>();

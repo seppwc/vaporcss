@@ -398,4 +398,165 @@ describe("Babel Plugin", () => {
       expect(res.code).not.toContain('container: "container app-');
     });
   });
+
+  describe("defineTheme", () => {
+    it.each([
+      {
+        label: "named import",
+        importLine: `import { defineTheme } from 'vaporcss'`,
+        callExpr: "defineTheme",
+      },
+      {
+        label: "namespace import",
+        importLine: `import * as vapor from 'vaporcss'`,
+        callExpr: "vapor.defineTheme",
+      },
+      {
+        label: "aliased named import",
+        importLine: `import { defineTheme as createTheme } from 'vaporcss'`,
+        callExpr: "createTheme",
+      },
+    ])(
+      "transforms defineTheme via $label and removes the import",
+      ({ importLine, callExpr }) => {
+        const res = transform(`
+          ${importLine}
+
+          export const theme = ${callExpr}({
+            variables: {
+              colors: { primary: "indigo" },
+            },
+          })
+        `);
+
+        expect(res.code).toMatch(
+          /^export const theme = \{\n\s+colors: \{\n\s+primary: "var\(--vth-[a-z0-9]+\)"\n\s+\},\n\s+variables: \{\n\s+colors: \{\n\s+primary: "--vth-[a-z0-9]+"\n\s+\}\n\s+\},\n\s+composition: \{\},\n\s+block: \{\}\n\};$/
+        );
+        expect(res.rules).toEqual([
+          [
+            expect.stringMatching(/^vpr-theme-[a-z0-9]+$/),
+            expect.stringMatching(
+              /^@layer theme\{:where\(:root\)\{--vth-[a-z0-9]+:indigo;\}\}$/
+            ),
+          ],
+        ]);
+      }
+    );
+
+    it("compiles composition and block into @layer rules with nested selectors and at-rules", () => {
+      const res = transform(`
+        import { defineTheme } from 'vaporcss'
+
+        const theme = defineTheme({
+          composition: {
+            stack: {
+              display: "flex",
+              flexDirection: "column",
+              "& > * + *": { marginTop: "1rem" },
+            },
+          },
+          block: {
+            card: {
+              padding: "1rem",
+              "@media (min-width: 768px)": { padding: "2rem" },
+            },
+          },
+        })
+      `);
+
+      expect(res.code).toMatch(/stack: "stack vpr-[a-z0-9]+"/);
+      expect(res.code).toMatch(/card: "card vpr-[a-z0-9]+"/);
+      expect(res.rules).toEqual([
+        [
+          expect.stringMatching(/^vpr-[a-z0-9]+$/),
+          expect.stringMatching(
+            /^@layer composition\{\.vpr-[a-z0-9]+\{display:flex;flex-direction:column;\}\}$/
+          ),
+        ],
+        [
+          expect.stringMatching(/^vpr-[a-z0-9]+-[a-z0-9]+$/),
+          expect.stringMatching(
+            /^@layer composition\{\.vpr-[a-z0-9]+ > \* \+ \*\{margin-top:1rem;\}\}$/
+          ),
+        ],
+        [
+          expect.stringMatching(/^vpr-[a-z0-9]+$/),
+          expect.stringMatching(
+            /^@layer block\{\.vpr-[a-z0-9]+\{padding:1rem;\}\}$/
+          ),
+        ],
+        [
+          expect.stringMatching(/^vpr-[a-z0-9]+-[a-z0-9]+$/),
+          expect.stringMatching(
+            /^@layer block\{@media \(min-width: 768px\)\{\.vpr-[a-z0-9]+\{padding:2rem;\}\}\}$/
+          ),
+        ],
+      ]);
+    });
+
+    it("allows interpolating theme tokens and overriding theme variables inside defineStyles", () => {
+      const res = transform(`
+        import { defineTheme, defineStyles } from 'vaporcss'
+
+        const theme = defineTheme({
+          variables: {
+            colors: { primary: "indigo" },
+          },
+        })
+
+        const styles = defineStyles({
+          box: {
+            color: theme.colors.primary,
+            [theme.variables.colors.primary]: "crimson",
+          },
+        })
+      `);
+
+      expect(res.rules).toHaveLength(3);
+      expect(res.rules[0]![1]).toMatch(
+        /^@layer theme\{:where\(:root\)\{--vth-[a-z0-9]+:indigo;\}\}$/
+      );
+      expect(res.rules[1]![1]).toMatch(
+        /^\.vpr-[a-z0-9]+\{color:var\(--vth-[a-z0-9]+\);\}$/
+      );
+      expect(res.rules[2]![1]).toMatch(
+        /^\.vpr-[a-z0-9]+\{--vth-[a-z0-9]+:crimson;\}$/
+      );
+    });
+
+    it("ignores defineTheme calls when vaporcss is not imported", () => {
+      const res = transform(`
+        const theme = defineTheme({
+          variables: { colors: { primary: "indigo" } },
+        })
+      `);
+
+      expect(res.rules).toEqual([]);
+      expect(res.code).toContain("defineTheme({");
+    });
+
+    it("applies classPrefix, varPrefix, themeVarPrefix, and includeClassNames options to defineTheme", () => {
+      const res = transform(
+        `
+        import { defineTheme } from 'vaporcss'
+
+        const theme = defineTheme({
+          variables: { colors: { primary: "indigo" } },
+          block: { card: { padding: "1rem" } },
+        })
+      `,
+        {
+          classPrefix: "app-",
+          varPrefix: "ds-",
+          themeVarPrefix: "th-",
+          includeClassNames: false,
+        }
+      );
+
+      expect(res.code).toContain('"var(--th-');
+      expect(res.code).toContain('"--th-');
+      expect(res.code).toMatch(/card: "app-[a-z0-9]+"/);
+      expect(res.code).not.toContain('card: "card app-');
+    });
+  });
 });

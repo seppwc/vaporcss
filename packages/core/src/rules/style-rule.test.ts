@@ -85,4 +85,24 @@ describe("StyleRule", () => {
     expect(rule.hash.startsWith("custom-")).toBe(true);
     expect(rule.toCss()).toBe(`.${rule.hash}{color:red;}`);
   });
+
+  it("sorts @layer rules before unlayered rules in theme -> composition -> block order", () => {
+    const block = StyleRule.fromTuple([
+      "vpr-card",
+      "@layer block{.vpr-card{padding:1rem;}}",
+    ]);
+    const composition = StyleRule.fromTuple([
+      "vpr-stack",
+      "@layer composition{.vpr-stack{display:flex;}}",
+    ]);
+    const theme = StyleRule.fromTuple([
+      "vpr-theme",
+      "@layer theme{:where(:root){--vcp-1:red;}}",
+    ]);
+    const utility = StyleRule.create({ property: "color", value: "red" });
+
+    const sorted = [utility, block, composition, theme].sort(StyleRule.compare);
+
+    expect(sorted).toEqual([theme, composition, block, utility]);
+  });
 });

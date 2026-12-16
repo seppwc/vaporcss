@@ -1,1 +1,114 @@
-# TBC
+import { Tabs } from 'nextra/components'
+
+# Defining Themes with `defineTheme`
+
+Use `defineTheme` to define design tokens, composition layouts, and block styles at compile time.
+
+VaporCSS emits theme tokens inside `@layer theme` on `:where(:root)` for lowest specificity.
+It emits `composition` and `block` rules inside `@layer composition` and `@layer block` before unlayered utility styles.
+
+## Basic Usage
+
+<Tabs items={['input', 'js-output', 'css-output']}>
+  <Tabs.Tab>
+```tsx
+import { defineTheme, defineStyles } from 'vaporcss'
+
+const theme = defineTheme({
+  variables: {
+    colors: {
+      primary: 'indigo',
+      surface: '#ffffff',
+    },
+    space: {
+      sm: '0.5rem',
+    },
+  },
+  composition: {
+    stack: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '1rem',
+    },
+  },
+  block: {
+    card: {
+      padding: '1rem',
+      borderRadius: '8px',
+    },
+  },
+})
+
+const styles = defineStyles({
+  highlight: {
+    color: theme.colors.primary,
+    [theme.variables.colors.primary]: 'crimson',
+  },
+})
+
+export function Card() {
+  return (
+    <div className={`${theme.composition.stack} ${theme.block.card} ${styles.highlight}`}>
+      Hello VaporCSS
+    </div>
+  )
+}
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```tsx
+const theme = {
+  colors: {
+    primary: 'var(--vth-1a2b3c4)',
+    surface: 'var(--vth-5d6e7f8)',
+  },
+  space: {
+    sm: 'var(--vth-9a0b1c2)',
+  },
+  variables: {
+    colors: {
+      primary: '--vth-1a2b3c4',
+      surface: '--vth-5d6e7f8',
+    },
+    space: {
+      sm: '--vth-9a0b1c2',
+    },
+  },
+  composition: {
+    stack: 'stack vpr-3f8a1b2',
+  },
+  block: {
+    card: 'card vpr-7c4d9e1',
+  },
+}
+
+const styles = {
+  highlight: 'highlight vpr-8a1b2c3 vpr-4d5e6f7',
+}
+
+export function Card() {
+  return (
+    <div className={`${theme.composition.stack} ${theme.block.card} ${styles.highlight}`}>
+      Hello VaporCSS
+    </div>
+  )
+}
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```css
+@layer theme{:where(:root){--vth-1a2b3c4:indigo;--vth-5d6e7f8:#ffffff;--vth-9a0b1c2:0.5rem;}}
+@layer composition{.vpr-3f8a1b2{display:flex;flex-direction:column;gap:1rem;}}
+@layer block{.vpr-7c4d9e1{padding:1rem;border-radius:8px;}}
+.vpr-8a1b2c3{color:var(--vth-1a2b3c4);}
+.vpr-4d5e6f7{--vth-1a2b3c4:crimson;}
+```
+  </Tabs.Tab>
+</Tabs>
+
+## Theme Object Structure
+
+- **Token paths** (`theme.colors.primary`): Return `var(--vth-...)` strings to interpolate into CSS properties.
+- **`theme.variables`** (`theme.variables.colors.primary`): Returns pure `--vth-...` property names to override tokens in styles or inline `style` props.
+- **`theme.composition`** (`theme.composition.stack`): Returns scoped class names inside `@layer composition` for CUBE CSS layout primitives.
+- **`theme.block`** (`theme.block.card`): Returns scoped class names inside `@layer block` for CUBE CSS component blocks.
