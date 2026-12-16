@@ -1,10 +1,19 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CodeMirror, { EditorView } from "@uiw/react-codemirror";
+import { autocompletion } from "@codemirror/autocomplete";
+import { lintGutter } from "@codemirror/lint";
 import { javascript } from "@codemirror/lang-javascript";
 import { html } from "@codemirror/lang-html";
 import { oneDark } from "@codemirror/theme-one-dark";
+import {
+  tsAutocomplete,
+  tsFacet,
+  tsHover,
+  tsLinter,
+  tsSync,
+} from "@valtown/codemirror-ts";
 import { useTheme } from "nextra-theme-docs";
 import { createRoot, type Root } from "react-dom/client";
 import { createApp, type App as VueApp } from "vue/dist/vue.esm-bundler.js";
@@ -17,6 +26,11 @@ import {
   compilePlaygroundCode,
   type CompiledPlaygroundResult,
 } from "../lib/playground/compiler";
+import { formatPlaygroundCode } from "../lib/playground/formatter";
+import {
+  getTsFilePath,
+  getTypeScriptEnv,
+} from "../lib/playground/ts-language-service";
 import styles from "./playground.module.css";
 
 type PreviewTab = "preview" | "css";
@@ -75,6 +89,7 @@ export default function Playground() {
     null
   );
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
+  const [formatStatus, setFormatStatus] = useState<string | null>(null);
 
   const previewHostRef = useRef<HTMLDivElement | null>(null);
   const shadowRootRef = useRef<ShadowRoot | null>(null);
@@ -188,11 +203,35 @@ export default function Playground() {
     if (framework === "vue") {
       return [html(), surfaceTheme];
     }
-    return [
+
+    const baseExtensions = [
       javascript({ jsx: framework === "react", typescript: true }),
       surfaceTheme,
     ];
-  }, [framework]);
+
+    if (!mounted) {
+      return baseExtensions;
+    }
+
+    const tsPath = getTsFilePath(framework);
+    if (!tsPath) {
+      return baseExtensions;
+    }
+
+    const env = getTypeScriptEnv();
+
+    return [
+      ...baseExtensions,
+      tsFacet.of({ env, path: tsPath }),
+      tsSync(),
+      tsLinter(),
+      lintGutter(),
+      autocompletion({
+        override: [tsAutocomplete()],
+      }),
+      tsHover(),
+    ];
+  }, [framework, mounted]);
 
   const handleCodeChange = (value: string) => {
     setCodeByFramework((prev) => ({
@@ -206,6 +245,28 @@ export default function Playground() {
       ...prev,
       [framework]: FRAMEWORK_TEMPLATES[framework].code,
     }));
+  };
+
+  const handleFormat = useCallback(async () => {
+    try {
+      const formatted = await formatPlaygroundCode(framework, currentCode);
+      setCodeByFramework((prev) => ({
+        ...prev,
+        [framework]: formatted,
+      }));
+      setFormatStatus("Formatted");
+      window.setTimeout(() => setFormatStatus(null), 1500);
+    } catch {
+      setFormatStatus("Fix syntax to format");
+      window.setTimeout(() => setFormatStatus(null), 2000);
+    }
+  }, [framework, currentCode]);
+
+  const handleEditorKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      void handleFormat();
+    }
   };
 
   const displayError = compiled?.error ?? runtimeError;
@@ -231,6 +292,14 @@ export default function Playground() {
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => void handleFormat()}
+            title="Format with Prettier (Ctrl+S / Cmd+S)"
+          >
+            {formatStatus ?? "Format"}
+          </button>
           <button
             type="button"
             className={styles.button}
@@ -274,7 +343,7 @@ export default function Playground() {
             <span>{currentTemplate.filename}</span>
             <span>{currentTemplate.label}</span>
           </div>
-          <div className={styles.editorBody}>
+          <div className={styles.editorBody} onKeyDown={handleEditorKeyDown}>
             {mounted ? (
               <CodeMirror
                 value={currentCode}
