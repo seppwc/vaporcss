@@ -2,6 +2,7 @@ import type { NodePath, PluginPass } from "@babel/core";
 import type * as t from "@babel/types";
 import type { VaporPluginOptions } from "@vaporcss/core";
 import { StateManager } from "../lib/state";
+import { parseDefineGlobalStyles } from "../transforms/define-global-styles";
 import { parseDefineKeyframes } from "../transforms/define-keyframes";
 import { parseDefineStyles } from "../transforms/define-styles";
 import { parseDefineTheme } from "../transforms/define-theme";
@@ -45,6 +46,16 @@ export class BabelVaporAdapter {
         CallExpression(callPath) {
           if (state.imports.isCallTo(callPath, "defineKeyframes")) {
             parseDefineKeyframes(callPath, state);
+          }
+        },
+      });
+    }
+
+    if (state.imports.hasImport("defineGlobalStyles")) {
+      path.traverse({
+        CallExpression(callPath) {
+          if (state.imports.isCallTo(callPath, "defineGlobalStyles")) {
+            parseDefineGlobalStyles(callPath, state);
           }
         },
       });

@@ -165,6 +165,39 @@ Generated CSS output (`vapor.css`):
 .vpr-2a9e0b7{background:indigo;}
 ```
 
+### Global Styles *(Unreleased)*
+
+> Available on `feat/7-define-global-styles` (planned for `0.2.0`); not yet included in `0.1.1`.
+
+Define unscoped CSS rules, resets, and `@font-face` declarations with `defineGlobalStyles`:
+
+```tsx
+import { defineGlobalStyles } from "vaporcss";
+
+defineGlobalStyles({
+  ":root": {
+    "--font-sans": "system-ui, sans-serif",
+  },
+  "html, body": {
+    margin: 0,
+    fontFamily: "var(--font-sans)",
+  },
+  "@font-face": {
+    fontFamily: "'Inter'",
+    src: "url('/fonts/inter.woff2') format('woff2')",
+    fontDisplay: "swap",
+  },
+});
+```
+
+At build time, VaporCSS removes the `defineGlobalStyles` call and writes the unscoped rules directly into `vapor.css`:
+
+```css
+:root{--font-sans:system-ui, sans-serif;}
+html, body{margin:0;font-family:var(--font-sans);}
+@font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-display:swap;}
+```
+
 ## Configuration
 
 All plugins (`@vaporcss/babel-plugin`, `@vaporcss/vite-plugin`, and `@vaporcss/rollup-plugin`) accept `VaporPluginOptions`:

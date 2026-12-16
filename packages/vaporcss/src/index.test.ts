@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  defineGlobalStyles,
   defineKeyframes,
   defineStyles,
   defineTheme,
@@ -8,6 +9,12 @@ import {
 } from "./index";
 
 describe("vaporcss runtime stubs", () => {
+  it("throws when defineGlobalStyles is called at runtime", () => {
+    expect(() => defineGlobalStyles({ body: { margin: 0 } })).toThrow(
+      "defineGlobalStyles: Should not be called at runtime"
+    );
+  });
+
   it("throws when defineStyles is called at runtime", () => {
     expect(() => defineStyles({ root: { color: "red" } })).toThrow(
       "defineStyles: Should not be called at runtime"

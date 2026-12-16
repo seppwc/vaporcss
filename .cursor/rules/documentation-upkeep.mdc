@@ -1,0 +1,23 @@
+---
+description: Keep READMEs and apps/docs aligned with current package APIs and mark unreleased features clearly
+alwaysApply: true
+---
+
+# Documentation Upkeep
+
+- **Sync with packages**: When adding, changing, or removing public APIs, options, or plugins in `packages/*`, update `README.md`, `packages/*/README.md`, and `apps/docs/pages/**` to match.
+- **Check release status**: Verify the latest published version in `packages/*/package.json` or `CHANGELOG.md` before documenting a feature as available.
+- **Mark unreleased features**: If a feature is implemented on a branch or `main` but not yet released in a published version, label it clearly as unreleased (or specify the upcoming version) instead of presenting it as shipped.
+- **Remove stale examples**: Do not leave outdated signatures, removed options, or unimplemented placeholders undocumented as current behavior.
+
+```markdown
+<!-- ❌ BAD: Presents an unreleased API as shipped in the current release -->
+## `defineGlobalStyles`
+Use `defineGlobalStyles` to add global resets and `@font-face` rules.
+
+<!-- ✅ GOOD: Reflects release status -->
+## `defineGlobalStyles` *(Unreleased)*
+> Available on `main`; not yet included in the latest published release.
+
+Use `defineGlobalStyles` to add global resets and `@font-face` rules.
+```
