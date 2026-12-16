@@ -174,7 +174,7 @@ VaporVitePlugin({
   env: "production",
   classPrefix: "vpr-",
   varPrefix: "vcp-",
-  includeClassNames: true,
+  includeClassNames: false,
   fileName: "vapor.css",
 });
 ```
@@ -184,7 +184,7 @@ VaporVitePlugin({
 | `env` | `NODE_ENV` or `"production"` | Sets the build environment in module metadata. |
 | `classPrefix` | `"vpr-"` | Sets the prefix for generated atomic class names. |
 | `varPrefix` | `"vcp-"` | Sets the prefix for generated CSS custom properties. |
-| `includeClassNames` | `true` | Includes or omits original style keys (such as `"container"`) in compiled class strings. |
+| `includeClassNames` | `env !== "production"` | Includes original style keys (such as `"container"`) in compiled class strings. |
 | `fileName` | `"vapor.css"` | Sets the emitted CSS asset file name in Vite and Rollup. |
 
 ## Development

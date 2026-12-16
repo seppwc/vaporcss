@@ -1,0 +1,32 @@
+---
+description: Testing standards covering AAA, DAMP, state-based assertions, minimal doubles, and pruning redundancy
+globs: **/*.test.{ts,tsx}
+alwaysApply: false
+---
+
+# Testing Standards
+
+- **Arrange-Act-Assert**: Keep each section small (2–3 lines), separated by blank lines, with no narration comments. Place helpers at the bottom of the topmost `describe` block.
+- **Important values stay in the test**: Keep key inputs and expected values as visible primitives at the call site—avoid opaque `expected` blobs or `help()`/`setup()` names.
+- **One behavioural concept per test & DAMP over DRY**: Name tests like specifications. Allow repeated setup across tests when it keeps each test self-contained.
+- **Test state, not interactions**: Assert on returned values, thrown errors, or 1st-level persist/collaborator inputs—not internal method call sequences.
+- **Prefer real implementations over mocks**: Order of preference: Real > Fake > Canned Stub > Mock. Double only 1st-level collaborators; keep doubles dumb and fresh per test.
+- **Prune redundancy**: Every test must guard a distinct mutant. Merge input-only variants with `it.each`, drop subset/guard assertions (`toBeDefined()` before `.x`), and use `toThrow`/`rejects.toThrow` instead of `try`/`catch`.
+
+```typescript
+// ❌ BAD: Over-DRY, interaction-based, guard assertion
+it("handles task", () => {
+  const res = runHelper();
+  expect(res).toBeDefined();
+  expect(repo.save).toHaveBeenCalledTimes(1);
+});
+
+// ✅ GOOD: DAMP, AAA, state-based, important values visible
+it("sets status to completed for an open task", () => {
+  const service = createTaskService([{ id: "t-1", status: "open" }]);
+
+  const updated = service.complete("t-1");
+
+  expect(updated.status).toBe("completed");
+});
+```

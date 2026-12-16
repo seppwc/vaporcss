@@ -234,3 +234,31 @@ const styles = {
 
 </Tabs>
 
+### Static constants and style composition
+
+VaporCSS stays 100% zero-runtime.
+You can use local `const` values, static expressions, and object spread inside `defineStyles`.
+Compose shared style objects at build time so later properties override earlier ones cleanly.
+Avoid concatenating multiple `defineStyles` class strings for conflicting properties because CSS source order determines the winner.
+
+```tsx
+import { defineStyles } from "vaporcss";
+
+const spacing = 8;
+const baseButton = {
+  color: "white",
+  padding: `${spacing}px`,
+};
+
+const styles = defineStyles({
+  primary: {
+    ...baseButton,
+    background: "indigo",
+  },
+  danger: {
+    ...baseButton,
+    background: "crimson",
+  },
+});
+```
+

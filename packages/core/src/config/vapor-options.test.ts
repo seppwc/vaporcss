@@ -26,8 +26,17 @@ describe("VaporOptions", () => {
       env: "production",
       classPrefix: "vpr-",
       varPrefix: "vcp-",
-      includeClassNames: true,
+      includeClassNames: false,
       fileName: "vapor.css",
     });
+  });
+
+  it("defaults includeClassNames to true when env is not production", () => {
+    expect(VaporOptions.create({}, "development").includeClassNames).toBe(true);
+    expect(VaporOptions.create({}, "test").includeClassNames).toBe(true);
+    expect(
+      VaporOptions.create({ env: "production", includeClassNames: true })
+        .includeClassNames
+    ).toBe(true);
   });
 });

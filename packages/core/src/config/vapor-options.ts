@@ -33,11 +33,15 @@ export class VaporOptions {
     overrides: Partial<VaporPluginOptions> = {},
     defaultEnv: VaporEnv = "production"
   ): VaporOptions {
+    const env = overrides.env ?? defaultEnv;
+    const includeClassNames =
+      overrides.includeClassNames ?? env !== "production";
+
     return new VaporOptions(
-      overrides.env ?? defaultEnv,
+      env,
       overrides.classPrefix ?? "vpr-",
       overrides.varPrefix ?? "vcp-",
-      overrides.includeClassNames ?? true,
+      includeClassNames,
       overrides.fileName ?? "vapor.css"
     );
   }

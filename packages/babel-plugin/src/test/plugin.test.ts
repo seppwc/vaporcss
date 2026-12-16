@@ -107,11 +107,62 @@ describe("Babel Plugin", () => {
       expect(res.code).toContain("other.defineStyles");
     });
 
+    it("evaluates local constants, simple expressions, and object spreads inside defineStyles", () => {
+      const res = transform(`
+        import { defineStyles } from 'vaporcss'
+        const primary = "red";
+        const spacing = 8;
+        const base = { color: primary };
+        const styles = defineStyles({
+          container: {
+            ...base,
+            padding: \`\${spacing * 2}px\`,
+            zIndex: spacing + 2
+          }
+        })
+      `);
+
+      expect(res.rules).toEqual([
+        ["vpr-c3a1782", ".vpr-c3a1782{color:red;}"],
+        ["vpr-8fa37b7", ".vpr-8fa37b7{padding:16px;}"],
+        ["vpr-41e159a", ".vpr-41e159a{z-index:10;}"],
+      ]);
+      expect(res.code).toBe(
+        [
+          'const primary = "red";',
+          "const spacing = 8;",
+          "const base = {",
+          "  color: primary",
+          "};",
+          "const styles = {",
+          '  container: "container vpr-c3a1782 vpr-8fa37b7 vpr-41e159a"',
+          "};",
+        ].join("\n")
+      );
+    });
+
+    it("omits unhashed class name prefix by default when env is production", () => {
+      const res = transform(
+        `
+          import { defineStyles } from 'vaporcss'
+          const styles = defineStyles({
+            container: { color: "red" }
+          })
+        `,
+        { env: "production" }
+      );
+
+      expect(res.code).toBe(
+        ["const styles = {", '  container: "vpr-c3a1782"', "};"].join("\n")
+      );
+      expect(res.rules).toEqual([["vpr-c3a1782", ".vpr-c3a1782{color:red;}"]]);
+    });
+
     it("throws on unsupported dynamic expressions inside defineStyles", () => {
       expect(() =>
         transform(`
           import { defineStyles } from 'vaporcss'
-          const dynamicColor = "red";
+          const dynamicColor = getColor();
           const styles = defineStyles({
             container: { color: dynamicColor }
           })
