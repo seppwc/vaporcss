@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1 (2026-12-16)
+
+### Features
+
+- feat: implement defineTheme and CUBE CSS theme layers (#1) (`ccf3cb7`)
+
 ## v0.1.0 (2026-12-16)
 
 ### Features
