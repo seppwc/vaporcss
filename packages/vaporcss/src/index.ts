@@ -17,6 +17,19 @@ type VaporStyles<C extends string> = Record<C, VaporProperty>;
 
 export type VaporKeyframes = Record<string, VaporPropertyBase>;
 
+export type GlobalStyles = {
+  "@font-face"?: VaporPropertyBase | VaporPropertyBase[];
+  [selectorOrAtRule: string]:
+    | VaporProperty
+    | GlobalStyles
+    | VaporPropertyBase[]
+    | undefined;
+};
+
+export function defineGlobalStyles(_styles: GlobalStyles): void {
+  throw Error("defineGlobalStyles: Should not be called at runtime");
+}
+
 export function defineStyles<C extends string>(
   _styles: VaporStyles<C>
 ): Record<C, string> {

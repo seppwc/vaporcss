@@ -778,4 +778,152 @@ describe("Babel Plugin", () => {
       expect(res.code).toBe(`const fadeIn = "${res.rules[0]![0]}";`);
     });
   });
+
+  describe("defineGlobalStyles", () => {
+    it.each([
+      {
+        label: "named import",
+        importLine: `import { defineGlobalStyles } from 'vaporcss'`,
+        callExpr: "defineGlobalStyles",
+      },
+      {
+        label: "namespace import",
+        importLine: `import * as vapor from 'vaporcss'`,
+        callExpr: "vapor.defineGlobalStyles",
+      },
+      {
+        label: "aliased named import",
+        importLine: `import { defineGlobalStyles as globalCss } from 'vaporcss'`,
+        callExpr: "globalCss",
+      },
+    ])(
+      "emits unscoped global rules via $label and removes the call and import",
+      ({ importLine, callExpr }) => {
+        const res = transform(`
+          ${importLine}
+
+          ${callExpr}({
+            ":root": {
+              "--font-sans": "system-ui, sans-serif",
+              colorScheme: "light dark"
+            },
+            "html, body": {
+              margin: 0,
+              fontFamily: "var(--font-sans)"
+            },
+            "@font-face": {
+              fontFamily: "'Inter'",
+              src: "url('/fonts/inter.woff2') format('woff2')",
+              fontDisplay: "swap"
+            }
+          })
+
+          export const ready = true;
+        `);
+
+        expect(res.code).toBe("export const ready = true;");
+        expect(res.rules.map(([, css]) => css)).toEqual([
+          ":root{--font-sans:system-ui, sans-serif;color-scheme:light dark;}",
+          "html, body{margin:0;font-family:var(--font-sans);}",
+          "@font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-display:swap;}",
+        ]);
+      }
+    );
+
+    it("compiles multiple @font-face declarations and nested selectors/at-rules", () => {
+      const res = transform(`
+        import { defineGlobalStyles } from 'vaporcss'
+
+        defineGlobalStyles({
+          "@font-face": [
+            {
+              fontFamily: "'Inter'",
+              src: "url('/fonts/inter-400.woff2') format('woff2')",
+              fontWeight: 400
+            },
+            {
+              fontFamily: "'Inter'",
+              src: "url('/fonts/inter-700.woff2') format('woff2')",
+              fontWeight: 700
+            }
+          ],
+          a: {
+            color: "inherit",
+            ":hover": {
+              textDecoration: "underline"
+            }
+          },
+          "@media (prefers-color-scheme: dark)": {
+            body: {
+              backgroundColor: "#111"
+            }
+          }
+        })
+      `);
+
+      expect(res.code).toBe("");
+      expect(res.rules.map(([, css]) => css)).toEqual([
+        "@font-face{font-family:'Inter';src:url('/fonts/inter-400.woff2') format('woff2');font-weight:400;}",
+        "@font-face{font-family:'Inter';src:url('/fonts/inter-700.woff2') format('woff2');font-weight:700;}",
+        "a{color:inherit;}",
+        "a:hover{text-decoration:underline;}",
+        "@media (prefers-color-scheme: dark){body{background-color:#111;}}",
+      ]);
+    });
+
+    it("resolves defineVar and defineTheme references inside defineGlobalStyles", () => {
+      const res = transform(`
+        import { defineGlobalStyles, defineTheme, defineVar } from 'vaporcss'
+
+        const textColor = defineVar("#222");
+        const tokens = defineTheme({
+          variables: { colors: { bg: "#fff" } }
+        });
+
+        defineGlobalStyles({
+          ":root": {
+            [textColor]: "#111"
+          },
+          body: {
+            color: textColor,
+            backgroundColor: tokens.colors.bg
+          }
+        });
+      `);
+
+      expect(res.rules.map(([, css]) => css)).toEqual([
+        expect.stringMatching(
+          /^@layer theme\{:where\(:root\)\{--vth-[a-z0-9]+:#fff;\}\}$/
+        ),
+        expect.stringMatching(/^:root\{--vcp-[a-z0-9]+:#111;\}$/),
+        expect.stringMatching(
+          /^body\{color:var\(--vcp-[a-z0-9]+,#222\);background-color:var\(--vth-[a-z0-9]+\);\}$/
+        ),
+      ]);
+    });
+
+    it("ignores defineGlobalStyles calls when vaporcss is not imported", () => {
+      const res = transform(`
+        defineGlobalStyles({
+          body: { margin: 0 }
+        });
+      `);
+
+      expect(res.rules).toEqual([]);
+      expect(res.code).toContain("defineGlobalStyles({");
+    });
+
+    it("applies custom classPrefix to global rule hashes", () => {
+      const res = transform(
+        `
+        import { defineGlobalStyles } from 'vaporcss'
+        defineGlobalStyles({ body: { margin: 0 } })
+      `,
+        { classPrefix: "app-" }
+      );
+
+      expect(res.rules[0]?.[0]).toMatch(/^app-global-/);
+      expect(res.rules[0]?.[1]).toBe("body{margin:0;}");
+    });
+  });
 });

@@ -27,3 +27,21 @@ export interface VaporPluginOptions {
 | `themeVarPrefix` | `string` | `varPrefix` or `"vth-"` | Sets the prefix for generated theme CSS custom properties. |
 | `includeClassNames` | `boolean` | `env !== "production"` | Includes the original style key in the compiled class string. |
 | `fileName` | `string` | `"vapor.css"` | Sets the output CSS asset file name in bundler plugins. |
+
+## `GlobalStyles` *(Unreleased)*
+
+> Not yet released in `0.1.1`; planned for `0.2.0`.
+
+Use `GlobalStyles` as the input type for `defineGlobalStyles`.
+
+```ts
+export type GlobalStyles = {
+  "@font-face"?: VaporPropertyBase | VaporPropertyBase[];
+  [selectorOrAtRule: string]:
+    | VaporProperty
+    | GlobalStyles
+    | VaporPropertyBase[]
+    | undefined;
+};
+```
+

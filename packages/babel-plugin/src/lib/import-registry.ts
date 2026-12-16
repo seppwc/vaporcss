@@ -5,13 +5,15 @@ export type VaporImportName =
   | "defineStyles"
   | "defineKeyframes"
   | "defineVar"
-  | "defineTheme";
+  | "defineTheme"
+  | "defineGlobalStyles";
 
 const VALID_IMPORTS = new Set<string>([
   "defineStyles",
   "defineKeyframes",
   "defineVar",
   "defineTheme",
+  "defineGlobalStyles",
 ]);
 
 export class ImportRegistry {

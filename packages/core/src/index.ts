@@ -1,4 +1,11 @@
 export {
+  GlobalStyleCompiler,
+  type CompiledGlobalStylesResult,
+  type GlobalStyleCompilerOptions,
+  type GlobalStyleEntry,
+  type GlobalStylesInput,
+} from "./global/global-style-compiler";
+export {
   StyleCompiler,
   type CompiledStyles,
   type StyleCompilerOptions,

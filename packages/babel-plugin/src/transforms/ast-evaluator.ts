@@ -2,6 +2,7 @@ import type { NodePath } from "@babel/core";
 import * as t from "@babel/types";
 import {
   isPlainObject,
+  type GlobalStylesInput,
   type StyleDeclarations,
   type StyleDeclarationValue,
 } from "@vaporcss/core";
@@ -13,6 +14,7 @@ import {
 export interface AstStyleEvaluatorOptions {
   filename?: string;
   moduleResolver?: ModuleConstantResolver;
+  allowObjectArrays?: boolean;
 }
 
 function unwrapExpression(path: NodePath<t.Node>): NodePath<t.Node> {
@@ -36,6 +38,7 @@ function getImportedExportName(node: t.Identifier | t.StringLiteral): string {
 export class AstStyleEvaluator {
   private readonly filename?: string;
   private readonly moduleResolver?: ModuleConstantResolver;
+  private readonly allowObjectArrays: boolean;
   private readonly activeNodes = new Set<t.Node>();
 
   constructor(options: AstStyleEvaluatorOptions = {}) {
@@ -43,6 +46,7 @@ export class AstStyleEvaluator {
     this.moduleResolver =
       options.moduleResolver ??
       (options.filename ? new ModuleConstantResolver() : undefined);
+    this.allowObjectArrays = options.allowObjectArrays ?? false;
   }
 
   evaluateObject(
@@ -51,11 +55,18 @@ export class AstStyleEvaluator {
     return this.evaluateObjectNode(path) as Record<string, StyleDeclarations>;
   }
 
+  evaluateGlobalObject(
+    path: NodePath<t.ObjectExpression>
+  ): GlobalStylesInput {
+    return this.evaluateObjectNode(path) as unknown as GlobalStylesInput;
+  }
+
   private withFilename(filename: string): AstStyleEvaluator {
     if (filename === this.filename) return this;
     return new AstStyleEvaluator({
       filename,
       moduleResolver: this.moduleResolver,
+      allowObjectArrays: this.allowObjectArrays,
     });
   }
 
@@ -216,19 +227,19 @@ export class AstStyleEvaluator {
   private evaluateArrayExpression(
     path: NodePath<t.ArrayExpression>
   ): Array<string | number> {
-    const result: Array<string | number> = [];
+    const result: Array<string | number | StyleDeclarations> = [];
 
     for (const element of path.get("elements")) {
       this.appendArrayElement(result, element, path);
     }
 
-    return result;
+    return result as Array<string | number>;
   }
 
   private tryEvaluateArrayExpression(
     path: NodePath<t.ArrayExpression>
   ): Array<string | number> | undefined {
-    const result: Array<string | number> = [];
+    const result: Array<string | number | StyleDeclarations> = [];
 
     for (const element of path.get("elements")) {
       if (element.node == null) {
@@ -238,7 +249,7 @@ export class AstStyleEvaluator {
       if (element.isSpreadElement()) {
         const argument = element.get("argument") as NodePath<t.Node>;
         const spreadValue = this.tryEvaluateNode(argument);
-        if (!this.isPrimitiveArray(spreadValue)) {
+        if (!this.isSupportedArray(spreadValue)) {
           return undefined;
         }
         result.push(...spreadValue);
@@ -248,20 +259,17 @@ export class AstStyleEvaluator {
       const evaluatedElement = this.tryEvaluateNode(
         element as NodePath<t.Node>
       );
-      if (
-        typeof evaluatedElement !== "string" &&
-        typeof evaluatedElement !== "number"
-      ) {
+      if (!this.isSupportedArrayElement(evaluatedElement)) {
         return undefined;
       }
       result.push(evaluatedElement);
     }
 
-    return result;
+    return result as Array<string | number>;
   }
 
   private appendArrayElement(
-    result: Array<string | number>,
+    result: Array<string | number | StyleDeclarations>,
     element: NodePath<t.Node | null>,
     arrayPath: NodePath<t.ArrayExpression>
   ): void {
@@ -274,7 +282,7 @@ export class AstStyleEvaluator {
     if (element.isSpreadElement()) {
       const argument = element.get("argument") as NodePath<t.Node>;
       const spreadValue = this.tryEvaluateNode(argument);
-      if (!this.isPrimitiveArray(spreadValue)) {
+      if (!this.isSupportedArray(spreadValue)) {
         throw argument.buildCodeFrameError(
           `AstStyleEvaluator: unsupported spread expression "${argument.node.type}" in defineStyles`
         );
@@ -284,10 +292,7 @@ export class AstStyleEvaluator {
     }
 
     const evaluatedElement = this.tryEvaluateNode(element as NodePath<t.Node>);
-    if (
-      typeof evaluatedElement !== "string" &&
-      typeof evaluatedElement !== "number"
-    ) {
+    if (!this.isSupportedArrayElement(evaluatedElement)) {
       throw element.buildCodeFrameError(
         `AstStyleEvaluator: unsupported expression type "${element.node.type}" in defineStyles`
       );
@@ -384,6 +389,28 @@ export class AstStyleEvaluator {
     }
   }
 
+  private isSupportedArrayElement(
+    value: unknown
+  ): value is string | number | StyleDeclarations {
+    if (typeof value === "string" || typeof value === "number") {
+      return true;
+    }
+    return (
+      this.allowObjectArrays &&
+      isPlainObject(value) &&
+      this.isStyleDeclarations(value)
+    );
+  }
+
+  private isSupportedArray(
+    value: unknown
+  ): value is Array<string | number | StyleDeclarations> {
+    return (
+      Array.isArray(value) &&
+      value.every((item) => this.isSupportedArrayElement(item))
+    );
+  }
+
   private isPrimitiveArray(value: unknown): value is Array<string | number> {
     return (
       Array.isArray(value) &&
@@ -396,6 +423,9 @@ export class AstStyleEvaluator {
       return true;
     }
     if (this.isPrimitiveArray(value)) {
+      return true;
+    }
+    if (this.allowObjectArrays && this.isSupportedArray(value)) {
       return true;
     }
     return isPlainObject(value) && this.isStyleDeclarations(value);
