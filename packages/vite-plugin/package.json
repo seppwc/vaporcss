@@ -9,10 +9,10 @@
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://github.com/Phl3bas/vaporcss#readme",
+  "homepage": "https://github.com/seppwc/vaporcss#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Phl3bas/vaporcss.git"
+    "url": "git+https://github.com/seppwc/vaporcss.git"
   },
   "type": "module",
   "files": [
