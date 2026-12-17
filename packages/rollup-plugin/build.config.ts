@@ -4,8 +4,9 @@ export default defineBuildConfig({
   entries: ["src/index"],
   clean: true,
   declaration: true,
-  externals: ["rollup", "@vaporcss/babel-plugin", "@babel/core", "@babel/types"],
+  externals: ["rollup", "unplugin", "@vaporcss/babel-plugin", "@babel/core", "@babel/types"],
   rollup: {
     emitCJS: true,
+    inlineDependencies: true,
   },
 });

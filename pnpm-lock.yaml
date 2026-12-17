@@ -196,6 +196,9 @@ importers:
       '@vaporcss/babel-plugin':
         specifier: workspace:*
         version: link:../babel-plugin
+      unplugin:
+        specifier: ^3.7.0
+        version: 3.8.0(esbuild@0.24.2)(rollup@4.70.0)(vite@5.4.21(@types/node@20.19.43)(lightningcss@1.33.0))
     devDependencies:
       '@babel/types':
         specifier: ^7.29.17
@@ -203,6 +206,42 @@ importers:
       '@types/babel__core':
         specifier: ^7.20.5
         version: 7.20.5
+      '@vaporcss/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@vaporcss/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@vaporcss/unplugin':
+        specifier: workspace:*
+        version: link:../unplugin
+      eslint:
+        specifier: ^8.57.1
+        version: 8.57.1
+      rollup:
+        specifier: ^4.70.0
+        version: 4.70.0
+      tslib:
+        specifier: ^2.9.1
+        version: 2.9.1
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      unbuild:
+        specifier: ^2.0.0
+        version: 2.0.0(typescript@5.9.3)
+
+  packages/typescript-config: {}
+
+  packages/unplugin:
+    dependencies:
+      '@vaporcss/babel-plugin':
+        specifier: workspace:*
+        version: link:../babel-plugin
+      unplugin:
+        specifier: ^3.7.0
+        version: 3.8.0(esbuild@0.24.2)(rollup@4.70.0)(vite@5.4.21(@types/node@20.19.43)(lightningcss@1.33.0))
+    devDependencies:
       '@vaporcss/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -224,8 +263,9 @@ importers:
       unbuild:
         specifier: ^2.0.0
         version: 2.0.0(typescript@5.9.3)
-
-  packages/typescript-config: {}
+      vite:
+        specifier: ^5.4.21
+        version: 5.4.21(@types/node@20.19.43)(lightningcss@1.33.0)
 
   packages/vaporcss:
     dependencies:
@@ -257,6 +297,9 @@ importers:
       '@vaporcss/babel-plugin':
         specifier: workspace:*
         version: link:../babel-plugin
+      unplugin:
+        specifier: ^3.7.0
+        version: 3.8.0(esbuild@0.24.2)(rollup@4.70.0)(vite@5.4.21(@types/node@20.19.43)(lightningcss@1.33.0))
     devDependencies:
       '@babel/types':
         specifier: ^7.29.17
@@ -270,6 +313,9 @@ importers:
       '@vaporcss/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      '@vaporcss/unplugin':
+        specifier: workspace:*
+        version: link:../unplugin
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
@@ -1212,6 +1258,9 @@ packages:
 
   '@popperjs/core@2.11.8':
     resolution: {integrity: sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==}
+
+  '@rolldown/pluginutils@1.1.2':
+    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
   '@rollup/plugin-alias@5.1.1':
     resolution: {integrity: sha512-PR9zDb+rOzkRb2VD+EuKB7UC41vU5DIwZ5qqCpk0KJudcWAyi8rvYOhS7+L5aZCspw1stTViLgN5v6FF1p5cgQ==}
@@ -4940,6 +4989,42 @@ packages:
   unist-util-visit@5.2.0:
     resolution: {integrity: sha512-fpsYs/VVoZxfGY9/j3FQpZmN8wdLJaV1Pt38AaJNZu9uKIHcFU3halCdBveEq1HGKO1OEfJY65w1zvoFV1b3qQ==}
 
+  unplugin@3.8.0:
+    resolution: {integrity: sha512-41GuRch/ihay31XndI1aSC1hvZm8a2JcqlWrC+YJjwIDSbnjALsSlii0uKJ9p0SIUjrlz1yZkZMaZ3dyiId3tg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      '@farmfe/core': '*'
+      '@rsbuild/core': '*'
+      '@rspack/core': '*'
+      bun-types-no-globals: '*'
+      esbuild: '*'
+      rolldown: '*'
+      rollup: '*'
+      unloader: '*'
+      vite: '*'
+      webpack: '*'
+    peerDependenciesMeta:
+      '@farmfe/core':
+        optional: true
+      '@rsbuild/core':
+        optional: true
+      '@rspack/core':
+        optional: true
+      bun-types-no-globals:
+        optional: true
+      esbuild:
+        optional: true
+      rolldown:
+        optional: true
+      rollup:
+        optional: true
+      unloader:
+        optional: true
+      vite:
+        optional: true
+      webpack:
+        optional: true
+
   unrs-resolver@1.13.0:
     resolution: {integrity: sha512-mcPQo9Vm6kXd84d/WqMiYBi2CcA57QHBX/ev5PoUEb8b2oQzUvJ6xYsfseQblnCncgnVmCZGWiFwK7KkS5JZJA==}
 
@@ -5076,6 +5161,9 @@ packages:
 
   web-worker@1.5.0:
     resolution: {integrity: sha512-RiMReJrTAiA+mBjGONMnjVDP2u3p9R1vkcGz6gDIrOMT3oGuYwX2WRMYI9ipkphSuE5XKEhydbhNEJh4NY9mlw==}
+
+  webpack-virtual-modules@0.6.2:
+    resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
   which-boxed-primitive@1.1.1:
     resolution: {integrity: sha512-TbX3mj8n0odCBFVlY8AxkqcHASw3L60jIuF8jFP78az3C2YhmGvqbHBpAjTRH2/xqYunrJ9g1jSyjCjpoWzIAA==}
@@ -5955,6 +6043,8 @@ snapshots:
   '@pnpm/deps.graph-sequencer@1100.0.1': {}
 
   '@popperjs/core@2.11.8': {}
+
+  '@rolldown/pluginutils@1.1.2': {}
 
   '@rollup/plugin-alias@5.1.1(rollup@3.30.0)':
     optionalDependencies:
@@ -10472,6 +10562,17 @@ snapshots:
       unist-util-is: 6.0.1
       unist-util-visit-parents: 6.1.0
 
+  unplugin@3.8.0(esbuild@0.24.2)(rollup@4.70.0)(vite@5.4.21(@types/node@20.19.43)(lightningcss@1.33.0)):
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      '@rolldown/pluginutils': 1.1.2
+      picomatch: 4.0.7
+      webpack-virtual-modules: 0.6.2
+    optionalDependencies:
+      esbuild: 0.24.2
+      rollup: 4.70.0
+      vite: 5.4.21(@types/node@20.19.43)(lightningcss@1.33.0)
+
   unrs-resolver@1.13.0:
     dependencies:
       napi-postinstall: 0.3.8
@@ -10656,6 +10757,8 @@ snapshots:
   web-namespaces@2.0.1: {}
 
   web-worker@1.5.0: {}
+
+  webpack-virtual-modules@0.6.2: {}
 
   which-boxed-primitive@1.1.1:
     dependencies:

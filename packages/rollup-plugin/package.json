@@ -60,6 +60,7 @@
     "@types/babel__core": "^7.20.5",
     "@vaporcss/eslint-config": "workspace:*",
     "@vaporcss/typescript-config": "workspace:*",
+    "@vaporcss/unplugin": "workspace:*",
     "eslint": "^8.57.1",
     "rollup": "^4.70.0",
     "tslib": "^2.9.1",
@@ -68,7 +69,8 @@
   },
   "dependencies": {
     "@babel/core": "^7.29.17",
-    "@vaporcss/babel-plugin": "workspace:*"
+    "@vaporcss/babel-plugin": "workspace:*",
+    "unplugin": "^3.7.0"
   },
   "keywords": [
     "vapor",

@@ -8,11 +8,13 @@ export default defineBuildConfig({
   declaration: true,
   externals: [
     'vite',
+    'unplugin',
     '@vaporcss/babel-plugin',
     '@babel/core',
     "@babel/types"
   ],
   rollup: {
     emitCJS: true,
+    inlineDependencies: true,
   },
 })
