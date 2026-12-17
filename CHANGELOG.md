@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.1 (2026-12-17)
+
+### Refactors
+
+- refactor(plugin): adopt composition adapters, raw babel entry, and update docs (`6aa7caf`)
+- refactor(plugin): move babel plugin to transforms directory (`a0aa0fe`)
+
 ## v0.3.0 (2026-12-17)
 
 ### Features
