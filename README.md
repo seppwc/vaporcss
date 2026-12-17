@@ -1,6 +1,6 @@
 <img style="display:flex; margin: 0 auto 0;" src="/.github/logo.svg" onerror="this.style.display = 'none';">
 
-<h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Zero-Runtime, Type-Safe CSS-in-JS Compiler That Emits Atomic CSS</h5>
+<h5 align="center">A Zero-Runtime, Type-Safe CSS-in-JS Compiler That Emits Atomic CSS</h5>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/vaporcss"><img src="https://img.shields.io/npm/v/vaporcss?color=cb3837&logo=npm" alt="npm version" /></a>
