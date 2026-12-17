@@ -28,6 +28,10 @@ pnpm add --save-dev vaporcss
 
 ## Build Plugins
 
+> **Upcoming in `v0.3.0` (`main`):** All bundler and Babel plugins are consolidated into `@vaporcss/plugin` (`@vaporcss/plugin/<target>`).
+>
+> **Pre-`0.3.0` (`0.2.x`, deprecated):** Install and import the standalone packages `@vaporcss/vite-plugin`, `@vaporcss/rollup-plugin`, or `@vaporcss/babel-plugin`.
+
 Choose the plugin that matches your bundler or transpiler. See the [Plugins API](/docs/API/plugins) page for all configuration options.
 
 ### Vite
@@ -35,27 +39,27 @@ Choose the plugin that matches your bundler or transpiler. See the [Plugins API]
 <Tabs items={['npm', 'yarn', 'pnpm']}>
   <Tabs.Tab>
 ```bash
-npm install --save-dev @vaporcss/vite-plugin
+npm install --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
   <Tabs.Tab>
 ```bash
-yarn add --save-dev @vaporcss/vite-plugin
+yarn add --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
   <Tabs.Tab>
 ```bash
-pnpm add --save-dev @vaporcss/vite-plugin
+pnpm add --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
 </Tabs>
 
 ```ts
 import { defineConfig } from 'vite'
-import VaporVitePlugin from '@vaporcss/vite-plugin'
+import vapor from '@vaporcss/plugin/vite'
 
 export default defineConfig({
-  plugins: [VaporVitePlugin()],
+  plugins: [vapor()],
 })
 ```
 
@@ -64,23 +68,23 @@ export default defineConfig({
 <Tabs items={['npm', 'yarn', 'pnpm']}>
   <Tabs.Tab>
 ```bash
-npm install --save-dev @vaporcss/rollup-plugin
+npm install --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
   <Tabs.Tab>
 ```bash
-yarn add --save-dev @vaporcss/rollup-plugin
+yarn add --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
   <Tabs.Tab>
 ```bash
-pnpm add --save-dev @vaporcss/rollup-plugin
+pnpm add --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
 </Tabs>
 
 ```js
-import VaporRollupPlugin from '@vaporcss/rollup-plugin'
+import vapor from '@vaporcss/plugin/rollup'
 
 export default {
   input: 'src/main.js',
@@ -88,7 +92,7 @@ export default {
     file: 'bundle.js',
     format: 'esm',
   },
-  plugins: [VaporRollupPlugin()],
+  plugins: [vapor()],
 }
 ```
 
@@ -97,28 +101,28 @@ export default {
 <Tabs items={['npm', 'yarn', 'pnpm']}>
   <Tabs.Tab>
 ```bash
-npm install --save-dev @vaporcss/babel-plugin
+npm install --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
   <Tabs.Tab>
 ```bash
-yarn add --save-dev @vaporcss/babel-plugin
+yarn add --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
   <Tabs.Tab>
 ```bash
-pnpm add --save-dev @vaporcss/babel-plugin
+pnpm add --save-dev @vaporcss/plugin
 ```
   </Tabs.Tab>
 </Tabs>
 
 ```json
 {
-  "plugins": ["@vaporcss/babel-plugin"]
+  "plugins": ["@vaporcss/plugin/babel"]
 }
 ```
 
-> **Note:** Babel is a transpiler, not a bundler. `@vaporcss/babel-plugin` transforms macros and stores generated CSS rules in `file.metadata.vaporcss` without emitting a CSS file. Use `@vaporcss/vite-plugin` or `@vaporcss/rollup-plugin` to emit `vapor.css` automatically.
+> **Note:** Babel is a transpiler, not a bundler. `@vaporcss/plugin/babel` transforms macros and stores generated CSS rules in `file.metadata.vaporcss` without emitting a CSS file. Use `@vaporcss/plugin/<target>` (such as `@vaporcss/plugin/vite`, `@vaporcss/plugin/rollup`, `@vaporcss/plugin/esbuild`, `@vaporcss/plugin/webpack`, `@vaporcss/plugin/rspack`, or `@vaporcss/plugin/rolldown`) to emit `vapor.css` automatically.
 
 ## Optional: Lightning CSS
 

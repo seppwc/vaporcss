@@ -1,0 +1,189 @@
+{
+  "name": "@vaporcss/plugin",
+  "description": "Bundler and Babel plugins for VaporCSS: A CSS-in-JS solution that compiles away to Atomic CSS Classes",
+  "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
+  "version": "0.0.0",
+  "private": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/seppwc/vaporcss#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seppwc/vaporcss.git",
+    "directory": "packages/plugin"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    },
+    "./babel": {
+      "require": {
+        "types": "./dist/babel.d.cts",
+        "default": "./dist/babel.cjs"
+      },
+      "import": {
+        "types": "./dist/babel.d.mts",
+        "default": "./dist/babel.mjs"
+      },
+      "types": "./dist/babel.d.ts",
+      "default": "./dist/babel.mjs"
+    },
+    "./vite": {
+      "require": {
+        "types": "./dist/vite.d.cts",
+        "default": "./dist/vite.cjs"
+      },
+      "import": {
+        "types": "./dist/vite.d.mts",
+        "default": "./dist/vite.mjs"
+      },
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.mjs"
+    },
+    "./rollup": {
+      "require": {
+        "types": "./dist/rollup.d.cts",
+        "default": "./dist/rollup.cjs"
+      },
+      "import": {
+        "types": "./dist/rollup.d.mts",
+        "default": "./dist/rollup.mjs"
+      },
+      "types": "./dist/rollup.d.ts",
+      "default": "./dist/rollup.mjs"
+    },
+    "./rolldown": {
+      "require": {
+        "types": "./dist/rolldown.d.cts",
+        "default": "./dist/rolldown.cjs"
+      },
+      "import": {
+        "types": "./dist/rolldown.d.mts",
+        "default": "./dist/rolldown.mjs"
+      },
+      "types": "./dist/rolldown.d.ts",
+      "default": "./dist/rolldown.mjs"
+    },
+    "./esbuild": {
+      "require": {
+        "types": "./dist/esbuild.d.cts",
+        "default": "./dist/esbuild.cjs"
+      },
+      "import": {
+        "types": "./dist/esbuild.d.mts",
+        "default": "./dist/esbuild.mjs"
+      },
+      "types": "./dist/esbuild.d.ts",
+      "default": "./dist/esbuild.mjs"
+    },
+    "./webpack": {
+      "require": {
+        "types": "./dist/webpack.d.cts",
+        "default": "./dist/webpack.cjs"
+      },
+      "import": {
+        "types": "./dist/webpack.d.mts",
+        "default": "./dist/webpack.mjs"
+      },
+      "types": "./dist/webpack.d.ts",
+      "default": "./dist/webpack.mjs"
+    },
+    "./rspack": {
+      "require": {
+        "types": "./dist/rspack.d.cts",
+        "default": "./dist/rspack.cjs"
+      },
+      "import": {
+        "types": "./dist/rspack.d.mts",
+        "default": "./dist/rspack.mjs"
+      },
+      "types": "./dist/rspack.d.ts",
+      "default": "./dist/rspack.mjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint \"src/**/*.ts*\" \"tests/**/*.ts*\"",
+    "build": "unbuild",
+    "dev": "unbuild --stub"
+  },
+  "peerDependencies": {
+    "lightningcss": "^1.33.0",
+    "rollup": "^4.0.0",
+    "typescript": ">=4.4",
+    "vite": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "lightningcss": {
+      "optional": true
+    },
+    "rollup": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@babel/core": "^7.24.5",
+    "@babel/types": "^7.29.17",
+    "@types/babel__core": "^7.20.5",
+    "@types/babel__helper-plugin-utils": "^7.10.3",
+    "@vaporcss/core": "workspace:*",
+    "@vaporcss/eslint-config": "workspace:*",
+    "@vaporcss/typescript-config": "workspace:*",
+    "eslint": "^8.57.1",
+    "lightningcss": "^1.33.0",
+    "rollup": "^4.70.0",
+    "tslib": "^2.9.1",
+    "typescript": "^5.9.3",
+    "unbuild": "^2.0.0",
+    "vite": "^5.4.21"
+  },
+  "dependencies": {
+    "@babel/core": "^7.29.17",
+    "@babel/helper-plugin-utils": "^7.29.17",
+    "@babel/plugin-syntax-jsx": "^7.29.17",
+    "@babel/plugin-syntax-typescript": "^7.29.17",
+    "unplugin": "^3.7.0"
+  },
+  "keywords": [
+    "vapor",
+    "vaporcss",
+    "css-in-js",
+    "atomic css",
+    "babel",
+    "vite",
+    "rollup",
+    "esbuild",
+    "webpack",
+    "rspack",
+    "rolldown"
+  ]
+}

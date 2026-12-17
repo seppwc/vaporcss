@@ -42,9 +42,7 @@ Thank you for your interest in contributing to VaporCSS! Please take a moment to
 
 - `packages/core`: Pure domain compiler, CSS rule sorting, and stylesheet generation (`@vaporcss/core`)
 - `packages/vaporcss`: Public TypeScript APIs and types (`vaporcss`)
-- `packages/babel-plugin`: Babel AST transforms and bundler helpers (`@vaporcss/babel-plugin`)
-- `packages/vite-plugin`: Vite integration (`@vaporcss/vite-plugin`)
-- `packages/rollup-plugin`: Rollup integration (`@vaporcss/rollup-plugin`)
+- `packages/plugin`: Bundler and Babel plugins (`@vaporcss/plugin`)
 - `apps/docs`: Documentation site and interactive playground
 
 ## Pull Request Guidelines
