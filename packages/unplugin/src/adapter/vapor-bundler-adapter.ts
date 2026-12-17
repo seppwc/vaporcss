@@ -1,4 +1,5 @@
 import type { TransformResult } from "rollup";
+import type { ViteDevServer } from "vite";
 import {
   createCssPostProcessor,
   CssDeadCodeFilter,
@@ -31,13 +32,35 @@ function extractBundleSources(
   return sources;
 }
 
-export class RollupVaporAdapter {
-  private readonly collector = new StylesheetCollector();
+const VAPOR_VIRTUAL_ID = "virtual:vapor-dev.css";
+const RESOLVED_VIRTUAL_ID = `\0${VAPOR_VIRTUAL_ID}`;
 
-  constructor(private readonly options: VaporPluginOptions = {}) {}
+export class VaporBundlerAdapter {
+  private readonly collector = new StylesheetCollector();
+  private readonly fileName: string;
+  private server: ViteDevServer | undefined;
+
+  constructor(private readonly options: VaporPluginOptions = {}) {
+    this.fileName = options.fileName ?? "vapor.css";
+  }
+
+  onConfigureServer(server: ViteDevServer): void {
+    this.server = server;
+  }
 
   onBuildStart(): void {
     this.collector.reset();
+  }
+
+  onResolveId(id: string): string | undefined {
+    if (
+      id === this.fileName ||
+      id === "vapor.css" ||
+      id === VAPOR_VIRTUAL_ID
+    ) {
+      return RESOLVED_VIRTUAL_ID;
+    }
+    return undefined;
   }
 
   onShouldTransformCachedModule(id: string, meta: unknown): void {
@@ -59,6 +82,13 @@ export class RollupVaporAdapter {
 
     this.collector.updateModule(id, result.rules);
 
+    if (this.server) {
+      const mod = this.server.moduleGraph.getModuleById(RESOLVED_VIRTUAL_ID);
+      if (mod) {
+        this.server.moduleGraph.invalidateModule(mod);
+      }
+    }
+
     return {
       code: result.code,
       map: result.map,
@@ -66,19 +96,31 @@ export class RollupVaporAdapter {
     };
   }
 
+  onLoad(id: string) {
+    if (id === RESOLVED_VIRTUAL_ID) {
+      return {
+        code: this.collector.compile(),
+        map: { mappings: "" },
+      };
+    }
+    return undefined;
+  }
+
   onGenerateBundle(bundle?: VaporOutputBundle): string | null {
     const resolved = VaporOptions.create(this.options);
-    const fileName = resolved.fileName;
     const filter = bundle
-      ? CssDeadCodeFilter.fromSources(extractBundleSources(bundle, fileName), {
-          classPrefix: resolved.classPrefix,
-          themeVarPrefix: resolved.themeVarPrefix,
-        })
+      ? CssDeadCodeFilter.fromSources(
+          extractBundleSources(bundle, this.fileName),
+          {
+            classPrefix: resolved.classPrefix,
+            themeVarPrefix: resolved.themeVarPrefix,
+          }
+        )
       : undefined;
 
     const css = this.collector.compile(
       createCssPostProcessor(this.options),
-      fileName,
+      this.fileName,
       filter
     );
     return css || null;
