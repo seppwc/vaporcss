@@ -1,5 +1,37 @@
 # Project Agent Rules
 
+Before analyzing or changing this repository, read and follow [`CONTRIBUTING.md`](./CONTRIBUTING.md), [`AI_POLICY.md`](./AI_POLICY.md), and the [pull request template](./.github/PULL_REQUEST_TEMPLATE.md). Their requirements apply to AI-assisted contributions. The contributor must understand and verify every submitted change and communicate in their own voice.
+
+## Establish the Problem
+
+- Describe the reproduction or observable failure before fixing a bug. An unusual internal state alone does not justify more code.
+- Check whether the behavior is already supported, fixed, or tracked before proposing a new feature or workaround.
+- Keep each change focused on one topic. Assess unrelated findings separately.
+
+## Choose the Smallest Correct Change
+
+- Trace the failure to its root cause. Check existing state and behavior before adding fields, helpers, wrappers, overloads, or dependencies.
+- Keep bundler-specific corrections in the affected plugin (`packages/babel-plugin`, `packages/vite-plugin`, `packages/rollup-plugin`) when possible. Do not broaden `@vaporcss/core` types or behavior to accommodate a single bundler unless a local correction cannot work.
+- Read relevant tests and previous fixes before changing behavior. Preserve intentional behavior and compatibility, and identify breaking behavior changes even when public signatures stay the same.
+- Add compatibility code only for a demonstrated requirement within supported environments. Do not add fallbacks for hypothetical callers.
+- Verify automated review findings against the code and execution path before expanding a change.
+
+## Prove Bug Fixes
+
+- Include a regression test for each claimed fix that fails without the fix and passes with it.
+- Test observable behavior and confirm that the selected tests actually execute (a setup failure or unrelated error is not regression evidence).
+- Run the verification commands in `CONTRIBUTING.md` (`pnpm build`, `pnpm test`, `pnpm lint`) and record any missing or unrun checks instead of claiming verification.
+
+## Check Related Plugins
+
+- Trace shared behavior across `@vaporcss/babel-plugin`, `@vaporcss/vite-plugin`, and `@vaporcss/rollup-plugin` when changing compiler output, plugin options, or transforms.
+- Check corresponding behavior, public types, JSDoc, and tests in affected packages while preserving differences justified by each bundler's model.
+
+## Document and Report the Result
+
+- Update source JSDoc and documentation (`README.md`, `packages/*/README.md`, `apps/docs/pages/**`) for changed public APIs, options, and behavior.
+- Report what changed, why it changed, and what was verified, distinguishing checks run on the current code from older, pending, or unavailable results.
+
 ## Clean Code Standards
 
 - **Naming & Clarity**: Use descriptive names that reveal intent. Avoid abbreviations and generic names like `data`, `item`, or `temp`.
@@ -21,7 +53,9 @@ function proc(d: any) {
 // ✅ GOOD
 const HTTP_OK = 200;
 
-function extractValue(response: { status: number; value: string } | null): string | null {
+function extractValue(
+  response: { status: number; value: string } | null,
+): string | null {
   if (!response || response.status !== HTTP_OK) {
     return null;
   }
@@ -38,9 +72,13 @@ function extractValue(response: { status: number; value: string } | null): strin
 ```typescript
 // ❌ BAD: Inheriting just to reuse utility behaviour
 class BaseCompiler {
-  protected hash(input: string): string { /* ... */ return input; }
+  protected hash(input: string): string {
+    /* ... */ return input;
+  }
 }
-class StyleCompiler extends BaseCompiler { /* ... */ }
+class StyleCompiler extends BaseCompiler {
+  /* ... */
+}
 
 // ✅ GOOD: Composing collaborators
 interface Hasher {
@@ -72,12 +110,16 @@ abstract class RuleFormatter {
 ```typescript
 // ❌ BAD: Domain rule coupled to Babel AST / bundler internals
 export class StyleRule {
-  static fromAst(path: NodePath<t.ObjectProperty>) { /* ... */ }
+  static fromAst(path: NodePath<t.ObjectProperty>) {
+    /* ... */
+  }
 }
 
 // ✅ GOOD: Pure domain value object + adapter in outer context
 export class StyleRule {
-  static create(input: StyleRuleInput): StyleRule { /* ... */ }
+  static create(input: StyleRuleInput): StyleRule {
+    /* ... */
+  }
 }
 
 // In babel-plugin adapter context:
