@@ -135,3 +135,26 @@ const { rules } = compiler.compile(styleInput);
 - **Test state, not interactions**: Assert on returned values, thrown errors, or 1st-level persist/collaborator inputs—not internal method call sequences.
 - **Prefer real implementations over mocks**: Order of preference: Real > Fake > Canned Stub > Mock. Double only 1st-level collaborators; keep doubles dumb and fresh per test.
 - **Prune redundancy**: Every test must guard a distinct mutant. Merge input-only variants with `it.each`, drop subset/guard assertions (`toBeDefined()` before `.x`), and use `toThrow`/`rejects.toThrow` instead of `try`/`catch`.
+
+## Documentation Upkeep
+
+- **Sync with packages**: When adding, changing, or removing public APIs, options, or plugins in `packages/*`, update `README.md`, `packages/*/README.md`, and `apps/docs/pages/**` to match.
+- **Check release status**: Verify the latest published version in `packages/*/package.json` or `CHANGELOG.md` before documenting a feature as available.
+- **Mark unreleased features**: If a feature is implemented on a branch or `main` but not yet released in a published version, label it clearly as unreleased (or specify the upcoming version) instead of presenting it as shipped.
+- **Remove stale examples**: Do not leave outdated signatures, removed options, or unimplemented placeholders undocumented as current behavior.
+
+```markdown
+<!-- ❌ BAD: Presents an unreleased API as shipped in the current release -->
+
+## `defineGlobalStyles`
+
+Use `defineGlobalStyles` to add global resets and `@font-face` rules.
+
+<!-- ✅ GOOD: Reflects release status -->
+
+## `defineGlobalStyles` _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+Use `defineGlobalStyles` to add global resets and `@font-face` rules.
+```
