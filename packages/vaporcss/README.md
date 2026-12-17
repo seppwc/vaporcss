@@ -1,8 +1,17 @@
 <img style="display:flex; margin: 0 auto 0;" src="/.github/logo.svg" onerror="this.style.display = 'none';">
 
-<h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Type-Safe CSS-in-JS Solution That Compiles to Atomic CSS Classes</h5>
+<h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Zero-Runtime, Type-Safe CSS-in-JS Compiler That Emits Atomic CSS</h5>
 
-<h1 style="text-align:center; width: 100%; color: #EE4B2B;">THIS PROJECT IS IN PRE-RELEASE: USE AT YOUR OWN RISK.</h1>
+<p align="center">
+  Write typed style objects in JavaScript or TypeScript. VaporCSS compiles them at build time into plain class-name strings and one deduplicated atomic stylesheet (<code>vapor.css</code>).
+</p>
+
+## Why VaporCSS?
+
+- **Zero runtime overhead**: Macro calls (`defineStyles`, `defineVar`, `defineTheme`, `defineKeyframes`, `defineGlobalStyles`) evaporate during the build.
+- **Full TypeScript & `csstype` safety**: Validate CSS properties, pseudo-classes, `@media` queries, and theme tokens in your editor.
+- **Framework and bundler agnostic**: Works with React, Vue, Preact, Solid, Svelte, or vanilla TypeScript via `@vaporcss/vite-plugin`, `@vaporcss/rollup-plugin`, or `@vaporcss/babel-plugin`.
+- **Small, predictable CSS output**: Deduplicates repeated declarations, sorts rules deterministically, prunes unused CSS, and supports `lightningcss` post-processing.
 
 #### `defineStyles`
 
@@ -51,9 +60,15 @@ function MyComponent() {
 Generated CSS output (`vapor.css`):
 
 ```css
-.vpr-251079d4{background:#232322;}
-.vpr-100c70e3{color:white;}
-.vpr-2a9e0b7{background:indigo;}
+.vpr-251079d4 {
+  background: #232322;
+}
+.vpr-100c70e3 {
+  color: white;
+}
+.vpr-2a9e0b7 {
+  background: indigo;
+}
 ```
 
 #### `defineVar`
@@ -105,9 +120,15 @@ function MyComponent() {
 Generated CSS output (`vapor.css`):
 
 ```css
-.vpr-251079d4{background:#232322;}
-.vpr-e43df11{color:var(--vcp-e43df11,white);}
-.vpr-2a9e0b7{background:indigo;}
+.vpr-251079d4 {
+  background: #232322;
+}
+.vpr-e43df11 {
+  color: var(--vcp-e43df11, white);
+}
+.vpr-2a9e0b7 {
+  background: indigo;
+}
 ```
 
 #### `defineGlobalStyles`
@@ -134,7 +155,18 @@ defineGlobalStyles({
 At build time, VaporCSS removes the `defineGlobalStyles` call and writes the unscoped rules directly into `vapor.css`:
 
 ```css
-:root{--font-sans:system-ui, sans-serif;}
-body{margin:0;font-family:var(--font-sans);}
-@font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-display:swap;}
+@layer global {
+  :root {
+    --font-sans: system-ui, sans-serif;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+  }
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-display: swap;
+}
 ```

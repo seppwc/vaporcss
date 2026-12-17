@@ -1,14 +1,22 @@
 <img style="display:flex; margin: 0 auto 0;" src="/.github/logo.svg" onerror="this.style.display = 'none';">
 
-<h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Type-Safe CSS-in-JS Solution That Compiles to Atomic CSS Classes</h5>
+<h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Zero-Runtime, Type-Safe CSS-in-JS Compiler That Emits Atomic CSS</h5>
 
-<h1 style="text-align:center; width: 100%; color: #EE4B2B;">THIS PROJECT IS IN PRE-RELEASE: USE AT YOUR OWN RISK.</h1>
+<p align="center">
+  Write typed style objects in JavaScript or TypeScript. VaporCSS compiles them at build time into plain class-name strings and one deduplicated atomic stylesheet (<code>vapor.css</code>).
+</p>
 
-VaporCSS is a zero-runtime, type-safe, framework-agnostic CSS-in-JS compiler. At build time, VaporCSS replaces style calls with plain class-name strings and generates a deduplicated atomic CSS stylesheet.
+## Why VaporCSS?
+
+- **Zero runtime overhead**: Macro calls (`defineStyles`, `defineVar`, `defineTheme`, `defineKeyframes`, `defineGlobalStyles`) evaporate during the build. Only plain string objects remain in your JavaScript bundle, making VaporCSS ready for React Server Components, SSR, and static sites.
+- **Full TypeScript & `csstype` safety**: Get editor autocomplete and type checking for CSS properties, pseudo-classes, `@media` queries, and theme tokens without long utility strings in your markup.
+- **Framework and bundler agnostic**: Use VaporCSS with React, Vue, Preact, Solid, Svelte, or vanilla TypeScript via `@vaporcss/vite-plugin`, `@vaporcss/rollup-plugin`, or `@vaporcss/babel-plugin`.
+- **Small, predictable CSS output**: Repeated declarations share one atomic class. VaporCSS orders `@layer` rules, `@media` queries, `@supports` queries, and LVHA pseudo-classes deterministically, prunes unused CSS during bundle builds, and supports `lightningcss` post-processing.
+- **Real JavaScript composition**: Reuse local constants, cross-file token imports, static expressions, and object spreads with no separate CSS preprocessor or safelist config.
 
 ## Installation
 
-Install `vaporcss` and the plugin for your build tool as development dependencies:
+Install `vaporcss` and the plugin for your bundler as development dependencies:
 
 ```bash
 npm install -D vaporcss <PLUGIN>
@@ -20,9 +28,20 @@ pnpm add -D vaporcss <PLUGIN>
 
 Available plugins:
 
-- `@vaporcss/babel-plugin`
 - `@vaporcss/vite-plugin`
 - `@vaporcss/rollup-plugin`
+- `@vaporcss/babel-plugin`
+
+Add the plugin to your bundler config (for example, Vite):
+
+```ts
+import { defineConfig } from "vite";
+import VaporVitePlugin from "@vaporcss/vite-plugin";
+
+export default defineConfig({
+  plugins: [VaporVitePlugin()],
+});
+```
 
 ## Usage
 
@@ -81,16 +100,28 @@ export function MyComponent() {
 Generated CSS output (`vapor.css`):
 
 ```css
-.vpr-251079d4{background:#232322;}
-.vpr-100c70e3{color:white;}
-.vpr-5d576aa2:hover{background:#333332;}
-@media (min-width: 768px){.vpr-4d171c26{color:whitesmoke;}}
-.vpr-2a9e0b7{background:indigo;}
+.vpr-251079d4 {
+  background: #232322;
+}
+.vpr-100c70e3 {
+  color: white;
+}
+.vpr-5d576aa2:hover {
+  background: #333332;
+}
+@media (min-width: 768px) {
+  .vpr-4d171c26 {
+    color: whitesmoke;
+  }
+}
+.vpr-2a9e0b7 {
+  background: indigo;
+}
 ```
 
-### CSS Variables
+### Scoped CSS Variables
 
-Define CSS custom properties with `defineVar`:
+Define and override CSS custom properties safely with `defineVar`:
 
 ```tsx
 import { useState } from "react";
@@ -160,9 +191,48 @@ export function MyComponent() {
 Generated CSS output (`vapor.css`):
 
 ```css
-.vpr-123456{background:var(--vcp-e43df11,red);}
-.vpr-100c70e3{color:white;}
-.vpr-2a9e0b7{background:indigo;}
+.vpr-123456 {
+  background: var(--vcp-e43df11, red);
+}
+.vpr-100c70e3 {
+  color: white;
+}
+.vpr-2a9e0b7 {
+  background: indigo;
+}
+```
+
+### CUBE CSS Themes & Keyframes
+
+Organize design tokens, `composition` layouts, `block` components, and scoped `keyframes` into predictable CSS `@layer` blocks with `defineTheme` and `defineKeyframes`:
+
+```tsx
+import { defineKeyframes, defineStyles, defineTheme } from "vaporcss";
+
+const fadeIn = defineKeyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 },
+});
+
+const uiTheme = defineTheme({
+  variables: {
+    color: {
+      surface: "#111827",
+      text: "#f9fafb",
+    },
+  },
+  composition: {
+    stack: { display: "flex", flexDirection: "column", gap: "1rem" },
+  },
+});
+
+const styles = defineStyles({
+  card: {
+    background: uiTheme.color.surface,
+    color: uiTheme.color.text,
+    animation: `${fadeIn} 200ms ease-out`,
+  },
+});
 ```
 
 ### Global Styles
@@ -191,9 +261,21 @@ defineGlobalStyles({
 At build time, VaporCSS removes the `defineGlobalStyles` call and writes the unscoped rules directly into `vapor.css`:
 
 ```css
-:root{--font-sans:system-ui, sans-serif;}
-html, body{margin:0;font-family:var(--font-sans);}
-@font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-display:swap;}
+@layer global {
+  :root {
+    --font-sans: system-ui, sans-serif;
+  }
+  html,
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+  }
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-display: swap;
+}
 ```
 
 ## Configuration
@@ -211,15 +293,15 @@ VaporVitePlugin({
 });
 ```
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `env` | `NODE_ENV` or `"production"` | Sets the build environment in module metadata. |
-| `classPrefix` | `"vpr-"` | Sets the prefix for generated atomic class names. |
-| `varPrefix` | `"vcp-"` | Sets the prefix for generated CSS custom properties. |
-| `themeVarPrefix` | `varPrefix` or `"vth-"` | Sets the prefix for generated theme CSS custom properties. |
-| `includeClassNames` | `env !== "production"` | Includes original style keys (such as `"container"`) in compiled class strings. |
-| `fileName` | `"vapor.css"` | Sets the emitted CSS asset file name in Vite and Rollup. |
-| `lightningcss` | `false` | Post-processes `vapor.css` with `lightningcss` in production builds (`boolean` or `{ minify?, targets? }`). |
+| Option              | Default                      | Description                                                                                                 |
+| ------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `env`               | `NODE_ENV` or `"production"` | Sets the build environment in module metadata.                                                              |
+| `classPrefix`       | `"vpr-"`                     | Sets the prefix for generated atomic class names.                                                           |
+| `varPrefix`         | `"vcp-"`                     | Sets the prefix for generated CSS custom properties.                                                        |
+| `themeVarPrefix`    | `varPrefix` or `"vth-"`      | Sets the prefix for generated theme CSS custom properties.                                                  |
+| `includeClassNames` | `env !== "production"`       | Includes original style keys (such as `"container"`) in compiled class strings.                             |
+| `fileName`          | `"vapor.css"`                | Sets the emitted CSS asset file name in Vite and Rollup.                                                    |
+| `lightningcss`      | `false`                      | Post-processes `vapor.css` with `lightningcss` in production builds (`boolean` or `{ minify?, targets? }`). |
 
 ## Development
 
@@ -231,3 +313,13 @@ pnpm build
 pnpm test
 pnpm lint
 ```
+
+To run the documentation site and interactive playground locally:
+
+```bash
+pnpm --filter docs dev
+```
+
+## Contributing
+
+Contributions are welcome! Read [CONTRIBUTING.md](./CONTRIBUTING.md) and our [AI Policy](./AI_POLICY.md) before opening an issue or pull request.

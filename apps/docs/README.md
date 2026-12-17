@@ -1,23 +1,36 @@
-# Nextra Docs Template 
+# VaporCSS Documentation & Playground
 
-This is a template for creating documentation with [Nextra](https://nextra.site).
-
-[**Live Demo →**](https://nextra-docs-template.vercel.app)
-
-[![](.github/screenshot.png)](https://nextra-docs-template.vercel.app)
-
-## Quick Start
-
-Click the button to clone this repository and deploy it on Vercel:
-
-[![](https://vercel.com/button)](https://vercel.com/new/clone?s=https%3A%2F%2Fgithub.com%2Fshuding%2Fnextra-docs-template&showOptionalTeamCreation=false)
+This app hosts the documentation site and interactive browser playground for VaporCSS, built with [Nextra](https://nextra.site) and Next.js.
 
 ## Local Development
 
-First, run `pnpm i` to install the dependencies.
+Run commands from the repository root with `pnpm`:
 
-Then, run `pnpm dev` to start the development server and visit localhost:3000.
+1. Install dependencies and build workspace packages:
 
-## License
+   ```bash
+   pnpm install
+   pnpm build
+   ```
 
-This project is licensed under the MIT License.
+2. Start the docs and playground dev server:
+
+   ```bash
+   pnpm --filter docs dev
+   ```
+
+3. Open `http://localhost:3000` in your browser.
+
+## Production Build
+
+Build the static documentation site from the repository root:
+
+```bash
+pnpm --filter docs build
+```
+
+## Structure
+
+- `pages/docs/`: Guides and API reference pages (`installation`, `styles`, `themes`, `API`).
+- `pages/playground/`: Interactive browser playground powered by CodeMirror, TypeScript VFS, and `@vaporcss/core`.
+- `components/`: Shared UI, logo, and playground components.
