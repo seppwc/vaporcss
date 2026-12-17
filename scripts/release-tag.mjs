@@ -4,10 +4,8 @@ import { execFileSync } from "node:child_process";
 
 const PACKAGE_JSON_PATHS = [
   "packages/core/package.json",
-  "packages/babel-plugin/package.json",
+  "packages/plugin/package.json",
   "packages/vaporcss/package.json",
-  "packages/vite-plugin/package.json",
-  "packages/rollup-plugin/package.json",
 ];
 
 const GROUP_ORDER = [

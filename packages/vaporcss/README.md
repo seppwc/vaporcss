@@ -18,7 +18,7 @@
 
 - **Zero runtime overhead**: Macro calls (`defineStyles`, `defineVar`, `defineTheme`, `defineKeyframes`, `defineGlobalStyles`) evaporate during the build.
 - **Full TypeScript & `csstype` safety**: Validate CSS properties, pseudo-classes, `@media` queries, and theme tokens in your editor.
-- **Framework and bundler agnostic**: Works with React, Vue, Preact, Solid, Svelte, or vanilla TypeScript via `@vaporcss/vite-plugin`, `@vaporcss/rollup-plugin`, or `@vaporcss/babel-plugin`.
+- **Framework and bundler agnostic**: Works with React, Vue, Preact, Solid, Svelte, or vanilla TypeScript via `@vaporcss/plugin` (`vite`, `rollup`, `rolldown`, `esbuild`, `webpack`, `rspack`, `babel`).
 - **Small, predictable CSS output**: Deduplicates repeated declarations, sorts rules deterministically, prunes unused CSS, and supports `lightningcss` post-processing.
 
 Requires **Node.js `>=20`** and (if using TypeScript) **TypeScript `>=4.4`**.

@@ -2,17 +2,21 @@
 
 All VaporCSS plugins accept `VaporPluginOptions`. See [Types](/docs/API/types) for all option fields and defaults.
 
-## Vite (`@vaporcss/vite-plugin`)
+> **Upcoming in `v0.3.0` (`main`):** All bundler and Babel plugins are consolidated into `@vaporcss/plugin/<target>`.
+>
+> **Pre-`0.3.0` (`0.2.x`, deprecated):** Use `@vaporcss/vite-plugin` instead of `@vaporcss/plugin/vite`, `@vaporcss/rollup-plugin` instead of `@vaporcss/plugin/rollup`, and `@vaporcss/babel-plugin` instead of `@vaporcss/plugin/babel`.
 
-Add `VaporVitePlugin` to `vite.config.ts`:
+## Vite (`@vaporcss/plugin/vite`)
+
+Add the Vite plugin to `vite.config.ts`:
 
 ```ts
 import { defineConfig } from 'vite'
-import VaporVitePlugin from '@vaporcss/vite-plugin'
+import vapor from '@vaporcss/plugin/vite'
 
 export default defineConfig({
   plugins: [
-    VaporVitePlugin({
+    vapor({
       classPrefix: 'app-',
       varPrefix: 'var-',
       themeVarPrefix: 'theme-',
@@ -26,16 +30,16 @@ export default defineConfig({
 - **Development**: Serves compiled styles from a virtual module (`virtual:vapor-dev.css`) and invalidates it on file changes for HMR.
 - **Production**: Emits the deduplicated CSS asset at `fileName` and injects a `<link>` tag into `index.html`.
 
-## Rollup (`@vaporcss/rollup-plugin`)
+## Rollup (`@vaporcss/plugin/rollup`)
 
-Add `VaporRollupPlugin` to `rollup.config.js`:
+Add the Rollup plugin to `rollup.config.js`:
 
 ```js
-import VaporRollupPlugin from '@vaporcss/rollup-plugin'
+import vapor from '@vaporcss/plugin/rollup'
 
 export default {
   plugins: [
-    VaporRollupPlugin({
+    vapor({
       classPrefix: 'app-',
       varPrefix: 'var-',
       themeVarPrefix: 'theme-',
@@ -48,15 +52,15 @@ export default {
 
 During `generateBundle`, the plugin emits the compiled CSS asset at `fileName` and restores cached module rules across watch rebuilds.
 
-## Babel (`@vaporcss/babel-plugin`)
+## Babel (`@vaporcss/plugin/babel`)
 
-Pass options to `@vaporcss/babel-plugin` in your Babel configuration:
+Pass options to `@vaporcss/plugin/babel` in your Babel configuration:
 
 ```json
 {
   "plugins": [
     [
-      "@vaporcss/babel-plugin",
+      "@vaporcss/plugin/babel",
       {
         "classPrefix": "app-",
         "varPrefix": "var-",
@@ -70,16 +74,37 @@ Pass options to `@vaporcss/babel-plugin` in your Babel configuration:
 
 The Babel plugin transforms VaporCSS macro calls and stores generated CSS rules in `file.metadata.vaporcss`.
 
+## Unified Plugin (`@vaporcss/plugin/<target>`)
+
+`@vaporcss/plugin` provides subpath exports for all supported targets from a single package:
+
+- `@vaporcss/plugin/vite`
+- `@vaporcss/plugin/rollup`
+- `@vaporcss/plugin/rolldown`
+- `@vaporcss/plugin/esbuild`
+- `@vaporcss/plugin/webpack`
+- `@vaporcss/plugin/rspack`
+- `@vaporcss/plugin/babel`
+
+```ts
+import { defineConfig } from 'vite'
+import vapor from '@vaporcss/plugin/vite'
+
+export default defineConfig({
+  plugins: [vapor()],
+})
+```
+
 ## Lightning CSS Post-Processing
 
 In production builds (`env === "production"`), enable `lightningcss` to minify, add vendor prefixes, and lower modern CSS syntax. Install `lightningcss` as a dev dependency first.
 
 ```ts
-import VaporVitePlugin from '@vaporcss/vite-plugin'
+import vapor from '@vaporcss/plugin/vite'
 
 export default {
   plugins: [
-    VaporVitePlugin({
+    vapor({
       lightningcss: {
         minify: true,
         targets: { chrome: 95 << 16, safari: 15 << 16 },
@@ -93,7 +118,7 @@ Pass `lightningcss: true` to use default minification settings.
 
 ## CSS Dead-Code Elimination
 
-`@vaporcss/vite-plugin` and `@vaporcss/rollup-plugin` automatically prune unused CSS during `generateBundle`. No configuration is required.
+`@vaporcss/plugin/vite` and `@vaporcss/plugin/rollup` automatically prune unused CSS during `generateBundle`. No configuration is required.
 
 Before emitting `fileName`, the bundler plugin scans all emitted JS and HTML chunks for compiled class tokens (`classPrefix`) and theme variable markers (`--${themeVarPrefix}`). It then filters the stylesheet as follows:
 
@@ -102,4 +127,4 @@ Before emitting `fileName`, the bundler plugin scans all emitted JS and HTML chu
 - **Theme tokens**: Rules from `defineTheme` are kept only when `--${themeVarPrefix}` appears in surviving CSS rules or emitted bundle code.
 - **Global styles**: Rules from `defineGlobalStyles` are always kept.
 
-If you build a custom bundler integration on top of `@vaporcss/babel-plugin` or `@vaporcss/core`, you can use `CssDeadCodeFilter.fromSources(sources, { classPrefix, themeVarPrefix })` directly.
+If you build a custom bundler integration on top of `@vaporcss/plugin/babel` or `@vaporcss/core`, you can use `CssDeadCodeFilter.fromSources(sources, { classPrefix, themeVarPrefix })` directly.

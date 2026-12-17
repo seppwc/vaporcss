@@ -18,7 +18,7 @@
 
 - **Zero runtime overhead**: Macro calls (`defineStyles`, `defineVar`, `defineTheme`, `defineKeyframes`, `defineGlobalStyles`) evaporate during the build. Only plain string objects remain in your JavaScript bundle, making VaporCSS ready for React Server Components, SSR, and static sites.
 - **Full TypeScript & `csstype` safety**: Get editor autocomplete and type checking for CSS properties, pseudo-classes, `@media` queries, and theme tokens without long utility strings in your markup.
-- **Framework and bundler agnostic**: Use VaporCSS with React, Vue, Preact, Solid, Svelte, or vanilla TypeScript via `@vaporcss/vite-plugin`, `@vaporcss/rollup-plugin`, or `@vaporcss/babel-plugin`.
+- **Framework and bundler agnostic**: Use VaporCSS with React, Vue, Preact, Solid, Svelte, or vanilla TypeScript via `@vaporcss/plugin` (`vite`, `rollup`, `rolldown`, `esbuild`, `webpack`, `rspack`, `babel`).
 - **Small, predictable CSS output**: Repeated declarations share one atomic class. VaporCSS orders `@layer` rules, `@media` queries, `@supports` queries, and LVHA pseudo-classes deterministically, prunes unused CSS during bundle builds, and supports `lightningcss` post-processing.
 - **Real JavaScript composition**: Reuse local constants, cross-file token imports, static expressions, and object spreads with no separate CSS preprocessor or safelist config.
 
@@ -26,30 +26,36 @@
 
 Requires **Node.js `>=20`** and (if using TypeScript) **TypeScript `>=4.4`**.
 
-Install `vaporcss` and the plugin for your bundler as development dependencies:
+Install `vaporcss` and `@vaporcss/plugin` as development dependencies _(upcoming in `v0.3.0`, available on `main`)_:
 
 ```bash
-npm install -D vaporcss <PLUGIN>
+npm install -D vaporcss @vaporcss/plugin
 # or
-yarn add -D vaporcss <PLUGIN>
+yarn add -D vaporcss @vaporcss/plugin
 # or
-pnpm add -D vaporcss <PLUGIN>
+pnpm add -D vaporcss @vaporcss/plugin
 ```
 
-Available plugins:
+> **Pre-`0.3.0` (`0.2.x`, deprecated):** Install `@vaporcss/vite-plugin`, `@vaporcss/rollup-plugin`, or `@vaporcss/babel-plugin` instead of `@vaporcss/plugin`.
 
-- `@vaporcss/vite-plugin`
-- `@vaporcss/rollup-plugin`
-- `@vaporcss/babel-plugin`
+Import the subpath for your bundler or Babel target:
+
+- `@vaporcss/plugin/vite`
+- `@vaporcss/plugin/rollup`
+- `@vaporcss/plugin/rolldown`
+- `@vaporcss/plugin/esbuild`
+- `@vaporcss/plugin/webpack`
+- `@vaporcss/plugin/rspack`
+- `@vaporcss/plugin/babel`
 
 Add the plugin to your bundler config (for example, Vite):
 
 ```ts
 import { defineConfig } from "vite";
-import VaporVitePlugin from "@vaporcss/vite-plugin";
+import vapor from "@vaporcss/plugin/vite";
 
 export default defineConfig({
-  plugins: [VaporVitePlugin()],
+  plugins: [vapor()],
 });
 ```
 
@@ -290,7 +296,7 @@ At build time, VaporCSS removes the `defineGlobalStyles` call and writes the uns
 
 ## Configuration
 
-All plugins (`@vaporcss/babel-plugin`, `@vaporcss/vite-plugin`, and `@vaporcss/rollup-plugin`) accept `VaporPluginOptions`:
+All `@vaporcss/plugin/<target>` plugins accept `VaporPluginOptions`:
 
 ```ts
 VaporVitePlugin({
