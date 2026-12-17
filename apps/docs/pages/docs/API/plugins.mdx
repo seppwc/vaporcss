@@ -2,8 +2,6 @@
 
 All VaporCSS plugins accept `VaporPluginOptions`. See [Types](/docs/API/types) for all option fields and defaults.
 
-> **Upcoming in `v0.3.0` (`main`):** All bundler and Babel plugins are consolidated into `@vaporcss/plugin/<target>`.
->
 > **Pre-`0.3.0` (`0.2.x`, deprecated):** Use `@vaporcss/vite-plugin` instead of `@vaporcss/plugin/vite`, `@vaporcss/rollup-plugin` instead of `@vaporcss/plugin/rollup`, and `@vaporcss/babel-plugin` instead of `@vaporcss/plugin/babel`.
 
 ## Vite (`@vaporcss/plugin/vite`)
@@ -73,6 +71,8 @@ Pass options to `@vaporcss/plugin/babel` in your Babel configuration:
 ```
 
 The Babel plugin transforms VaporCSS macro calls and stores generated CSS rules in `file.metadata.vaporcss`.
+
+> **Unreleased (`main`):** `@vaporcss/plugin/babel` exports only the raw Babel plugin. Import integration helpers (`transformVaporModule`, `compileStyleRules`, `CssDeadCodeFilter`, `StylesheetCollector`, etc.) from `@vaporcss/plugin`.
 
 ## Unified Plugin (`@vaporcss/plugin/<target>`)
 

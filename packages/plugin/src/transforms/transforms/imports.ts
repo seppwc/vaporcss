@@ -1,6 +1,6 @@
 import type { NodePath } from "@babel/core";
 import * as t from "@babel/types";
-import type { StateManager } from "../../../lib/state";
+import type { StateManager } from "../../lib/state";
 
 function registerNamespaceImports(
   path: NodePath<t.ImportDeclaration>,

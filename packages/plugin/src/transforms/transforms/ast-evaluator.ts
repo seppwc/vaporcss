@@ -9,7 +9,7 @@ import {
 import {
   ModuleConstantResolver,
   type ResolvedExportTarget,
-} from "../../../lib/module-constant-resolver";
+} from "../../lib/module-constant-resolver";
 
 export interface AstStyleEvaluatorOptions {
   filename?: string;

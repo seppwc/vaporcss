@@ -1,17 +1,26 @@
 import { createUnplugin } from "unplugin";
 import type { VaporPluginOptions } from "@vaporcss/core";
-import { AdapterFactory } from "./adapter-factory";
-import { VaporBundlerAdapter } from "./domain/bundler/vapor-bundler.adapter";
+import { AdapterRegistry } from "./adapter-registry";
+import { VaporContext } from "./core/context";
+import { CssRenderer } from "./core/css-renderer";
+import { RuleStore } from "./core/rule-store";
+import { Transformer } from "./core/transformer";
 
 export {
-  VaporBundlerAdapter,
   type VaporBundleEntry,
   type VaporOutputBundle,
-} from "./domain/bundler/vapor-bundler.adapter";
+} from "./core/renderer";
 
 export const vaporUnplugin = createUnplugin<VaporPluginOptions | undefined>(
   (options = {}, meta) => {
-    const adapter = AdapterFactory.createAdapter(meta.framework, options);
-    return adapter.createUnpluginOptions(new VaporBundlerAdapter(options));
+    const fileName = options.fileName ?? "vapor.css";
+    const ruleStore = new RuleStore();
+    const renderer = new CssRenderer(ruleStore, options, fileName);
+    const ctx = new VaporContext(options, fileName, ruleStore, renderer);
+
+    const factory = AdapterRegistry.resolve(meta.framework);
+    const adapter = factory.create(ctx);
+
+    return [...new Transformer(ctx).hooks(), ...adapter.hooks()];
   }
 );

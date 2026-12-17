@@ -26,7 +26,7 @@
 
 Requires **Node.js `>=20`** and (if using TypeScript) **TypeScript `>=4.4`**.
 
-Install `vaporcss` and `@vaporcss/plugin` as development dependencies _(upcoming in `v0.3.0`, available on `main`)_:
+Install `vaporcss` and `@vaporcss/plugin` as development dependencies:
 
 ```bash
 npm install -D vaporcss @vaporcss/plugin
@@ -299,7 +299,9 @@ At build time, VaporCSS removes the `defineGlobalStyles` call and writes the uns
 All `@vaporcss/plugin/<target>` plugins accept `VaporPluginOptions`:
 
 ```ts
-VaporVitePlugin({
+import vapor from "@vaporcss/plugin/vite";
+
+vapor({
   env: "production",
   classPrefix: "vpr-",
   varPrefix: "vcp-",

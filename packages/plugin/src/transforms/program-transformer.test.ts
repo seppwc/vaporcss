@@ -1,16 +1,16 @@
 import { transformSync } from "@babel/core";
 import { describe, it, expect } from "vitest";
-import { BabelVaporAdapter } from "./babel.adapter";
+import { ProgramTransformer } from "./program-transformer";
 
-function runWithAdapter(code: string, options = {}) {
-  const adapter = new BabelVaporAdapter(options);
+function runWithTransformer(code: string, options = {}) {
+  const transformer = new ProgramTransformer(options);
   return transformSync(code, {
     filename: "/repo/src/Button.tsx",
     plugins: [
       () => ({
         visitor: {
           Program(path, pass) {
-            adapter.onProgramEnter(path, pass);
+            transformer.onProgramEnter(path, pass);
           },
         },
       }),
@@ -18,9 +18,9 @@ function runWithAdapter(code: string, options = {}) {
   });
 }
 
-describe("BabelVaporAdapter", () => {
+describe("ProgramTransformer", () => {
   it("transforms defineStyles and defineVar and attaches metadata", () => {
-    const result = runWithAdapter(
+    const result = runWithTransformer(
       `
       import { defineStyles, defineVar } from "vaporcss";
       const accent = defineVar("blue");
@@ -43,7 +43,7 @@ describe("BabelVaporAdapter", () => {
   });
 
   it("skips files without vaporcss imports", () => {
-    const result = runWithAdapter(`const x = 1 + 2;`);
+    const result = runWithTransformer(`const x = 1 + 2;`);
 
     expect(result?.code).toBe("const x = 1 + 2;");
     const meta = result?.metadata as { vaporcss?: { rules: unknown[] } };

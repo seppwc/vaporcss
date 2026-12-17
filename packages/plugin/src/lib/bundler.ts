@@ -14,7 +14,7 @@ import type {
   VaporPluginOptions,
   VaporRule,
 } from "@vaporcss/core";
-import VaporCSSPlugin from "../domain/babel";
+import VaporCSSPlugin from "../transforms/vapor-babel-plugin";
 import { createCssPostProcessor } from "./lightningcss-processor";
 import type { VaporMetadataPayload } from "./module-metadata";
 

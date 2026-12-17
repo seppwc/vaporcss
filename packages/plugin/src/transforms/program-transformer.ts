@@ -1,7 +1,7 @@
 import type { NodePath, PluginPass } from "@babel/core";
 import type * as t from "@babel/types";
 import type { VaporPluginOptions } from "@vaporcss/core";
-import { StateManager } from "../../lib/state";
+import { StateManager } from "../lib/state";
 import { parseDefineGlobalStyles } from "./transforms/define-global-styles";
 import { parseDefineKeyframes } from "./transforms/define-keyframes";
 import { parseDefineStyles } from "./transforms/define-styles";
@@ -9,7 +9,7 @@ import { parseDefineTheme } from "./transforms/define-theme";
 import { parseDefineVars } from "./transforms/define-vars";
 import { handleImports } from "./transforms/imports";
 
-export class BabelVaporAdapter {
+export class ProgramTransformer {
   constructor(private readonly options: VaporPluginOptions = {}) {}
 
   onProgramEnter(path: NodePath<t.Program>, pass: PluginPass): void {

@@ -1,7 +1,7 @@
 import type { NodePath } from "@babel/core";
 import * as t from "@babel/types";
 import { KeyframesCompiler, type KeyframesInput } from "@vaporcss/core";
-import type { StateManager } from "../../../lib/state";
+import type { StateManager } from "../../lib/state";
 import { AstStyleEvaluator } from "./ast-evaluator";
 
 export function parseDefineKeyframes(

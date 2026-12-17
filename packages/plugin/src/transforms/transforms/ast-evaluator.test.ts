@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest";
 import {
   ModuleConstantResolver,
   type ModuleFileSystem,
-} from "../../../lib/module-constant-resolver";
+} from "../../lib/module-constant-resolver";
 import { AstStyleEvaluator } from "./ast-evaluator";
 
 describe("AstStyleEvaluator", () => {

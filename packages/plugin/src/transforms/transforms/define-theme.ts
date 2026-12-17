@@ -5,7 +5,7 @@ import {
   ThemeCompiler,
   type ThemeInput,
 } from "@vaporcss/core";
-import type { StateManager } from "../../../lib/state";
+import type { StateManager } from "../../lib/state";
 import { AstStyleEvaluator } from "./ast-evaluator";
 
 const VALID_IDENTIFIER = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
