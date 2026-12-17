@@ -3,6 +3,14 @@
 <h5 style="margin:0 auto 0; text-align:center; text-wrap: pretty">A Zero-Runtime, Type-Safe CSS-in-JS Compiler That Emits Atomic CSS</h5>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/vaporcss"><img src="https://img.shields.io/npm/v/vaporcss?color=cb3837&logo=npm" alt="npm version" /></a>
+  <a href="https://github.com/seppwc/vaporcss/actions/workflows/ci.yml"><img src="https://github.com/seppwc/vaporcss/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/seppwc/vaporcss/blob/main/.nvmrc"><img src="https://img.shields.io/badge/node-24-339933?logo=node.js&logoColor=white" alt="Node.js 24" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-Ready-3178C6?logo=typescript&logoColor=white" alt="TypeScript Ready" /></a>
+  <a href="https://www.npmjs.com/package/vaporcss"><img src="https://img.shields.io/npm/l/vaporcss" alt="License" /></a>
+</p>
+
+<p align="center">
   Write typed style objects in JavaScript or TypeScript. VaporCSS compiles them at build time into plain class-name strings and one deduplicated atomic stylesheet (<code>vapor.css</code>).
 </p>
 
