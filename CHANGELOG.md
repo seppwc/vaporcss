@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.3.0 (2026-12-17)
+
+### Features
+
+- feat: add @vaporcss/plugin with bundler subpath exports (#41) (`3bd8bc1`)
+- feat(docs): add looping two-pane demos across docs pages (`d0bc391`)
+- feat(docs): add looping two-pane intro demo (`08de6c6`)
+
+### Bug Fixes
+
+- fix(docs): respect basePath in header logo link and root redirect (`84eab2b`)
+- fix(docs): set browser tab title on docs home page (`8427c0d`)
+- fix(docs): add VaporCSS metadata, page titles, round favicon, and dev polling (`b0a0da3`)
+
+### Refactors
+
+- refactor: adopt unplugin for Vite and Rollup plugins (#15) (`5cc3f9d`)
+
+### Documentation
+
+- docs: center README subtitle with align attribute (`42634f9`)
+- docs: add badges to READMEs (`39bf4dc`)
+- docs: update READMEs and remove pre-release notice (`c5b2135`)
+- docs: add documentation upkeep rules to AGENTS.md (`9aa2623`)
+- docs: add AI policy and update contributing and agent guidelines (`3cb7718`)
+- docs(intro): place intro demo between first two headings (`0b200fe`)
+- docs: refine home page meta description (`c6b3052`)
+
+### Maintenance
+
+- chore: remove legacy plugin packages (#41) (`cc4fc6a`)
+- chore: enforce minimum Node/TS versions and drop remote tsconfig schemas (`5b2df80`)
+- ci: require release environment for npm publish (`acec485`)
+- chore: remove redundant .cursor/rules files (`a692316`)
+
 ## v0.2.1 (2026-12-16)
 
 ### Features
