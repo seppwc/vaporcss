@@ -5,8 +5,8 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/vaporcss"><img src="https://img.shields.io/npm/v/vaporcss?color=cb3837&logo=npm" alt="npm version" /></a>
   <a href="https://github.com/seppwc/vaporcss/actions/workflows/ci.yml"><img src="https://github.com/seppwc/vaporcss/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/seppwc/vaporcss/blob/main/.nvmrc"><img src="https://img.shields.io/badge/node-24-339933?logo=node.js&logoColor=white" alt="Node.js 24" /></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-Ready-3178C6?logo=typescript&logoColor=white" alt="TypeScript Ready" /></a>
+  <a href="https://github.com/seppwc/vaporcss/blob/main/.nvmrc"><img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white" alt="Node.js >= 20" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-%3E%3D4.4-3178C6?logo=typescript&logoColor=white" alt="TypeScript >= 4.4" /></a>
   <a href="https://www.npmjs.com/package/vaporcss"><img src="https://img.shields.io/npm/l/vaporcss" alt="License" /></a>
 </p>
 
@@ -23,6 +23,8 @@
 - **Real JavaScript composition**: Reuse local constants, cross-file token imports, static expressions, and object spreads with no separate CSS preprocessor or safelist config.
 
 ## Installation
+
+Requires **Node.js `>=20`** and (if using TypeScript) **TypeScript `>=4.4`**.
 
 Install `vaporcss` and the plugin for your bundler as development dependencies:
 

@@ -4,6 +4,9 @@
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.2.1",
   "private": false,
+  "engines": {
+    "node": ">=20"
+  },
   "packageManager": "pnpm@8.9.0",
   "license": "MIT",
   "type": "module",
@@ -52,6 +55,14 @@
   },
   "dependencies": {
     "csstype": "^3.2.4"
+  },
+  "peerDependencies": {
+    "typescript": ">=4.4"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
   },
   "keywords": [
     "vapor",

@@ -1,5 +1,8 @@
 {
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "turbo run test",
     "test:watch": "turbo run test:watch",
