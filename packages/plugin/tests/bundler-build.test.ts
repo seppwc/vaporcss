@@ -1,0 +1,132 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { rolldown } from "rolldown";
+import { rollup } from "rollup";
+import { build as viteBuild } from "vite";
+import { describe, it, expect } from "vitest";
+import rolldownVapor from "../src/bundlers/rolldown";
+import rollupVapor from "../src/bundlers/rollup";
+import viteVapor from "../src/bundlers/vite";
+
+describe("Bundler Build Integration", () => {
+  it("transforms modules, prunes unused rules, and emits vapor.css in a Rollup build", async () => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-rollup-"));
+    try {
+      const stylesPath = path.join(tempDir, "styles.js");
+      const entryPath = path.join(tempDir, "entry.js");
+      fs.writeFileSync(
+        stylesPath,
+        `import { defineStyles } from "vaporcss";
+         export const used = defineStyles({ box: { color: "red" } });
+         export const unused = defineStyles({ box: { color: "blue" } });`
+      );
+      fs.writeFileSync(
+        entryPath,
+        `import { used } from "./styles.js";
+         export default used.box;`
+      );
+
+      const bundle = await rollup({
+        input: entryPath,
+        plugins: [rollupVapor({ fileName: "styles.css" })],
+      });
+      const { output } = await bundle.generate({ format: "esm" });
+      await bundle.close();
+
+      const jsChunk = output.find((item) => item.type === "chunk");
+      const cssAsset = output.find(
+        (item) => item.type === "asset" && item.fileName === "styles.css"
+      );
+
+      expect(jsChunk?.type === "chunk" && jsChunk.code).toContain("vpr-c3a1782");
+      expect(cssAsset?.type === "asset" && cssAsset.source).toBe(
+        ".vpr-c3a1782{color:red;}"
+      );
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("transforms modules, prunes unused rules, and emits vapor.css in a Rolldown build", async () => {
+    const tempDir = fs.mkdtempSync(
+      path.join(os.tmpdir(), "vaporcss-rolldown-")
+    );
+    try {
+      const stylesPath = path.join(tempDir, "styles.js");
+      const entryPath = path.join(tempDir, "entry.js");
+      fs.writeFileSync(
+        stylesPath,
+        `import { defineStyles } from "vaporcss";
+         export const used = defineStyles({ box: { color: "red" } });
+         export const unused = defineStyles({ box: { color: "blue" } });`
+      );
+      fs.writeFileSync(
+        entryPath,
+        `import { used } from "./styles.js";
+         export default used.box;`
+      );
+
+      const bundle = await rolldown({
+        input: entryPath,
+        plugins: [rolldownVapor({ fileName: "styles.css" })],
+      });
+      const { output } = await bundle.generate({ format: "esm" });
+      await bundle.close();
+
+      const jsChunk = output.find((item) => item.type === "chunk");
+      const cssAsset = output.find(
+        (item) => item.type === "asset" && item.fileName === "styles.css"
+      );
+
+      expect(jsChunk?.type === "chunk" && jsChunk.code).toContain("vpr-c3a1782");
+      expect(cssAsset?.type === "asset" && cssAsset.source).toBe(
+        ".vpr-c3a1782{color:red;}"
+      );
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("transforms modules, emits vapor.css, and injects stylesheet link in a Vite build", async () => {
+    const tempDir = fs.realpathSync(
+      fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-vite-"))
+    );
+    try {
+      fs.writeFileSync(
+        path.join(tempDir, "index.html"),
+        `<!doctype html><html><head></head><body><script type="module" src="/main.js"></script></body></html>`
+      );
+      fs.writeFileSync(
+        path.join(tempDir, "main.js"),
+        `import { defineStyles } from "vaporcss";
+         const styles = defineStyles({ box: { color: "red" } });
+         document.body.className = styles.box;`
+      );
+
+      await viteBuild({
+        root: tempDir,
+        logLevel: "silent",
+        plugins: [viteVapor({ fileName: "vapor.css" })],
+        build: {
+          outDir: path.join(tempDir, "dist"),
+          write: true,
+        },
+      });
+
+      const css = fs.readFileSync(
+        path.join(tempDir, "dist/vapor.css"),
+        "utf8"
+      );
+      const html = fs.readFileSync(
+        path.join(tempDir, "dist/index.html"),
+        "utf8"
+      );
+
+      expect(css).toBe(".vpr-c3a1782{color:red;}");
+      expect(html).toContain('<link rel="stylesheet" href="/vapor.css">');
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+});
