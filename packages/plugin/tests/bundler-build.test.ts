@@ -185,4 +185,50 @@ describe("Bundler Build Integration", () => {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
   });
+
+  it("includes styles on initial cold Vite dev load before client fetches entry scripts", async () => {
+    const tempDir = fs.realpathSync(
+      fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-vite-cold-"))
+    );
+    fs.mkdirSync(path.join(tempDir, "src"));
+    fs.writeFileSync(
+      path.join(tempDir, "index.html"),
+      `<!doctype html><html><head></head><body><script type="module" src="/src/main.js"></script></body></html>`
+    );
+    fs.writeFileSync(
+      path.join(tempDir, "src/main.js"),
+      `import { defineGlobalStyles, defineStyles } from "vaporcss";
+       defineGlobalStyles({ body: { margin: 0 } });
+       const styles = defineStyles({ box: { color: "red" } });
+       document.body.className = styles.box;`
+    );
+    const server = await createViteServer({
+      root: tempDir,
+      logLevel: "silent",
+      plugins: [viteVapor({ fileName: "vapor.css" })],
+      server: { port: 0 },
+    });
+    try {
+      await server.listen();
+      const address = server.httpServer?.address();
+      if (!address || typeof address === "string") {
+        throw new Error("Expected Vite dev server to bind a numeric port");
+      }
+      const baseUrl = `http://localhost:${address.port}`;
+
+      const htmlRes = await fetch(`${baseUrl}/`);
+      expect(htmlRes.status).toBe(200);
+
+      const virtualCssRes = await fetch(
+        `${baseUrl}/@id/__x00__virtual:vapor-dev.css`
+      );
+      const virtualCssJs = await virtualCssRes.text();
+      expect(virtualCssRes.status).toBe(200);
+      expect(virtualCssJs).toContain("body{margin:0;}");
+      expect(virtualCssJs).toContain(".vpr-c3a1782{color:red;}");
+    } finally {
+      await server.close();
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
 });

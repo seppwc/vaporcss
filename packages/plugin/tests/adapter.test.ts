@@ -373,6 +373,106 @@ describe("Bundler Core Collaborators", () => {
     expect(nextCalled).toBe(true);
   });
 
+  it("configures server.warmup.clientFiles when not already set", () => {
+    const devCss = new ViteDevCss(new RuleStore(), "vapor.css");
+    const [resolvePlugin] = devCss.hooks();
+    const configHook = resolvePlugin!.vite!.config as (config: {
+      server?: { warmup?: { clientFiles?: string[] } };
+    }) => unknown;
+
+    expect(configHook({})).toEqual({
+      server: {
+        warmup: {
+          clientFiles: [
+            "./index.html",
+            "./src/**/*.{js,jsx,ts,tsx,mjs,mts}",
+          ],
+        },
+      },
+    });
+    expect(
+      configHook({ server: { warmup: { clientFiles: ["./custom.ts"] } } })
+    ).toBeUndefined();
+  });
+
+  it("reloads virtual CSS on ws connection when rules changed after load", async () => {
+    const { transformer, configureServer, load } = createHarness();
+    const [transformPlugin] = transformer.hooks();
+    const connectionHandlers: Array<() => void> = [];
+    const reloadedIds: string[] = [];
+    const invalidatedIds: string[] = [];
+    const server = {
+      ws: {
+        on: (event: string, fn: () => void) => {
+          if (event === "connection") connectionHandlers.push(fn);
+        },
+      },
+      moduleGraph: {
+        getModuleById: (id: string) =>
+          id === "\0virtual:vapor-dev.css" ? { id } : undefined,
+        invalidateModule: (mod: { id: string }) => {
+          invalidatedIds.push(mod.id);
+        },
+      },
+      reloadModule: (mod: { id: string }) => {
+        reloadedIds.push(mod.id);
+      },
+    } as unknown as ViteDevServer;
+    configureServer(server);
+
+    load("\0virtual:vapor-dev.css");
+    await (
+      transformPlugin!.transform as (
+        code: string,
+        id: string
+      ) => Promise<unknown>
+    )(
+      `import { defineStyles } from "vaporcss";
+       export const s = defineStyles({ box: { color: "red" } });`,
+      "/src/box.ts"
+    );
+    invalidatedIds.length = 0;
+    reloadedIds.length = 0;
+
+    connectionHandlers[0]!();
+
+    expect(invalidatedIds).toEqual(["\0virtual:vapor-dev.css"]);
+    expect(reloadedIds).toEqual(["\0virtual:vapor-dev.css"]);
+  });
+
+  it("warms up local module scripts in transformIndexHtml", async () => {
+    const devCss = new ViteDevCss(new RuleStore(), "vapor.css");
+    const [, servePlugin] = devCss.hooks();
+    const warmedUrls: string[] = [];
+    const transformIndexHtml = servePlugin!.vite!.transformIndexHtml as (
+      html: string,
+      ctx: {
+        server?: {
+          config: { base: string };
+          warmupRequest: (url: string) => Promise<void>;
+        };
+      }
+    ) => Promise<{ html: string; tags: Array<Record<string, unknown>> }>;
+
+    await transformIndexHtml(
+      `<html><body>
+        <script type="module" src="/app/src/main.tsx"></script>
+        <script type="module" src="https://cdn.example.com/lib.js"></script>
+        <script type="module" src="/@vite/client"></script>
+      </body></html>`,
+      {
+        server: {
+          config: { base: "/app/" },
+          warmupRequest: async (url: string) => {
+            warmedUrls.push(url);
+          },
+        },
+      }
+    );
+
+    expect(warmedUrls).toEqual(["/src/main.tsx"]);
+  });
+
   function createHarness() {
     const ruleStore = new RuleStore();
     const renderer = new CssRenderer(ruleStore, {}, "vapor.css");
