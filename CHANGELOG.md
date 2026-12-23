@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.2 (2026-12-23)
+
+### Bug Fixes
+
+- fix(plugin): inject dev stylesheet in Vite serve mode and add React example (#44) (`993f7ab`)
+
+### Tests
+
+- test(plugin): add bundler build integration tests for rolldown, rollup, and vite (#17) (`397e5d8`)
+
 ## v0.3.1 (2026-12-17)
 
 ### Refactors

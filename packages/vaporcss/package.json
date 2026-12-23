@@ -2,7 +2,7 @@
   "name": "vaporcss",
   "description": "A CSS-in-JS solution that compiles away to Atomic CSS Classes",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": false,
   "engines": {
     "node": ">=20"
