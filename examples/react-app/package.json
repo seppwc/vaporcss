@@ -1,0 +1,49 @@
+{
+  "name": "@vaporcss/example-react",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:vite": "vite --config configs/vite.config.ts",
+    "build": "pnpm build:vite && pnpm build:rollup && pnpm build:rolldown && pnpm build:esbuild && pnpm build:webpack && pnpm build:rspack && pnpm build:babel",
+    "build:vite": "vite build --config configs/vite.config.ts",
+    "build:rollup": "node scripts/build-rollup.mjs",
+    "build:rolldown": "node scripts/build-rolldown.mjs",
+    "build:esbuild": "node scripts/build-esbuild.mjs",
+    "build:webpack": "node scripts/build-webpack.mjs",
+    "build:rspack": "node scripts/build-rspack.mjs",
+    "build:babel": "node scripts/build-babel.mjs",
+    "test": "vitest run",
+    "lint": "eslint \"src/**/*.ts*\" \"tests/**/*.ts*\""
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vaporcss": "workspace:*"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@babel/preset-react": "^7.26.3",
+    "@babel/preset-typescript": "^7.27.0",
+    "@rollup/plugin-commonjs": "^28.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "@rollup/plugin-replace": "^6.0.0",
+    "@rspack/core": "^1.2.0",
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vaporcss/eslint-config": "workspace:*",
+    "@vaporcss/plugin": "workspace:*",
+    "@vaporcss/typescript-config": "workspace:*",
+    "@vitejs/plugin-react": "^4.7.0",
+    "esbuild": "^0.25.0",
+    "esbuild-loader": "^4.2.2",
+    "eslint": "^8.57.1",
+    "rolldown": "^1.5.0",
+    "rollup": "^4.70.0",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^1.6.1",
+    "webpack": "^5.97.0"
+  }
+}

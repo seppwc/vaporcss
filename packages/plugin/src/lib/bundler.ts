@@ -3,6 +3,10 @@ import {
   type BabelFileResult,
   type PluginItem,
 } from "@babel/core";
+// @ts-expect-error -- no declaration file for Babel syntax plugin
+import syntaxJsx from "@babel/plugin-syntax-jsx";
+// @ts-expect-error -- no declaration file for Babel syntax plugin
+import syntaxTypescript from "@babel/plugin-syntax-typescript";
 import {
   StyleRule,
   Stylesheet,
@@ -48,8 +52,8 @@ export function shouldTransformCode(
 const SYNTAX_PLUGIN_MATCHERS: ReadonlyArray<
   readonly [pattern: RegExp, plugin: PluginItem]
 > = [
-  [/\.[mc]?ts$/i, ["@babel/plugin-syntax-typescript", { isTSX: false }]],
-  [/\.tsx$/i, ["@babel/plugin-syntax-typescript", { isTSX: true }]],
+  [/\.[mc]?ts$/i, [syntaxTypescript as PluginItem, { isTSX: false }]],
+  [/\.tsx$/i, [syntaxTypescript as PluginItem, { isTSX: true }]],
 ];
 
 function getBabelPlugins(
@@ -57,9 +61,9 @@ function getBabelPlugins(
   options: VaporPluginOptions
 ): PluginItem[] {
   const cleanId = id.split(/[?#]/, 1)[0] ?? id;
-  const syntaxPlugin =
+  const syntaxPlugin: PluginItem =
     SYNTAX_PLUGIN_MATCHERS.find(([pattern]) => pattern.test(cleanId))?.[1] ??
-    "@babel/plugin-syntax-jsx";
+    (syntaxJsx as PluginItem);
 
   return [syntaxPlugin, [VaporCSSPlugin, options]];
 }

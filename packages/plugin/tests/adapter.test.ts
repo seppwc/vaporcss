@@ -279,6 +279,100 @@ describe("Bundler Core Collaborators", () => {
     );
   });
 
+  it("injects virtual dev stylesheet script via transformIndexHtml", () => {
+    const ruleStore = new RuleStore();
+    const devCss = new ViteDevCss(ruleStore, "vapor.css");
+    const [, servePlugin] = devCss.hooks();
+    const transformIndexHtml = servePlugin!.vite!.transformIndexHtml as (
+      html: string,
+      ctx: { server?: { config: { base: string } } }
+    ) => { html: string; tags: Array<Record<string, unknown>> };
+
+    const result = transformIndexHtml("<html><body></body></html>", {
+      server: { config: { base: "/app/" } },
+    });
+
+    expect(result.tags).toEqual([
+      {
+        tag: "script",
+        attrs: {
+          type: "module",
+          src: "/app/@id/__x00__virtual:vapor-dev.css",
+        },
+        injectTo: "body",
+      },
+    ]);
+  });
+
+  it("serves compiled CSS over HTTP for fileName and passes through other routes", async () => {
+    const { transformer, configureServer } = createHarness();
+    const [transformPlugin] = transformer.hooks();
+    const middlewares: Array<
+      (
+        req: { method?: string; url?: string },
+        res: {
+          statusCode?: number;
+          headers: Record<string, string>;
+          body?: string;
+          setHeader: (k: string, v: string) => void;
+          end: (body?: string) => void;
+        },
+        next: () => void
+      ) => void
+    > = [];
+    const server = {
+      config: { base: "/" },
+      middlewares: {
+        use: (fn: (typeof middlewares)[number]) => {
+          middlewares.push(fn);
+        },
+      },
+      moduleGraph: { getModuleById: () => undefined },
+    } as unknown as ViteDevServer;
+    configureServer(server);
+    await (
+      transformPlugin!.transform as (
+        code: string,
+        id: string
+      ) => Promise<unknown>
+    )(
+      `import { defineStyles } from "vaporcss";
+       export const s = defineStyles({ box: { color: "red" } });`,
+      "/src/box.ts"
+    );
+
+    const headers: Record<string, string> = {};
+    let body: string | undefined;
+    let nextCalled = false;
+    const res = {
+      statusCode: 0,
+      headers,
+      setHeader: (k: string, v: string) => {
+        headers[k] = v;
+      },
+      end: (b?: string) => {
+        body = b;
+      },
+    };
+    middlewares[0]!(
+      { method: "GET", url: "/vapor.css?t=123" },
+      res,
+      () => {
+        nextCalled = true;
+      }
+    );
+
+    expect(nextCalled).toBe(false);
+    expect(res.statusCode).toBe(200);
+    expect(headers["Content-Type"]).toBe("text/css");
+    expect(body).toBe(".vpr-c3a1782{color:red;}");
+
+    middlewares[0]!({ method: "GET", url: "/other.css" }, res, () => {
+      nextCalled = true;
+    });
+    expect(nextCalled).toBe(true);
+  });
+
   function createHarness() {
     const ruleStore = new RuleStore();
     const renderer = new CssRenderer(ruleStore, {}, "vapor.css");

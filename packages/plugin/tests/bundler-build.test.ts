@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { rolldown } from "rolldown";
 import { rollup } from "rollup";
-import { build as viteBuild } from "vite";
+import { build as viteBuild, createServer as createViteServer } from "vite";
 import { describe, it, expect } from "vitest";
 import rolldownVapor from "../src/bundlers/rolldown";
 import rollupVapor from "../src/bundlers/rollup";
@@ -126,6 +126,62 @@ describe("Bundler Build Integration", () => {
       expect(css).toBe(".vpr-c3a1782{color:red;}");
       expect(html).toContain('<link rel="stylesheet" href="/vapor.css">');
     } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("injects dev stylesheet in index.html and serves compiled CSS in Vite serve mode", async () => {
+    const tempDir = fs.realpathSync(
+      fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-vite-serve-"))
+    );
+    const server = await createViteServer({
+      root: tempDir,
+      logLevel: "silent",
+      plugins: [viteVapor({ fileName: "vapor.css" })],
+      server: { port: 0 },
+    });
+    try {
+      fs.writeFileSync(
+        path.join(tempDir, "index.html"),
+        `<!doctype html><html><head></head><body><script type="module" src="/main.js"></script></body></html>`
+      );
+      fs.writeFileSync(
+        path.join(tempDir, "main.js"),
+        `import { defineStyles } from "vaporcss";
+         const styles = defineStyles({ box: { color: "red" } });
+         document.body.className = styles.box;`
+      );
+
+      await server.listen();
+      const address = server.httpServer?.address();
+      if (!address || typeof address === "string") {
+        throw new Error("Expected Vite dev server to bind a numeric port");
+      }
+      const baseUrl = `http://localhost:${address.port}`;
+
+      const htmlRes = await fetch(`${baseUrl}/`);
+      const html = await htmlRes.text();
+      expect(htmlRes.status).toBe(200);
+      expect(html).toContain(
+        '<script type="module" src="/@id/__x00__virtual:vapor-dev.css"></script>'
+      );
+
+      await fetch(`${baseUrl}/main.js`);
+
+      const virtualCssRes = await fetch(
+        `${baseUrl}/@id/__x00__virtual:vapor-dev.css`
+      );
+      const virtualCssJs = await virtualCssRes.text();
+      expect(virtualCssRes.status).toBe(200);
+      expect(virtualCssJs).toContain(".vpr-c3a1782{color:red;}");
+
+      const httpCssRes = await fetch(`${baseUrl}/vapor.css`);
+      const httpCss = await httpCssRes.text();
+      expect(httpCssRes.status).toBe(200);
+      expect(httpCssRes.headers.get("content-type")).toContain("text/css");
+      expect(httpCss).toBe(".vpr-c3a1782{color:red;}");
+    } finally {
+      await server.close();
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
   });
