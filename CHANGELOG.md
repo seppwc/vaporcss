@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.3 (2026-12-23)
+
+### Bug Fixes
+
+- fix(vite): ensure virtual CSS includes styles on cold dev load (#45) (`b01b998`)
+
 ## v0.3.2 (2026-12-23)
 
 ### Bug Fixes
