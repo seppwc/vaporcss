@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.0 (2026-12-24)
+
+### Features
+
+- feat: support theme-defined responsive and container query aliases (#39) (#47) (`4a15424`)
+- feat: add defineVariant for type-safe style variants (#38) (#46) (`e3e1653`)
+
 ## v0.3.3 (2026-12-23)
 
 ### Bug Fixes
