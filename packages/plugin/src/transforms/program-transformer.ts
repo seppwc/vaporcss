@@ -6,6 +6,7 @@ import { parseDefineGlobalStyles } from "./transforms/define-global-styles";
 import { parseDefineKeyframes } from "./transforms/define-keyframes";
 import { parseDefineStyles } from "./transforms/define-styles";
 import { parseDefineTheme } from "./transforms/define-theme";
+import { parseDefineVariant } from "./transforms/define-variant";
 import { parseDefineVars } from "./transforms/define-vars";
 import { handleImports } from "./transforms/imports";
 
@@ -66,6 +67,16 @@ export class ProgramTransformer {
         CallExpression(callPath) {
           if (state.imports.isCallTo(callPath, "defineStyles")) {
             parseDefineStyles(callPath, state);
+          }
+        },
+      });
+    }
+
+    if (state.imports.hasImport("defineVariant")) {
+      path.traverse({
+        CallExpression(callPath) {
+          if (state.imports.isCallTo(callPath, "defineVariant")) {
+            parseDefineVariant(callPath, state);
           }
         },
       });

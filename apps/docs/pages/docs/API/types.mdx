@@ -81,3 +81,26 @@ export type GlobalStyles = {
     | undefined
 }
 ```
+
+## `VariantConfig` and `VariantProps` _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+Use `VariantConfig` as the input type for `defineVariant`, and `VariantProps<typeof fn>` to infer the variant option props of a compiled variant function.
+
+```ts
+export type VariantDefinitions = Record<string, Record<string, VaporProperty>>
+
+export interface VariantConfig<
+  V extends VariantDefinitions = VariantDefinitions,
+> {
+  base?: VaporProperty
+  variants?: V
+  compoundVariants?: Array<CompoundVariant<V>>
+  defaultVariants?: VariantSelection<V>
+}
+
+export type VariantProps<T extends (options?: never) => string> = NonNullable<
+  Parameters<T>[0]
+>
+```

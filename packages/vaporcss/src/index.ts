@@ -93,4 +93,46 @@ export function defineTheme<
   throw Error("defineTheme: Should not be called at runtime");
 }
 
+export type VariantDefinitions = Record<string, Record<string, VaporProperty>>;
+
+type StringToBoolean<T> = T extends "true" | "false" ? boolean : T;
+
+export type VariantSelection<V extends VariantDefinitions> = {
+  [K in keyof V]?: StringToBoolean<keyof V[K]>;
+};
+
+export type CompoundVariantSelection<V extends VariantDefinitions> = {
+  [K in keyof V]?:
+    | StringToBoolean<keyof V[K]>
+    | Array<StringToBoolean<keyof V[K]>>;
+};
+
+export interface CompoundVariant<V extends VariantDefinitions> {
+  variants: CompoundVariantSelection<V>;
+  style: VaporProperty;
+}
+
+export interface VariantConfig<
+  V extends VariantDefinitions = VariantDefinitions,
+> {
+  base?: VaporProperty;
+  variants?: V;
+  compoundVariants?: Array<CompoundVariant<V>>;
+  defaultVariants?: VariantSelection<V>;
+}
+
+export type VariantFunction<V extends VariantDefinitions> = (
+  options?: VariantSelection<V>
+) => string;
+
+export type VariantProps<T extends (options?: never) => string> = NonNullable<
+  Parameters<T>[0]
+>;
+
+export function defineVariant<
+  V extends VariantDefinitions = Record<string, never>,
+>(_config: VariantConfig<V>): VariantFunction<V> {
+  throw Error("defineVariant: Should not be called at runtime");
+}
+
 export const theme = {} satisfies Theme;

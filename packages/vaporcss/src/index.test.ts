@@ -4,6 +4,7 @@ import {
   defineKeyframes,
   defineStyles,
   defineTheme,
+  defineVariant,
   defineVar,
   theme,
 } from "./index";
@@ -50,6 +51,22 @@ describe("vaporcss runtime stubs", () => {
         block: { card: { padding: "1rem" } },
       })
     ).toThrow("defineTheme: Should not be called at runtime");
+  });
+
+  it("throws when defineVariant is called at runtime", () => {
+    expect(() =>
+      defineVariant({
+        base: { borderRadius: "6px" },
+        variants: {
+          intent: {
+            primary: { color: "white" },
+          },
+        },
+        defaultVariants: {
+          intent: "primary",
+        },
+      })
+    ).toThrow("defineVariant: Should not be called at runtime");
   });
 
   it("exports theme as an empty object", () => {

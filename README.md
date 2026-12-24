@@ -135,6 +135,39 @@ Generated CSS output (`vapor.css`):
 }
 ```
 
+### Style Variants with `defineVariant` _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+Define type-safe component variants with optional `base`, `variants`, `compoundVariants`, and `defaultVariants`:
+
+```tsx
+import { defineVariant } from "vaporcss";
+
+const button = defineVariant({
+  base: {
+    borderRadius: "6px",
+    fontWeight: 600,
+  },
+  variants: {
+    intent: {
+      primary: { background: "indigo", color: "white" },
+      secondary: { background: "#e5e7eb", color: "#111827" },
+    },
+    size: {
+      sm: { padding: "4px 8px" },
+      md: { padding: "8px 16px" },
+    },
+  },
+  defaultVariants: {
+    intent: "primary",
+    size: "md",
+  },
+});
+
+// button({ intent: "secondary", size: "sm" }) -> "vpr-... vpr-..."
+```
+
 ### Scoped CSS Variables
 
 Define and override CSS custom properties safely with `defineVar`:

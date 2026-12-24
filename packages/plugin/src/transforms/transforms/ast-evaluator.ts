@@ -5,6 +5,7 @@ import {
   type GlobalStylesInput,
   type StyleDeclarations,
   type StyleDeclarationValue,
+  type VariantInput,
 } from "@vaporcss/core";
 import {
   ModuleConstantResolver,
@@ -15,6 +16,7 @@ export interface AstStyleEvaluatorOptions {
   filename?: string;
   moduleResolver?: ModuleConstantResolver;
   allowObjectArrays?: boolean;
+  allowBooleans?: boolean;
 }
 
 function unwrapExpression(path: NodePath<t.Node>): NodePath<t.Node> {
@@ -39,6 +41,7 @@ export class AstStyleEvaluator {
   private readonly filename?: string;
   private readonly moduleResolver?: ModuleConstantResolver;
   private readonly allowObjectArrays: boolean;
+  private readonly allowBooleans: boolean;
   private readonly activeNodes = new Set<t.Node>();
 
   constructor(options: AstStyleEvaluatorOptions = {}) {
@@ -47,6 +50,7 @@ export class AstStyleEvaluator {
       options.moduleResolver ??
       (options.filename ? new ModuleConstantResolver() : undefined);
     this.allowObjectArrays = options.allowObjectArrays ?? false;
+    this.allowBooleans = options.allowBooleans ?? false;
   }
 
   evaluateObject(
@@ -61,12 +65,19 @@ export class AstStyleEvaluator {
     return this.evaluateObjectNode(path) as unknown as GlobalStylesInput;
   }
 
+  evaluateVariantObject(
+    path: NodePath<t.ObjectExpression>
+  ): VariantInput {
+    return this.evaluateObjectNode(path) as unknown as VariantInput;
+  }
+
   private withFilename(filename: string): AstStyleEvaluator {
     if (filename === this.filename) return this;
     return new AstStyleEvaluator({
       filename,
       moduleResolver: this.moduleResolver,
       allowObjectArrays: this.allowObjectArrays,
+      allowBooleans: this.allowBooleans,
     });
   }
 
@@ -389,10 +400,17 @@ export class AstStyleEvaluator {
     }
   }
 
+  private isPrimitiveValue(value: unknown): value is string | number {
+    if (typeof value === "string" || typeof value === "number") {
+      return true;
+    }
+    return this.allowBooleans && typeof value === "boolean";
+  }
+
   private isSupportedArrayElement(
     value: unknown
   ): value is string | number | StyleDeclarations {
-    if (typeof value === "string" || typeof value === "number") {
+    if (this.isPrimitiveValue(value)) {
       return true;
     }
     return (
@@ -414,12 +432,12 @@ export class AstStyleEvaluator {
   private isPrimitiveArray(value: unknown): value is Array<string | number> {
     return (
       Array.isArray(value) &&
-      value.every((item) => typeof item === "string" || typeof item === "number")
+      value.every((item) => this.isPrimitiveValue(item))
     );
   }
 
   private isSupportedValue(value: unknown): value is StyleDeclarationValue {
-    if (typeof value === "string" || typeof value === "number") {
+    if (this.isPrimitiveValue(value)) {
       return true;
     }
     if (this.isPrimitiveArray(value)) {
@@ -458,7 +476,11 @@ export class AstStyleEvaluator {
     }
 
     const resolved = this.tryEvaluateNode(keyNode as NodePath<t.Node>);
-    if (typeof resolved === "string" || typeof resolved === "number") {
+    if (
+      typeof resolved === "string" ||
+      typeof resolved === "number" ||
+      typeof resolved === "boolean"
+    ) {
       return String(resolved);
     }
 
@@ -469,7 +491,11 @@ export class AstStyleEvaluator {
     if (keyNode.isIdentifier()) {
       return keyNode.node.name;
     }
-    if (keyNode.isStringLiteral() || keyNode.isNumericLiteral()) {
+    if (
+      keyNode.isStringLiteral() ||
+      keyNode.isNumericLiteral() ||
+      keyNode.isBooleanLiteral()
+    ) {
       return String(keyNode.node.value);
     }
     return "";

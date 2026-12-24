@@ -1,0 +1,71 @@
+# Style Variants with `defineVariant` _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+Use `defineVariant` to define type-safe component variants with optional `base`, `variants`, `compoundVariants`, and `defaultVariants`. At build time, VaporCSS compiles every style block into deduplicated atomic CSS classes in `vapor.css` and emits a minimal runtime lookup function.
+
+## Basic Usage
+
+```tsx
+import { defineVariant } from 'vaporcss'
+
+const button = defineVariant({
+  base: {
+    borderRadius: '6px',
+    fontWeight: 600,
+  },
+  variants: {
+    intent: {
+      primary: { background: 'indigo', color: 'white' },
+      secondary: { background: '#e5e7eb', color: '#111827' },
+    },
+    size: {
+      sm: { padding: '4px 8px' },
+      md: { padding: '8px 16px' },
+    },
+  },
+  defaultVariants: {
+    intent: 'primary',
+    size: 'md',
+  },
+})
+
+// Uses defaultVariants when no arguments are passed:
+button()
+
+// Overrides selected variants:
+button({ intent: 'secondary', size: 'sm' })
+```
+
+## Boolean Variants and `compoundVariants`
+
+Variant groups with `true` or `false` keys accept boolean values at runtime. Use `compoundVariants` to apply extra styles when multiple variant conditions match together.
+
+```tsx
+import { defineVariant, type VariantProps } from 'vaporcss'
+
+const badge = defineVariant({
+  variants: {
+    intent: {
+      primary: { color: 'white' },
+      neutral: { color: '#111827' },
+    },
+    disabled: {
+      true: { opacity: 0.5 },
+      false: { opacity: 1 },
+    },
+  },
+  compoundVariants: [
+    {
+      variants: { intent: ['primary', 'neutral'], disabled: true },
+      style: { cursor: 'not-allowed' },
+    },
+  ],
+  defaultVariants: {
+    intent: 'primary',
+    disabled: false,
+  },
+})
+
+type BadgeVariants = VariantProps<typeof badge>
+```
