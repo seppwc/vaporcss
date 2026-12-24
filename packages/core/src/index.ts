@@ -45,6 +45,12 @@ export {
 export { Stylesheet, type StyleRulesMap } from "./stylesheet/stylesheet";
 export { StylesheetCollector } from "./stylesheet/stylesheet-collector";
 export {
+  buildAtRuleAliases,
+  resolveAtRuleAlias,
+  type AtRuleAliasesMap,
+  type NormalizedAtRuleAliases,
+} from "./theme/at-rule-aliases";
+export {
   ThemeCompiler,
   type CompiledThemeResult,
   type ThemeCompilerOptions,

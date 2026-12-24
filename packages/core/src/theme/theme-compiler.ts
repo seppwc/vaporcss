@@ -12,6 +12,11 @@ import { hash } from "../shared/hash";
 import { isPlainObject } from "../shared/object";
 import { kebabize } from "../shared/string";
 import { CssVariable } from "../variables/css-variable";
+import {
+  buildAtRuleAliases,
+  resolveAtRuleAlias,
+  type AtRuleAliasesMap,
+} from "./at-rule-aliases";
 
 export type ThemeTokenValue = string | number;
 
@@ -21,6 +26,8 @@ export interface ThemeVariablesInput {
 
 export interface ThemeInput {
   variables?: ThemeVariablesInput;
+  breakpoints?: Record<string, string>;
+  containers?: Record<string, string>;
   composition?: Record<string, StyleDeclarations>;
   block?: Record<string, StyleDeclarations>;
   keyframes?: Record<string, KeyframesInput>;
@@ -31,11 +38,13 @@ export interface ThemeCompilerOptions {
   varPrefix?: string;
   includeClassNames?: boolean;
   scopeKey?: string;
+  atRuleAliases?: AtRuleAliasesMap;
 }
 
 export interface CompiledThemeResult {
   themeObject: Record<string, unknown>;
   rules: StyleRule[];
+  atRuleAliases: Record<string, string>;
 }
 
 interface DeclarationGroup {
@@ -46,6 +55,8 @@ interface DeclarationGroup {
 
 const RESERVED_THEME_KEYS = new Set([
   "variables",
+  "breakpoints",
+  "containers",
   "composition",
   "block",
   "keyframes",
@@ -79,7 +90,8 @@ function collectDeclarationGroups(
   declarations: StyleDeclarations,
   selector: CssSelector,
   atRules: string[],
-  groupsByKey: Map<string, DeclarationGroup>
+  groupsByKey: Map<string, DeclarationGroup>,
+  atRuleAliases: AtRuleAliasesMap
 ): void {
   const key = `${atRules.join("|")}::${selector.value}`;
 
@@ -100,12 +112,25 @@ function collectDeclarationGroups(
       continue;
     }
 
+    const resolvedAtRule = resolveAtRuleAlias(property, atRuleAliases);
+    if (resolvedAtRule) {
+      collectDeclarationGroups(
+        value as StyleDeclarations,
+        selector,
+        [...atRules, resolvedAtRule],
+        groupsByKey,
+        atRuleAliases
+      );
+      continue;
+    }
+
     if (property.startsWith("@")) {
       collectDeclarationGroups(
         value as StyleDeclarations,
         selector,
         [...atRules, property],
-        groupsByKey
+        groupsByKey,
+        atRuleAliases
       );
       continue;
     }
@@ -114,7 +139,8 @@ function collectDeclarationGroups(
       value as StyleDeclarations,
       selector.nest(property),
       atRules,
-      groupsByKey
+      groupsByKey,
+      atRuleAliases
     );
   }
 }
@@ -124,16 +150,27 @@ export class ThemeCompiler {
   private readonly varPrefix: string;
   private readonly includeClassNames: boolean;
   private readonly scopeKey: string;
+  private readonly inheritedAtRuleAliases: AtRuleAliasesMap;
 
   constructor(options: ThemeCompilerOptions = {}) {
     this.classPrefix = options.classPrefix ?? "vpr-";
     this.varPrefix = options.varPrefix ?? "vth-";
     this.includeClassNames = options.includeClassNames ?? true;
     this.scopeKey = options.scopeKey ?? "";
+    this.inheritedAtRuleAliases = options.atRuleAliases ?? {};
   }
 
   compile(input: ThemeInput): CompiledThemeResult {
     const rules: StyleRule[] = [];
+
+    const { breakpoints, containers, aliases } = buildAtRuleAliases(
+      input.breakpoints,
+      input.containers
+    );
+    const mergedAliases: Record<string, string> = {
+      ...this.inheritedAtRuleAliases,
+      ...aliases,
+    };
 
     const { tokenRefs, variableNames, variableDeclarations } =
       this.compileVariables(input.variables ?? {});
@@ -148,20 +185,28 @@ export class ThemeCompiler {
     const composition = this.compileScopedLayer(
       "composition",
       input.composition ?? {},
-      rules
+      rules,
+      mergedAliases
     );
-    const block = this.compileScopedLayer("block", input.block ?? {}, rules);
+    const block = this.compileScopedLayer(
+      "block",
+      input.block ?? {},
+      rules,
+      mergedAliases
+    );
     const keyframes = this.compileKeyframes(input.keyframes ?? {}, rules);
 
     const themeObject: Record<string, unknown> = {
       ...tokenRefs,
       variables: variableNames,
+      breakpoints,
+      containers,
       composition,
       block,
       keyframes,
     };
 
-    return { themeObject, rules };
+    return { themeObject, rules, atRuleAliases: aliases };
   }
 
   private compileKeyframes(
@@ -260,7 +305,8 @@ export class ThemeCompiler {
   private compileScopedLayer(
     layerName: "composition" | "block",
     entries: Record<string, StyleDeclarations>,
-    rules: StyleRule[]
+    rules: StyleRule[],
+    atRuleAliases: AtRuleAliasesMap
   ): Record<string, string> {
     const classMap: Record<string, string> = {};
 
@@ -273,7 +319,8 @@ export class ThemeCompiler {
         declarations,
         CssSelector.root(),
         [],
-        groupsByKey
+        groupsByKey,
+        atRuleAliases
       );
 
       const groups = Array.from(groupsByKey.values());

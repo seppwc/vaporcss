@@ -111,5 +111,67 @@ describe("ThemeCompiler", () => {
         variables: { keyframes: { fadeIn: "1" } },
       })
     ).toThrow('top-level variable group "keyframes" conflicts with reserved theme property');
+    expect(() =>
+      compiler.compile({
+        variables: { breakpoints: { sm: "640px" } },
+      })
+    ).toThrow('top-level variable group "breakpoints" conflicts with reserved theme property');
+    expect(() =>
+      compiler.compile({
+        variables: { containers: { card: "320px" } },
+      })
+    ).toThrow('top-level variable group "containers" conflicts with reserved theme property');
+  });
+
+  it("compiles breakpoints and containers and resolves aliases inside composition and block layers", () => {
+    const compiler = new ThemeCompiler();
+
+    const result = compiler.compile({
+      breakpoints: {
+        md: "(min-width: 768px)",
+      },
+      containers: {
+        cardSm: "(min-width: 320px)",
+      },
+      composition: {
+        grid: {
+          display: "grid",
+          md: { gridTemplateColumns: "1fr 1fr" },
+        },
+      },
+      block: {
+        card: {
+          padding: "1rem",
+          "@cardSm": { padding: "1.5rem" },
+        },
+      },
+    });
+
+    const stylesheet = new Stylesheet();
+    stylesheet.addRules(result.rules);
+    const lines = stylesheet.compile().split("\n");
+
+    expect(result.themeObject.breakpoints).toEqual({
+      md: "@media (min-width: 768px)",
+    });
+    expect(result.themeObject.containers).toEqual({
+      cardSm: "@container (min-width: 320px)",
+    });
+    expect(result.atRuleAliases).toEqual({
+      md: "@media (min-width: 768px)",
+      cardSm: "@container (min-width: 320px)",
+    });
+    expect(lines[0]).toMatch(
+      /^@layer composition\{\.vpr-[^{]+\{display:grid;\}\}$/
+    );
+    expect(lines[1]).toMatch(
+      /^@layer composition\{@media \(min-width: 768px\)\{\.vpr-[^{]+\{grid-template-columns:1fr 1fr;\}\}\}$/
+    );
+    expect(lines[2]).toMatch(
+      /^@layer block\{\.vpr-[^{]+\{padding:1rem;\}\}$/
+    );
+    expect(lines[3]).toMatch(
+      /^@layer block\{@container \(min-width: 320px\)\{\.vpr-[^{]+\{padding:1\.5rem;\}\}\}$/
+    );
   });
 });

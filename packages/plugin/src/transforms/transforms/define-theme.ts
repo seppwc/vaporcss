@@ -48,9 +48,12 @@ export function parseDefineTheme(
     varPrefix: options.themeVarPrefix,
     includeClassNames: options.includeClassNames,
     scopeKey: state.filename,
+    atRuleAliases: state.getAtRuleAliases(),
   });
 
-  const { themeObject, rules } = compiler.compile(themeInput);
+  const { themeObject, rules, atRuleAliases } = compiler.compile(themeInput);
+
+  state.addAtRuleAliases(atRuleAliases);
 
   for (const rule of rules) {
     state.addRule(rule);

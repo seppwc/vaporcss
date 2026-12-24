@@ -129,4 +129,33 @@ describe("GlobalStyleCompiler", () => {
       compiler.compile({ body: [{ margin: 0 }] } as never)
     ).toThrow('array value is only supported for at-rules, got "body"');
   });
+
+  it("resolves breakpoint and container aliases at top-level and inside selectors", () => {
+    const compiler = new GlobalStyleCompiler({
+      atRuleAliases: {
+        md: "@media (min-width: 768px)",
+        cardSm: "@container (min-width: 320px)",
+      },
+    });
+
+    const { rules } = compiler.compile({
+      body: {
+        fontSize: "16px",
+        md: {
+          fontSize: "18px",
+        },
+      },
+      "@cardSm": {
+        ".card": {
+          padding: "1.5rem",
+        },
+      },
+    });
+
+    expect(rules.map((rule) => rule.toCss())).toEqual([
+      "@layer global{body{font-size:16px;}}",
+      "@layer global{@media (min-width: 768px){body{font-size:18px;}}}",
+      "@layer global{@container (min-width: 320px){.card{padding:1.5rem;}}}",
+    ]);
+  });
 });

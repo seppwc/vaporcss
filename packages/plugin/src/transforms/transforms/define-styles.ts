@@ -15,6 +15,7 @@ export function parseDefineStyles(
   const compiler = new StyleCompiler({
     classPrefix: options.classPrefix,
     includeClassNames: options.includeClassNames,
+    atRuleAliases: state.getAtRuleAliases(),
   });
 
   const evaluator = new AstStyleEvaluator({

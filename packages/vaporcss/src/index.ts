@@ -6,14 +6,34 @@ type VaporPropertyBase =
   | CSS.PropertiesFallback
   | Record<`--${string}`, string | number | string[] | number[] | undefined>;
 
-type VaporProperty =
-  | VaporPropertyBase
-  | { [P in CSS.SimplePseudos]?: VaporProperty }
-  | { [A in CSS.AdvancedPseudos]?: VaporProperty }
-  | { [key: `&${string}`]: VaporProperty }
-  | { [key: `@${string}`]: VaporProperty };
+export interface Theme {}
 
-type VaporStyles<C extends string> = Record<C, VaporProperty>;
+type ThemeBreakpoints = Theme extends { breakpoints: infer B }
+  ? keyof B & string
+  : never;
+
+type ThemeContainers = Theme extends { containers: infer C }
+  ? keyof C & string
+  : never;
+
+export type ThemeQueryAliases = ThemeBreakpoints | ThemeContainers;
+
+type QueryAliasKeys<Q extends string> = [Q] extends [never]
+  ? never
+  : Q | `@${Q}`;
+
+type VaporProperty<Q extends string = ThemeQueryAliases> =
+  | VaporPropertyBase
+  | { [P in CSS.SimplePseudos]?: VaporProperty<Q> }
+  | { [A in CSS.AdvancedPseudos]?: VaporProperty<Q> }
+  | { [key: `&${string}`]: VaporProperty<Q> }
+  | { [key: `@${string}`]: VaporProperty<Q> }
+  | { [K in QueryAliasKeys<Q>]?: VaporProperty<Q> };
+
+type VaporStyles<
+  C extends string,
+  Q extends string = ThemeQueryAliases,
+> = Record<C, VaporProperty<Q>>;
 
 export type VaporKeyframes = Record<string, VaporPropertyBase>;
 
@@ -63,10 +83,14 @@ export interface ThemeDefinition<
   C extends string = string,
   B extends string = string,
   K extends string = string,
+  BP extends string = string,
+  CT extends string = string,
 > {
   variables?: V;
-  composition?: VaporStyles<C>;
-  block?: VaporStyles<B>;
+  breakpoints?: Record<BP, string>;
+  containers?: Record<CT, string>;
+  composition?: VaporStyles<C, ThemeQueryAliases | NoInfer<BP> | NoInfer<CT>>;
+  block?: VaporStyles<B, ThemeQueryAliases | NoInfer<BP> | NoInfer<CT>>;
   keyframes?: Record<K, VaporKeyframes>;
 }
 
@@ -75,21 +99,25 @@ export type CompiledTheme<
   C extends string = never,
   B extends string = never,
   K extends string = never,
+  BP extends string = never,
+  CT extends string = never,
 > = ThemeVariableRefs<V> & {
   variables: ThemeVariableRefs<V>;
+  breakpoints: Record<BP, string>;
+  containers: Record<CT, string>;
   composition: Record<C, string>;
   block: Record<B, string>;
   keyframes: Record<K, string>;
 };
-
-export type Theme = Record<string, never>;
 
 export function defineTheme<
   V extends ThemeVariables = Record<string, never>,
   C extends string = never,
   B extends string = never,
   K extends string = never,
->(_theme?: ThemeDefinition<V, C, B, K>): CompiledTheme<V, C, B, K> {
+  BP extends string = never,
+  CT extends string = never,
+>(_theme?: ThemeDefinition<V, C, B, K, BP, CT>): CompiledTheme<V, C, B, K, BP, CT> {
   throw Error("defineTheme: Should not be called at runtime");
 }
 
