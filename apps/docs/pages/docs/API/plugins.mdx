@@ -70,9 +70,7 @@ Pass options to `@vaporcss/plugin/babel` in your Babel configuration:
 }
 ```
 
-The Babel plugin transforms VaporCSS macro calls and stores generated CSS rules in `file.metadata.vaporcss`.
-
-> **Unreleased (`main`):** `@vaporcss/plugin/babel` exports only the raw Babel plugin. Import integration helpers (`transformVaporModule`, `compileStyleRules`, `CssDeadCodeFilter`, `StylesheetCollector`, etc.) from `@vaporcss/plugin`.
+The Babel plugin transforms VaporCSS macro calls and stores generated CSS rules in `file.metadata.vaporcss`. `@vaporcss/plugin/babel` exports only the raw Babel plugin; import integration helpers (`transformVaporModule`, `compileStyleRules`, `CssDeadCodeFilter`, `StylesheetCollector`, etc.) from `@vaporcss/plugin`.
 
 ## Unified Plugin (`@vaporcss/plugin/<target>`)
 

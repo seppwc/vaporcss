@@ -135,9 +135,7 @@ Generated CSS output (`vapor.css`):
 }
 ```
 
-### Style Variants with `defineVariant` _(Unreleased)_
-
-> Available on `main`; not yet included in the latest published release.
+### Style Variants with `defineVariant`
 
 Define type-safe component variants with optional `base`, `variants`, `compoundVariants`, and `defaultVariants`:
 

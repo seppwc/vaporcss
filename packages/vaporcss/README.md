@@ -141,9 +141,7 @@ Generated CSS output (`vapor.css`):
 }
 ```
 
-#### `defineVariant` _(Unreleased)_
-
-> Available on `main`; not yet included in the latest published release.
+#### `defineVariant`
 
 ```tsx
 import { defineVariant } from "vaporcss";
