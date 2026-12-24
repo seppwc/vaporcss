@@ -7,6 +7,10 @@ import { StyleRule } from "../rules/style-rule";
 import { hash } from "../shared/hash";
 import { isPlainObject } from "../shared/object";
 import { kebabize } from "../shared/string";
+import {
+  resolveAtRuleAlias,
+  type AtRuleAliasesMap,
+} from "../theme/at-rule-aliases";
 
 export type GlobalStyleEntry = StyleDeclarations | StyleDeclarations[];
 
@@ -14,6 +18,7 @@ export type GlobalStylesInput = Record<string, GlobalStyleEntry>;
 
 export interface GlobalStyleCompilerOptions {
   classPrefix?: string;
+  atRuleAliases?: AtRuleAliasesMap;
 }
 
 export interface CompiledGlobalStylesResult {
@@ -58,9 +63,11 @@ function wrapWithAtRules(css: string, atRules: readonly string[]): string {
 
 export class GlobalStyleCompiler {
   private readonly classPrefix: string;
+  private readonly atRuleAliases: AtRuleAliasesMap;
 
   constructor(options: GlobalStyleCompilerOptions = {}) {
     this.classPrefix = options.classPrefix ?? "vpr-";
+    this.atRuleAliases = options.atRuleAliases ?? {};
   }
 
   compile(input: GlobalStylesInput): CompiledGlobalStylesResult {
@@ -80,6 +87,12 @@ export class GlobalStyleCompiler {
         throw new Error(
           `GlobalStyleCompiler: top-level entry "${key}" must be a style object`
         );
+      }
+
+      const resolvedAtRule = resolveAtRuleAlias(key, this.atRuleAliases);
+      if (resolvedAtRule) {
+        this.collectAtRuleNode(entry, [resolvedAtRule], groups, groupsByKey);
+        continue;
       }
 
       if (key.startsWith("@")) {
@@ -109,13 +122,14 @@ export class GlobalStyleCompiler {
     parentAtRules: string[],
     groups: GlobalDeclarationGroup[]
   ): void {
-    if (!key.startsWith("@")) {
+    const resolvedAtRule = resolveAtRuleAlias(key, this.atRuleAliases);
+    if (!resolvedAtRule && !key.startsWith("@")) {
       throw new Error(
         `GlobalStyleCompiler: array value is only supported for at-rules, got "${key}"`
       );
     }
 
-    const atRules = [...parentAtRules, key];
+    const atRules = [...parentAtRules, resolvedAtRule ?? key];
     for (const item of entries) {
       if (!isPlainObject(item)) continue;
       const itemGroupsByKey = new Map<string, GlobalDeclarationGroup>();
@@ -157,6 +171,17 @@ export class GlobalStyleCompiler {
           toCssProperty(property),
           value as StylePrimitiveValue,
         ]);
+        continue;
+      }
+
+      const resolvedAtRule = resolveAtRuleAlias(property, this.atRuleAliases);
+      if (resolvedAtRule) {
+        this.collectAtRuleNode(
+          value as Record<string, unknown>,
+          [...atRules, resolvedAtRule],
+          groups,
+          groupsByKey
+        );
         continue;
       }
 
@@ -205,6 +230,18 @@ export class GlobalStyleCompiler {
           toCssProperty(property),
           value as StylePrimitiveValue,
         ]);
+        continue;
+      }
+
+      const resolvedAtRule = resolveAtRuleAlias(property, this.atRuleAliases);
+      if (resolvedAtRule) {
+        this.collectSelectorNode(
+          value as StyleDeclarations,
+          selector,
+          [...atRules, resolvedAtRule],
+          groups,
+          groupsByKey
+        );
         continue;
       }
 

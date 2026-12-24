@@ -75,4 +75,39 @@ describe("StyleCompiler", () => {
     expect(result.classMap.box).toBe("box app-c3a1782");
     expect(result.rules[0]?.toCss()).toBe(".app-c3a1782{color:red;}");
   });
+
+  it("resolves theme breakpoint and container query aliases including @-prefixed keys", () => {
+    const compiler = new StyleCompiler({
+      atRuleAliases: {
+        md: "@media (min-width: 768px)",
+        cardSm: "@container (min-width: 320px)",
+      },
+    });
+
+    const result = compiler.compile({
+      grid: {
+        display: "grid",
+        md: {
+          gridTemplateColumns: "1fr 1fr",
+          ":hover": { opacity: 0.9 },
+        },
+        "@cardSm": {
+          padding: "1rem",
+        },
+      },
+    });
+
+    expect(result.rules.map((r) => r.toCss())).toEqual([
+      expect.stringMatching(/^\.vpr-[a-z0-9]+\{display:grid;\}$/),
+      expect.stringMatching(
+        /^@media \(min-width: 768px\)\{\.vpr-[a-z0-9]+\{grid-template-columns:1fr 1fr;\}\}$/
+      ),
+      expect.stringMatching(
+        /^@media \(min-width: 768px\)\{\.vpr-[a-z0-9]+:hover\{opacity:0\.9;\}\}$/
+      ),
+      expect.stringMatching(
+        /^@container \(min-width: 320px\)\{\.vpr-[a-z0-9]+\{padding:1rem;\}\}$/
+      ),
+    ]);
+  });
 });

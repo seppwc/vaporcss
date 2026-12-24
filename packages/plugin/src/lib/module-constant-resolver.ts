@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseSync, traverse, type NodePath, type PluginItem } from "@babel/core";
 import * as t from "@babel/types";
 import { isPlainObject } from "@vaporcss/core";
+import { ImportRegistry } from "./import-registry";
 
 export interface ModuleFileSystem {
   exists(filePath: string): boolean;
@@ -33,11 +34,17 @@ interface ReExportTarget {
   importedName: string;
 }
 
+export interface ResolvedThemeDefinition {
+  filePath: string;
+  argPath: NodePath<t.ObjectExpression>;
+}
+
 interface ParsedModule {
   exports: Map<string, NodePath<t.Node>>;
   reExports: Map<string, ReExportTarget>;
   namespaceReExports: Map<string, string>;
   wildcardReExports: string[];
+  themeCalls: Array<NodePath<t.ObjectExpression>>;
   jsonValue?: unknown;
 }
 
@@ -114,6 +121,49 @@ export class ModuleConstantResolver {
     if (!resolvedPath) return undefined;
 
     return this.resolveNamespaceFromFile(resolvedPath);
+  }
+
+  resolveThemeDefinitionsInModule(
+    fromFile: string,
+    specifier: string
+  ): ResolvedThemeDefinition[] {
+    const resolvedPath = this.resolveModulePath(fromFile, specifier);
+    if (!resolvedPath) return [];
+
+    return this.collectThemeDefinitionsFromFile(resolvedPath, new Set());
+  }
+
+  private collectThemeDefinitionsFromFile(
+    filePath: string,
+    visited: Set<string>
+  ): ResolvedThemeDefinition[] {
+    if (visited.has(filePath)) return [];
+    visited.add(filePath);
+
+    const parsed = this.getParsedModule(filePath);
+    if (!parsed || parsed.jsonValue !== undefined) {
+      return [];
+    }
+
+    const definitions: ResolvedThemeDefinition[] = parsed.themeCalls.map(
+      (argPath) => ({ filePath, argPath })
+    );
+
+    const linkedSpecifiers = new Set<string>([
+      ...parsed.wildcardReExports,
+      ...Array.from(parsed.reExports.values()).map((entry) => entry.source),
+      ...Array.from(parsed.namespaceReExports.values()),
+    ]);
+
+    for (const linkedSpecifier of linkedSpecifiers) {
+      const linkedPath = this.resolveModulePath(filePath, linkedSpecifier);
+      if (!linkedPath) continue;
+      definitions.push(
+        ...this.collectThemeDefinitionsFromFile(linkedPath, visited)
+      );
+    }
+
+    return definitions;
   }
 
   private resolveModulePath(
@@ -313,6 +363,7 @@ export class ModuleConstantResolver {
           reExports: new Map(),
           namespaceReExports: new Map(),
           wildcardReExports: [],
+          themeCalls: [],
           jsonValue: JSON.parse(code) as unknown,
         };
       } catch {
@@ -338,13 +389,18 @@ export class ModuleConstantResolver {
       reExports: new Map(),
       namespaceReExports: new Map(),
       wildcardReExports: [],
+      themeCalls: [],
     };
 
     const programPath = this.findProgramPath(ast);
     if (!programPath) return null;
 
+    const vaporImports = new ImportRegistry();
+
     for (const statementPath of programPath.get("body")) {
-      if (statementPath.isExportNamedDeclaration()) {
+      if (statementPath.isImportDeclaration()) {
+        this.collectVaporImports(statementPath, vaporImports);
+      } else if (statementPath.isExportNamedDeclaration()) {
         this.collectNamedExport(statementPath, programPath, moduleRecord);
       } else if (statementPath.isExportDefaultDeclaration()) {
         this.collectDefaultExport(statementPath, moduleRecord);
@@ -353,7 +409,36 @@ export class ModuleConstantResolver {
       }
     }
 
+    if (vaporImports.hasImport("defineTheme")) {
+      programPath.traverse({
+        CallExpression(callPath) {
+          if (!vaporImports.isCallTo(callPath, "defineTheme")) return;
+          const firstArg = callPath.get("arguments")[0];
+          if (firstArg && firstArg.isObjectExpression()) {
+            moduleRecord.themeCalls.push(firstArg);
+          }
+        },
+      });
+    }
+
     return moduleRecord;
+  }
+
+  private collectVaporImports(
+    statementPath: NodePath<t.ImportDeclaration>,
+    vaporImports: ImportRegistry
+  ): void {
+    if (statementPath.node.source.value !== "vaporcss") return;
+
+    for (const specifier of statementPath.get("specifiers")) {
+      if (specifier.isImportSpecifier()) {
+        const importedName = getExportedName(specifier.node.imported);
+        vaporImports.registerImport(importedName, specifier.node.local.name);
+      } else if (specifier.isImportNamespaceSpecifier()) {
+        vaporImports.registerNamespace(specifier.node.local.name);
+        vaporImports.registerImport("defineTheme");
+      }
+    }
   }
 
   private findProgramPath(ast: t.File): NodePath<t.Program> | null {

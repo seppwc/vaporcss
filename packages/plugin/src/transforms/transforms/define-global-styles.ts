@@ -14,6 +14,7 @@ export function parseDefineGlobalStyles(
   const options = state.getOptions();
   const compiler = new GlobalStyleCompiler({
     classPrefix: options.classPrefix,
+    atRuleAliases: state.getAtRuleAliases(),
   });
 
   const evaluator = new AstStyleEvaluator({

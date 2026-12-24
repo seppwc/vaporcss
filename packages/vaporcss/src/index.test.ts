@@ -46,8 +46,20 @@ describe("vaporcss runtime stubs", () => {
     expect(() =>
       defineTheme({
         variables: { colors: { primary: "indigo" } },
-        composition: { stack: { display: "flex" } },
-        block: { card: { padding: "1rem" } },
+        breakpoints: { sm: "(min-width: 640px)", md: "(min-width: 768px)" },
+        containers: { cardSm: "(min-width: 320px)" },
+        composition: {
+          stack: {
+            display: "flex",
+            md: { gap: "1rem" },
+          },
+        },
+        block: {
+          card: {
+            padding: "1rem",
+            "@cardSm": { padding: "1.5rem" },
+          },
+        },
       })
     ).toThrow("defineTheme: Should not be called at runtime");
   });

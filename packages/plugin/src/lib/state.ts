@@ -25,6 +25,7 @@ function resolveProjectRelativePath(pass: PluginPass): string | undefined {
 export class StateManager {
   public readonly imports = new ImportRegistry();
   public readonly moduleResolver = new ModuleConstantResolver();
+  private readonly atRuleAliases: Record<string, string> = {};
   private readonly options: VaporOptions;
   private readonly metadata: ModuleMetadata;
 
@@ -67,5 +68,13 @@ export class StateManager {
 
   addRule(rule: StyleRule | VaporRule): void {
     this.metadata.addRule(rule);
+  }
+
+  addAtRuleAliases(aliases: Readonly<Record<string, string>>): void {
+    Object.assign(this.atRuleAliases, aliases);
+  }
+
+  getAtRuleAliases(): Readonly<Record<string, string>> {
+    return this.atRuleAliases;
   }
 }

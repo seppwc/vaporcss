@@ -31,3 +31,43 @@ VaporCSS models `defineTheme` around [CUBE CSS](https://cube.fyi/) (Composition,
 ## Theme Keyframes
 
 You can define reusable animations inside `defineTheme` under `keyframes` and reference them via `theme.keyframes.<name>`.
+
+## Breakpoint and Container Query Aliases _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+Define named `@media` and `@container` aliases in `defineTheme` under `breakpoints` and `containers`. You can then reference short keys (such as `md` or `@md`) inside `defineTheme` layers, `defineStyles`, and `defineGlobalStyles`.
+
+```tsx
+import { defineStyles, defineTheme } from "vaporcss";
+
+export const uiTheme = defineTheme({
+  breakpoints: {
+    sm: "(min-width: 640px)",
+    md: "(min-width: 768px)",
+  },
+  containers: {
+    cardSm: "(min-width: 320px)",
+  },
+});
+
+declare module "vaporcss" {
+  interface Theme {
+    breakpoints: typeof uiTheme.breakpoints;
+    containers: typeof uiTheme.containers;
+  }
+}
+
+const styles = defineStyles({
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "1fr",
+    md: {
+      gridTemplateColumns: "1fr 1fr",
+    },
+    cardSm: {
+      padding: "1.5rem",
+    },
+  },
+});
+```

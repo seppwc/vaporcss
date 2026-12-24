@@ -471,7 +471,7 @@ describe("Babel Plugin", () => {
         `);
 
         expect(res.code).toMatch(
-          /^export const theme = \{\n\s+colors: \{\n\s+primary: "var\(--vth-[a-z0-9]+\)"\n\s+\},\n\s+variables: \{\n\s+colors: \{\n\s+primary: "--vth-[a-z0-9]+"\n\s+\}\n\s+\},\n\s+composition: \{\},\n\s+block: \{\},\n\s+keyframes: \{\}\n\};$/
+          /^export const theme = \{\n\s+colors: \{\n\s+primary: "var\(--vth-[a-z0-9]+\)"\n\s+\},\n\s+variables: \{\n\s+colors: \{\n\s+primary: "--vth-[a-z0-9]+"\n\s+\}\n\s+\},\n\s+breakpoints: \{\},\n\s+containers: \{\},\n\s+composition: \{\},\n\s+block: \{\},\n\s+keyframes: \{\}\n\};$/
         );
         expect(res.rules).toEqual([
           [
@@ -631,6 +631,125 @@ describe("Babel Plugin", () => {
       expect(res.rules[1]![1]).toMatch(
         new RegExp(`^\\.vpr-[a-z0-9]+\\{animation-name:${keyframeRule[0]};\\}$`)
       );
+    });
+
+    it("resolves theme breakpoint and container aliases inside defineStyles, defineTheme layers, and defineGlobalStyles", () => {
+      const res = transform(`
+        import { defineTheme, defineStyles, defineGlobalStyles } from 'vaporcss'
+
+        const uiTheme = defineTheme({
+          breakpoints: {
+            md: "(min-width: 768px)",
+          },
+          containers: {
+            cardSm: "(min-width: 320px)",
+          },
+          composition: {
+            grid: {
+              display: "grid",
+              md: { gridTemplateColumns: "1fr 1fr" },
+            },
+          },
+        })
+
+        defineGlobalStyles({
+          body: {
+            fontSize: "16px",
+            md: { fontSize: "18px" },
+          },
+        })
+
+        const styles = defineStyles({
+          card: {
+            padding: "1rem",
+            "@cardSm": { padding: "1.5rem" },
+            md: { padding: "2rem" },
+          },
+        })
+      `);
+
+      expect(res.code).toContain('md: "@media (min-width: 768px)"');
+      expect(res.code).toContain('cardSm: "@container (min-width: 320px)"');
+      const cssLines = res.rules.map(([, css]) => css);
+      expect(cssLines).toContainEqual(
+        expect.stringMatching(
+          /^@layer composition\{@media \(min-width: 768px\)\{\.vpr-[a-z0-9]+\{grid-template-columns:1fr 1fr;\}\}\}$/
+        )
+      );
+      expect(cssLines).toContain(
+        "@layer global{@media (min-width: 768px){body{font-size:18px;}}}"
+      );
+      expect(cssLines).toContainEqual(
+        expect.stringMatching(
+          /^@container \(min-width: 320px\)\{\.vpr-[a-z0-9]+\{padding:1\.5rem;\}\}$/
+        )
+      );
+      expect(cssLines).toContainEqual(
+        expect.stringMatching(
+          /^@media \(min-width: 768px\)\{\.vpr-[a-z0-9]+\{padding:2rem;\}\}$/
+        )
+      );
+    });
+
+    it("resolves breakpoint and container aliases from an imported local theme module", () => {
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-theme-"));
+      try {
+        const themeFile = path.join(tempDir, "theme.ts");
+        const indexFile = path.join(tempDir, "design.ts");
+        const buttonFile = path.join(tempDir, "Button.tsx");
+
+        fs.writeFileSync(
+          themeFile,
+          `import { defineTheme } from "vaporcss";
+          export const uiTheme = defineTheme({
+            breakpoints: {
+              sm: "(min-width: 640px)",
+              lg: "(min-width: 1024px)",
+            },
+            containers: {
+              panel: "(min-width: 400px)",
+            },
+          });`
+        );
+        fs.writeFileSync(indexFile, `export { uiTheme } from "./theme";`);
+
+        const res = transform(
+          `
+            import { defineStyles } from 'vaporcss'
+            import { uiTheme } from './design'
+
+            export const styles = defineStyles({
+              box: {
+                display: "grid",
+                sm: { gridTemplateColumns: "1fr 1fr" },
+                lg: { gridTemplateColumns: "repeat(3, 1fr)" },
+                panel: { padding: "1rem" },
+              },
+            })
+          `,
+          {},
+          { filename: buttonFile, root: tempDir }
+        );
+
+        const cssLines = res.rules.map(([, css]) => css);
+        expect(cssLines).toContainEqual(
+          expect.stringMatching(
+            /^@media \(min-width: 640px\)\{\.vpr-[a-z0-9]+\{grid-template-columns:1fr 1fr;\}\}$/
+          )
+        );
+        expect(cssLines).toContainEqual(
+          expect.stringMatching(
+            /^@media \(min-width: 1024px\)\{\.vpr-[a-z0-9]+\{grid-template-columns:repeat\(3, 1fr\);\}\}$/
+          )
+        );
+        expect(cssLines).toContainEqual(
+          expect.stringMatching(
+            /^@container \(min-width: 400px\)\{\.vpr-[a-z0-9]+\{padding:1rem;\}\}$/
+          )
+        );
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
     });
   });
 

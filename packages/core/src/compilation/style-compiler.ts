@@ -1,6 +1,10 @@
 import { CssSelector } from "../rules/css-selector";
 import { StyleRule } from "../rules/style-rule";
 import { isPlainObject } from "../shared/object";
+import {
+  resolveAtRuleAlias,
+  type AtRuleAliasesMap,
+} from "../theme/at-rule-aliases";
 
 export type StylePrimitiveValue = string | number | Array<string | number>;
 
@@ -13,6 +17,7 @@ export interface StyleDeclarations {
 export interface StyleCompilerOptions {
   classPrefix?: string;
   includeClassNames?: boolean;
+  atRuleAliases?: AtRuleAliasesMap;
 }
 
 export interface CompiledStyles {
@@ -23,10 +28,12 @@ export interface CompiledStyles {
 export class StyleCompiler {
   private readonly classPrefix: string;
   private readonly includeClassNames: boolean;
+  private readonly atRuleAliases: AtRuleAliasesMap;
 
   constructor(options: StyleCompilerOptions = {}) {
     this.classPrefix = options.classPrefix ?? "vpr-";
     this.includeClassNames = options.includeClassNames ?? true;
+    this.atRuleAliases = options.atRuleAliases ?? {};
   }
 
   compile(styleObject: Record<string, StyleDeclarations>): CompiledStyles {
@@ -77,11 +84,24 @@ export class StyleCompiler {
       }
 
       if (property.startsWith("@")) {
+        const resolvedAtRule = resolveAtRuleAlias(property, this.atRuleAliases);
         rules.push(
           ...this.compileDeclarations(
             value as StyleDeclarations,
             selector,
-            [...atRules, property]
+            [...atRules, resolvedAtRule ?? property]
+          )
+        );
+        continue;
+      }
+
+      const resolvedAtRule = resolveAtRuleAlias(property, this.atRuleAliases);
+      if (resolvedAtRule) {
+        rules.push(
+          ...this.compileDeclarations(
+            value as StyleDeclarations,
+            selector,
+            [...atRules, resolvedAtRule]
           )
         );
         continue;
