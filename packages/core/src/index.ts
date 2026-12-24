@@ -53,3 +53,13 @@ export {
   type ThemeVariablesInput,
 } from "./theme/theme-compiler";
 export { CssVariable, type CssVariableInput } from "./variables/css-variable";
+export {
+  VariantCompiler,
+  type CompiledCompoundVariant,
+  type CompiledVariantResult,
+  type CompoundVariantConditionValue,
+  type CompoundVariantInput,
+  type VariantCompilerOptions,
+  type VariantInput,
+  type VariantPrimitiveValue,
+} from "./variants/variant-compiler";
