@@ -1,4 +1,7 @@
-<img style="display:flex; margin: 0 auto 0;" src="/.github/logo.svg" onerror="this.style.display = 'none';">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="/.github/logo-dark.svg">
+  <img style="display:flex; margin: 0 auto 0;" width="420" src="/.github/logo.svg" alt="VaporCSS" onerror="this.style.display = 'none';">
+</picture>
 
 <h5 align="center">A Zero-Runtime, Type-Safe CSS-in-JS Compiler That Emits Atomic CSS</h5>
 
