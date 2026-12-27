@@ -82,7 +82,7 @@
 /* The colours and wave of the logo, repeated on each line. One tile is one line of text high.
    The waves are placed to miss the tops of lowercase letters and the bar of the "e". */
 .evaporating {
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 0V37C36 42 64 42 100 37S164 32 200 37V0ZM0 42.5C36 47.5 64 47.5 100 42.5S164 37.5 200 42.5V59C164 54 136 54 100 59S36 64 0 59ZM0 120V63.5C36 68.5 64 68.5 100 63.5S164 58.5 200 63.5V120Z'/%3E%3C/svg%3E");
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 0V35C36 39 64 39 100 35S164 31 200 35V0ZM0 42C36 46 64 46 100 42S164 38 200 42V61C164 57 136 57 100 61S36 65 0 61ZM0 120V67C36 71 64 71 100 67S164 63 200 67V120Z'/%3E%3C/svg%3E");
   background-image: linear-gradient(to bottom, #23cbcb 22%, #4791ff 85%);
   background-size: 100% 1.2em;
   background-clip: text;
