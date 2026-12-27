@@ -8,21 +8,22 @@ const LINE_HEIGHT = 120;
 const CUT_THICKNESS = 7.5;
 
 /**
- * Each wave is placed where its letter stays easy to read. An "h" cut on its
- * stem looks like an "n" with a dot, for example. Other characters stay whole.
+ * Each wave is shaped for its letter, but all sit near the same height so that
+ * the letters look right together. Cut an "h" higher, on its stem, and it looks
+ * like an "n" with a dot. Characters without a wave stay whole.
  */
 const LETTER_WAVES: Record<string, Wave> = {
-  C: { start: 50, end: 60, depth: 5 },
-  S: { start: 43, end: 56, depth: 5 },
+  C: { start: 57, end: 62, depth: 5 },
+  S: { start: 53, end: 62, depth: 3 },
   e: { start: 60, end: 60, depth: 3 },
-  h: { start: 70, end: 66, depth: 6 },
-  i: { start: 66, end: 61, depth: 3 },
-  l: { start: 50, end: 45, depth: 3 },
-  n: { start: 66, end: 68, depth: 6 },
-  o: { start: 60, end: 60, depth: 7 },
-  p: { start: 62, end: 62, depth: 7 },
-  t: { start: 70, end: 64, depth: 3 },
-  y: { start: 56, end: 66, depth: 4 },
+  h: { start: 63, end: 63, depth: 6 },
+  i: { start: 62, end: 58, depth: 3 },
+  l: { start: 61, end: 57, depth: 3 },
+  n: { start: 63, end: 63, depth: 6 },
+  o: { start: 60, end: 60, depth: 6 },
+  p: { start: 60, end: 60, depth: 6 },
+  t: { start: 64, end: 60, depth: 3 },
+  y: { start: 57, end: 63, depth: 4 },
 };
 
 function waveCurve({ start, end, depth }: Wave): string {
