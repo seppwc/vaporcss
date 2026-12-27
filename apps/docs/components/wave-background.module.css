@@ -1,0 +1,77 @@
+.background {
+  --wave-opacity: 0.055;
+
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: min(38vh, 22rem);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 30%, rgba(0, 0, 0, 0.35));
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, rgba(0, 0, 0, 0.35));
+}
+
+:global(html.dark) .background {
+  --wave-opacity: 0.05;
+}
+
+.wave {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: max(200%, 2400px);
+  max-width: none;
+  height: 100%;
+  opacity: var(--wave-opacity);
+}
+
+.farthest {
+  fill: #23cbcb;
+}
+
+.far {
+  fill: #2fb8dc;
+}
+
+.near {
+  fill: #3ba5ee;
+}
+
+.nearest {
+  fill: #4791ff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wave {
+    animation: drift 60s linear infinite;
+  }
+
+  .farthest {
+    animation-duration: 110s;
+  }
+
+  .far {
+    animation-duration: 85s;
+    animation-direction: reverse;
+  }
+
+  .near {
+    animation-duration: 70s;
+  }
+
+  .nearest {
+    animation-duration: 55s;
+    animation-direction: reverse;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media print {
+  .background {
+    display: none;
+  }
+}

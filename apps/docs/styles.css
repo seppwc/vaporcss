@@ -25,8 +25,17 @@ html:not(.dark) .nx-bg-white {
     background-color: #f4f4f5;
 }
 
-html:not(.dark) [class*="nx-shadow-[0_-12px_16px"] {
-    box-shadow: 0 -12px 16px #f4f4f5;
+/* The sidebar footer: frosted, so the background waves do not stop at its edge. */
+html:not(.dark) [class*="nx-shadow-[0_-12px_16px"],
+html.dark [class*="nx-shadow-[0_-12px_16px"] {
+    background-color: rgba(244, 244, 245, 0.5);
+    box-shadow: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+html.dark [class*="nx-shadow-[0_-12px_16px"] {
+    background-color: rgba(17, 17, 17, 0.5);
 }
 
 html:not(.dark) footer {
