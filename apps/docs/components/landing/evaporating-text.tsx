@@ -1,11 +1,25 @@
 import type { CSSProperties } from "react";
 import styles from "./evaporating-text.module.css";
 
-/** A wave across one letter, in hundredths of an em from the top of the line. */
+/** Heights are in hundredths of an em, measured from the top of the line. */
 type Wave = { start: number; end: number; depth: number };
 
+/** One cut that follows a letter's wave. `rise` is its distance above the wave. */
+type Cut = { rise: number; thickness: number; flatten: number };
+
 const LINE_HEIGHT = 120;
-const CUT_THICKNESS = 7.5;
+
+/** From the main cut up, each one is thinner and flatter than the last. */
+const CUTS: Cut[] = [
+  { rise: 0, thickness: 7.5, flatten: 1 },
+  { rise: 10, thickness: 4.5, flatten: 0.8 },
+  { rise: 18.5, thickness: 3, flatten: 0.6 },
+  { rise: 25.5, thickness: 2, flatten: 0.45 },
+];
+
+/** Short letters have room for fewer cuts. The "i" counts as one, to spare its dot. */
+const SHORT_LETTERS = "einopy";
+const SHORT_LETTER_CUTS = 2;
 
 /**
  * Each wave is shaped for its letter, but all sit near the same height so that
@@ -26,24 +40,45 @@ const LETTER_WAVES: Record<string, Wave> = {
   y: { start: 57, end: 63, depth: 4 },
 };
 
-function waveCurve({ start, end, depth }: Wave): string {
-  const middle = (start + end) / 2;
-  const slope = (end - start) * 0.12;
-  const points = [start + depth, middle + depth - slope, middle, end - depth];
-  const [dip, rise, centre, crest] = points.map((y) => Number(y.toFixed(2)));
-
-  return `C22 ${dip} 34 ${rise} 50 ${centre}S78 ${crest} 100 ${end}`;
+function round(value: number): number {
+  return Number(value.toFixed(2));
 }
 
-function maskStyle(wave: Wave): CSSProperties {
-  const lowerEdge = {
-    ...wave,
-    start: wave.start + CUT_THICKNESS,
-    end: wave.end + CUT_THICKNESS,
-  };
-  const above = `M0 0V${wave.start}${waveCurve(wave)}V0Z`;
-  const below = `M0 ${LINE_HEIGHT}V${lowerEdge.start}${waveCurve(lowerEdge)}V${LINE_HEIGHT}Z`;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 ${LINE_HEIGHT}' preserveAspectRatio='none'><path d='${above}${below}'/></svg>`;
+/** The area above a wave, as an SVG path across the width of the letter. */
+function areaAbove({ start, end, depth }: Wave): string {
+  const middle = (start + end) / 2;
+  const slope = (end - start) * 0.12;
+  const [left, dip, rise, centre, crest, right] = [
+    start,
+    start + depth,
+    middle + depth - slope,
+    middle,
+    end - depth,
+    end,
+  ].map(round);
+
+  return `M0 0V${left}C22 ${dip} 34 ${rise} 50 ${centre}S78 ${crest} 100 ${right}V0Z`;
+}
+
+function cutEdges(wave: Wave, { rise, thickness, flatten }: Cut): Wave[] {
+  const middle = (wave.start + wave.end) / 2;
+  const edgeAt = (offset: number): Wave => ({
+    start: middle + (wave.start - middle) * flatten + offset,
+    end: middle + (wave.end - middle) * flatten + offset,
+    depth: wave.depth * flatten,
+  });
+
+  return [edgeAt(-rise), edgeAt(thickness - rise)];
+}
+
+/** With the even-odd rule, every edge switches between letter and cut. */
+function maskStyle(character: string, wave: Wave): CSSProperties {
+  const cuts = SHORT_LETTERS.includes(character)
+    ? CUTS.slice(0, SHORT_LETTER_CUTS)
+    : CUTS;
+  const edges = cuts.flatMap((cut) => cutEdges(wave, cut)).map(areaAbove);
+  const path = `M0 0H100V${LINE_HEIGHT}H0Z${edges.join("")}`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 ${LINE_HEIGHT}' preserveAspectRatio='none'><path fill-rule='evenodd' d='${path}'/></svg>`;
   const maskImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
   return { maskImage, WebkitMaskImage: maskImage };
@@ -53,13 +88,13 @@ function Letter({ character }: { character: string }) {
   const wave = LETTER_WAVES[character];
 
   return (
-    <span className={styles.letter} style={wave && maskStyle(wave)}>
+    <span className={styles.letter} style={wave && maskStyle(character, wave)}>
       {character}
     </span>
   );
 }
 
-/** Text in the colours of the logo, with a wave cut through each letter. */
+/** Text in the colours of the logo, with waves that thin out up each letter. */
 export function EvaporatingText({ text }: { text: string }) {
   return (
     <span className={styles.text}>
