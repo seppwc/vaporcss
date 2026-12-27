@@ -71,6 +71,26 @@ const styles = defineStyles({
 })
 ```
 
+## Type Checking _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+TypeScript reports misspelled properties and values that a property does not accept, also in nested blocks:
+
+```ts
+const styles = defineStyles({
+  card: {
+    colr: 'red', // Error: no such property
+    flexDirection: 'colunm', // Error: no such value
+  },
+})
+```
+
+Two things to know:
+
+- Add `as const` to shared style objects. Without it, TypeScript sees `display: 'flex'` as any `string` and rejects it for properties that only allow certain values.
+- Write selectors that start with something other than `:` or `@` with `&`, such as `.dark &` or `& > p`.
+
 ## Cross-File Design Tokens
 
 You can import static constants, token objects, and `.json` files from relative modules (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`, `.json`) and use them inside `defineStyles`, `defineTheme`, `defineKeyframes`, `defineGlobalStyles`, and `defineVar`.

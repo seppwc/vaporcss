@@ -1,10 +1,21 @@
 import type * as CSS from "csstype";
 
-type VaporPropertyBase =
-  | CSS.Properties
-  | CSS.PropertiesHyphen
-  | CSS.PropertiesFallback
-  | Record<`--${string}`, string | number | string[] | number[] | undefined>;
+/** The name of a CSS variable, as used to assign a value to it. */
+type CssVariableName = `--${string}`;
+
+/** A reference to a CSS variable, which can stand in for any value. */
+export type CssVariableReference = `var(${CssVariableName})`;
+
+type DeclarationValue<T> =
+  T | CssVariableReference | readonly (NonNullable<T> | CssVariableReference)[];
+
+type Declarations<T> = { [P in keyof T]: DeclarationValue<T[P]> };
+
+type CustomPropertyValue =
+  string | number | readonly (string | number)[] | undefined;
+
+type CssProperties = Declarations<CSS.Properties> &
+  Declarations<CSS.PropertiesHyphen>;
 
 export interface Theme {}
 
@@ -22,28 +33,49 @@ type QueryAliasKeys<Q extends string> = [Q] extends [never]
   ? never
   : Q | `@${Q}`;
 
-type VaporProperty<Q extends string = ThemeQueryAliases> =
-  | VaporPropertyBase
-  | { [P in CSS.SimplePseudos]?: VaporProperty<Q> }
-  | { [A in CSS.AdvancedPseudos]?: VaporProperty<Q> }
-  | { [key: `&${string}`]: VaporProperty<Q> }
-  | { [key: `@${string}`]: VaporProperty<Q> }
-  | { [K in QueryAliasKeys<Q>]?: VaporProperty<Q> };
+// One combined type instead of a union: a union accepts an object that fits any
+// member, and TypeScript before 5.9 narrows it by properties with fixed values.
+type VaporProperty<Q extends string = ThemeQueryAliases> = CssProperties & {
+  [P in CSS.Pseudos | QueryAliasKeys<Q>]?: VaporProperty<Q>;
+} & {
+  // An object with a computed key, such as `[variable]: "red"`, has one index
+  // signature for all its values, so every pattern accepts both kinds.
+  [
+    customPropertyOrSelector:
+      CssVariableName | `:${string}` | `@${string}` | `${string}&${string}`
+  ]: CustomPropertyValue | VaporProperty<Q>;
+};
 
 type VaporStyles<
   C extends string,
   Q extends string = ThemeQueryAliases,
 > = Record<C, VaporProperty<Q>>;
 
-export type VaporKeyframes = Record<string, VaporPropertyBase>;
+export type VaporKeyframes = Record<
+  string,
+  CssProperties & { [customProperty: CssVariableName]: CustomPropertyValue }
+>;
+
+type AtRuleDescriptors = CSS.AtRule.CounterStyle &
+  CSS.AtRule.CounterStyleHyphen &
+  CSS.AtRule.FontFace &
+  CSS.AtRule.FontFaceHyphen &
+  CSS.AtRule.FontPaletteValues &
+  CSS.AtRule.FontPaletteValuesHyphen &
+  CSS.AtRule.Page &
+  CSS.AtRule.PageHyphen &
+  CSS.AtRule.Property &
+  CSS.AtRule.PropertyHyphen &
+  CSS.AtRule.ViewTransition;
+
+type GlobalDeclarations = VaporProperty &
+  Declarations<
+    Omit<AtRuleDescriptors, keyof CSS.Properties | keyof CSS.PropertiesHyphen>
+  >;
 
 export type GlobalStyles = {
-  "@font-face"?: VaporPropertyBase | VaporPropertyBase[];
   [selectorOrAtRule: string]:
-    | VaporProperty
-    | GlobalStyles
-    | VaporPropertyBase[]
-    | undefined;
+    GlobalDeclarations | GlobalDeclarations[] | GlobalStyles | undefined;
 };
 
 export function defineGlobalStyles(_styles: GlobalStyles): void {
@@ -62,7 +94,7 @@ export function defineKeyframes(_keyframes: VaporKeyframes): string {
 
 export function defineVar(
   _fallback: string | number | string[] | number[] | undefined
-): string {
+): CssVariableReference {
   throw Error("defineVar: Should not be called at runtime");
 }
 
@@ -72,10 +104,13 @@ export interface ThemeVariables {
   [key: string]: ThemeTokenValue | ThemeVariables;
 }
 
-export type ThemeVariableRefs<T extends ThemeVariables> = {
+export type ThemeVariableRefs<
+  T extends ThemeVariables,
+  Ref extends string = CssVariableReference,
+> = {
   [K in keyof T]: T[K] extends ThemeVariables
-    ? ThemeVariableRefs<T[K]>
-    : string;
+    ? ThemeVariableRefs<T[K], Ref>
+    : Ref;
 };
 
 export interface ThemeDefinition<
@@ -102,7 +137,7 @@ export type CompiledTheme<
   BP extends string = never,
   CT extends string = never,
 > = ThemeVariableRefs<V> & {
-  variables: ThemeVariableRefs<V>;
+  variables: ThemeVariableRefs<V, CssVariableName>;
   breakpoints: Record<BP, string>;
   containers: Record<CT, string>;
   composition: Record<C, string>;
@@ -144,18 +179,26 @@ export interface VariantConfig<
   V extends VariantDefinitions = VariantDefinitions,
 > {
   base?: VaporProperty;
-  variants?: V;
-  compoundVariants?: Array<CompoundVariant<V>>;
-  defaultVariants?: VariantSelection<V>;
+  // Mapping over V infers it and still reports misspelled properties, which
+  // plain `V` would accept as part of the inferred type.
+  variants?: {
+    [Group in keyof V]: V[Group] & {
+      [Option in keyof V[Group]]: VaporProperty;
+    };
+  };
+  compoundVariants?: Array<CompoundVariant<NoInfer<V>>>;
+  defaultVariants?: VariantSelection<NoInfer<V>>;
 }
 
 export type VariantFunction<V extends VariantDefinitions> = (
   options?: VariantSelection<V>
 ) => string;
 
-export type VariantProps<T extends (options?: never) => string> = NonNullable<
-  Parameters<T>[0]
->;
+export type VariantProps<T extends (options?: never) => string> = T extends (
+  options?: infer Options
+) => string
+  ? NonNullable<Options>
+  : never;
 
 export function defineVariant<
   V extends VariantDefinitions = Record<string, never>,
