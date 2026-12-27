@@ -75,26 +75,8 @@
   letter-spacing: -0.01em;
 }
 
-.headline span {
+.headline > span {
   display: block;
-}
-
-/* The colours and wave of the logo, repeated on each line. One tile is one line of text high.
-   The waves are placed so that a crest passes over the bar of the "e". */
-.evaporating {
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 120' preserveAspectRatio='none'%3E%3Cpath d='M0 0V43C27 54 48 54 75 43S123 32 150 43V0ZM0 49.5C27 60.5 48 60.5 75 49.5S123 38.5 150 49.5V62C123 51 102 51 75 62S27 73 0 62ZM0 120V71C27 82 48 82 75 71S123 60 150 71V120Z'/%3E%3C/svg%3E");
-  background-image: linear-gradient(to bottom, #23cbcb 22%, #4791ff 85%);
-  background-size: 100% 1.2em;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  mask-image: var(--wave);
-  -webkit-mask-image: var(--wave);
-  mask-position: -0.25em 0;
-  -webkit-mask-position: -0.25em 0;
-  mask-size: 1.5em 1.2em;
-  -webkit-mask-size: 1.5em 1.2em;
-  line-height: 1.2;
 }
 
 .lead {

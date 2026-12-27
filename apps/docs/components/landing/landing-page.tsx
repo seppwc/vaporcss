@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { EvaporatingText } from "./evaporating-text";
 import { IntroDemo } from "../intro-demo";
 import { InstallCommand } from "./install-command";
 import { SharingDemo } from "./sharing-demo";
@@ -94,7 +95,7 @@ export function LandingPage() {
       <header className={styles.hero}>
         <h1 className={styles.headline}>
           <span>Write styles in TypeScript.</span>{" "}
-          <span className={styles.evaporating}>Ship only the CSS.</span>
+          <EvaporatingText text="Ship only the CSS." />
         </h1>
         <p className={styles.lead}>
           VaporCSS turns style objects into one small stylesheet while your app

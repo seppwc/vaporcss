@@ -1,0 +1,29 @@
+.text {
+  position: relative;
+  display: block;
+  line-height: 1.2;
+}
+
+/* Screen readers get the sentence, not single letters. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.word {
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  background-image: linear-gradient(to bottom, #23cbcb 22%, #4791ff 85%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
