@@ -4,18 +4,36 @@ import styles from "./evaporating-text.module.css";
 /** Heights are in hundredths of an em, measured from the top of the line. */
 type Wave = { start: number; end: number; depth: number };
 
-/** One cut that follows a letter's wave. `rise` is its distance above the wave. */
-type Cut = { rise: number; thickness: number; flatten: number };
+/** One cut that follows a letter's wave, flattened by a factor. */
+type CutShape = { thickness: number; flatten: number };
+
+/** `rise` is the distance from the letter's wave up to the top of the cut. */
+type Cut = CutShape & { rise: number };
 
 const LINE_HEIGHT = 120;
 
-/** From the main cut up, each one is thinner and flatter than the last. */
-const CUTS: Cut[] = [
-  { rise: 0, thickness: 7.5, flatten: 1 },
-  { rise: 10, thickness: 4.5, flatten: 0.8 },
-  { rise: 18.5, thickness: 3, flatten: 0.6 },
-  { rise: 25.5, thickness: 2, flatten: 0.45 },
+const MAIN_CUT: Cut = { rise: 0, thickness: 7.5, flatten: 1 };
+
+/** From the bottom up, each one is thinner and flatter than the last. */
+const UPPER_CUTS: CutShape[] = [
+  { thickness: 4, flatten: 0.8 },
+  { thickness: 2.7, flatten: 0.6 },
+  { thickness: 1.8, flatten: 0.45 },
 ];
+
+/** The space between two cuts grows by the same factor each time. */
+const FIRST_GAP = 3.2;
+const GAP_GROWTH = 1.7;
+
+const CUTS = UPPER_CUTS.reduce<Cut[]>(
+  (cuts, shape, index) => {
+    const gap = FIRST_GAP * GAP_GROWTH ** index;
+    const rise = cuts[index].rise + gap + shape.thickness;
+
+    return [...cuts, { ...shape, rise }];
+  },
+  [MAIN_CUT],
+);
 
 /** Short letters have room for fewer cuts. The "i" counts as one, to spare its dot. */
 const SHORT_LETTERS = "einopy";
