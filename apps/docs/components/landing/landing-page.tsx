@@ -175,8 +175,8 @@ export function LandingPage() {
             the rest.
           </li>
           <li>
-            <strong>The Vite plugin supports Vite 5.</strong> Newer versions are
-            not supported yet.
+            <strong>The Vite plugin supports Vite 5.</strong> Vite 6, 7 and 8
+            follow in the next release.
           </li>
           <li>
             <strong>There is no Next.js plugin yet.</strong>
