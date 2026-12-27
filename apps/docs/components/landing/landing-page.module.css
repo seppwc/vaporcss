@@ -80,9 +80,9 @@
 }
 
 /* The colours and wave of the logo, repeated on each line. One tile is one line of text high.
-   The waves are placed to miss the tops of lowercase letters and the bar of the "e". */
+   The waves are placed so that a crest passes over the bar of the "e". */
 .evaporating {
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 0V34C36 37 64 37 100 34S164 31 200 34V0ZM0 44C36 47 64 47 100 44S164 41 200 44V60C164 57 136 57 100 60S36 63 0 60ZM0 120V69C36 72 64 72 100 69S164 66 200 69V120Z'/%3E%3C/svg%3E");
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 120' preserveAspectRatio='none'%3E%3Cpath d='M0 0V36C27 44 48 44 75 36S123 28 150 36V0ZM0 44.5C27 52.5 48 52.5 75 44.5S123 36.5 150 44.5V66C123 55 102 55 75 66S27 77 0 66ZM0 120V75C27 86 48 86 75 75S123 64 150 75V120Z'/%3E%3C/svg%3E");
   background-image: linear-gradient(to bottom, #23cbcb 22%, #4791ff 85%);
   background-size: 100% 1.2em;
   background-clip: text;
@@ -90,8 +90,10 @@
   color: transparent;
   mask-image: var(--wave);
   -webkit-mask-image: var(--wave);
-  mask-size: 2em 1.2em;
-  -webkit-mask-size: 2em 1.2em;
+  mask-position: -0.25em 0;
+  -webkit-mask-position: -0.25em 0;
+  mask-size: 1.5em 1.2em;
+  -webkit-mask-size: 1.5em 1.2em;
   line-height: 1.2;
 }
 
