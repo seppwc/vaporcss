@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="forward-one-arm-tg" x1="8" y1="64" x2="20" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#4791FF"/><stop offset="1" stop-color="#23CBCB"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#forward-one-arm-tg)"/>
+  <path fill="#fff" fill-rule="evenodd" transform="translate(11 11) scale(.65625)" d="M28.78 58.48h-14.75l-12.03 -52.96h15.36l7.6 34.42l7.5 -11.94l15.45 0zM34.96 24l5.02 -8l15.44 0l-5.02 8zM42.5 12l4.07 -6.48h15.44l-4.06 6.48z"/>
+</svg>

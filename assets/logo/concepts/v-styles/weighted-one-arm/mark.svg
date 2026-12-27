@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="weighted-one-arm-g" x1="8" y1="60" x2="14" y2="4" gradientUnits="userSpaceOnUse"><stop stop-color="#4791FF"/><stop offset="1" stop-color="#23CBCB"/></linearGradient>
+  </defs>
+  <path fill="url(#weighted-one-arm-g)" fill-rule="evenodd" d="M2 5h21l13 32l1.71 -4.98l14.28 0l-9.99 26.98h-18zM38.54 29.62l2.2 -6.39h14.51l-2.37 6.39zM41.83 20.03l2.03 -5.91l14.76 0l-2.19 5.91zM45.24 10.12l1.76 -5.12h15l-1.9 5.12z"/>
+</svg>

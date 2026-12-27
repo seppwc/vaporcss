@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="geometric-haze-tg" x1="8" y1="64" x2="20" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#4791FF"/><stop offset="1" stop-color="#23CBCB"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#geometric-haze-tg)"/>
+  <path fill="#fff" fill-rule="evenodd" transform="translate(11 11) scale(.65625)" d="M38.28 60h-12.8l-14.18 -37.64c0.23 0.1 0.46 0.2 0.69 0.31c5.16 2.4 9.78 3.03 14.66 1.89l5.41 15.49l6.94 -19.59c4.28 -0.65 8.42 0.09 13 2.21c0.14 0.07 0.28 0.13 0.42 0.19zM9.1 16.49l-4.7 -12.49h15.09l5.54 15.87c-4.29 0.66 -8.44 -0.08 -13.02 -2.2c-0.99 -0.46 -1.95 -0.85 -2.9 -1.18zM40.84 15.27l3.99 -11.27h14.77l-5.54 14.54c-0.68 -0.26 -1.37 -0.55 -2.07 -0.88c-3.91 -1.82 -7.52 -2.62 -11.16 -2.4z"/>
+</svg>

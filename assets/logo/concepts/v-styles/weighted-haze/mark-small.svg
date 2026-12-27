@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="weighted-haze-sg" x1="8" y1="60" x2="14" y2="4" gradientUnits="userSpaceOnUse"><stop stop-color="#4791FF"/><stop offset="1" stop-color="#23CBCB"/></linearGradient>
+  </defs>
+  <path fill="url(#weighted-haze-sg)" fill-rule="evenodd" d="M2 5h21l5.5 13.53c-5.57 1.78 -10.69 1.32 -16.5 -1.38c-2.02 -0.94 -3.96 -1.61 -5.87 -2zM30.27 22.9l5.73 14.1l5.94 -17.29c3.27 -0.01 6.54 0.8 10.06 2.44c1.08 0.5 2.14 0.93 3.18 1.27l-13.18 35.58h-18l-15.58 -38.25c1.17 0.37 2.36 0.84 3.58 1.4c6.42 2.98 11.99 3.23 18.27 0.74zM43.64 14.78l3.36 -9.78h15l-5.15 13.92c-1.58 -0.41 -3.18 -0.99 -4.85 -1.77c-2.91 -1.35 -5.65 -2.14 -8.36 -2.37z"/>
+</svg>
