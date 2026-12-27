@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.0 (2026-12-27)
+
+### Features
+
+- feat(plugin): support Vite 6, 7 and 8 (#53) (`2fecc9c`)
+
+### Documentation
+
+- docs: state that the types need TypeScript 5.4 (#54) (`671a9dc`)
+- docs: describe 0.5.0 as the published version (#52) (`eba910c`)
+
 ## v0.5.0 (2026-12-27)
 
 ### Bug Fixes
