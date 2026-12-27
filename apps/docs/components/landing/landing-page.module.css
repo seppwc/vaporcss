@@ -1,0 +1,380 @@
+.page {
+  --lp-text: #0f172a;
+  --lp-muted: #475569;
+  --lp-line: rgba(15, 23, 42, 0.14);
+  --lp-surface: #ffffff;
+  --lp-accent: #1767c9;
+  --lp-accent-text: #ffffff;
+  --lp-chip: #dcecff;
+  --lp-chip-text: #0f3d78;
+
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+  color: var(--lp-text);
+  line-height: 1.6;
+}
+
+:global(html.dark) .page {
+  --lp-text: #f1f5f9;
+  --lp-muted: #a3b1c4;
+  --lp-line: rgba(255, 255, 255, 0.16);
+  --lp-surface: #0f1623;
+  --lp-accent: #7ab4ff;
+  --lp-accent-text: #0b1120;
+  --lp-chip: #15345c;
+  --lp-chip-text: #cfe4ff;
+}
+
+.page a:focus-visible,
+.page button:focus-visible {
+  outline: 2px solid var(--lp-accent);
+  outline-offset: 3px;
+}
+
+.page h2 {
+  max-width: 24ch;
+  margin: 0 0 1rem;
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.page p {
+  max-width: 62ch;
+}
+
+.section p a,
+.limits a {
+  color: var(--lp-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero {
+  padding: clamp(3rem, 8vw, 6rem) 0 2.5rem;
+}
+
+.headline {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.4rem, 7.2vw, 5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.headline span {
+  display: block;
+}
+
+/* The stripes of the logo, thinning out downwards. One tile is one line of text. */
+.evaporating {
+  background-image: linear-gradient(20deg, #2f7df0, #12a3a8);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0 30%,
+    transparent 30% 34%,
+    #000 34% 43%,
+    transparent 43% 46%,
+    #000 46% 56%,
+    transparent 56% 58%,
+    #000 58%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0 30%,
+    transparent 30% 34%,
+    #000 34% 43%,
+    transparent 43% 46%,
+    #000 46% 56%,
+    transparent 56% 58%,
+    #000 58%
+  );
+  mask-size: 100% 1.14em;
+  -webkit-mask-size: 100% 1.14em;
+  line-height: 1.14;
+}
+
+:global(html.dark) .evaporating {
+  background-image: linear-gradient(20deg, #4791ff, #23cbcb);
+}
+
+.lead {
+  margin: 0 0 2rem;
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  color: var(--lp-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.primaryAction,
+.secondaryAction {
+  padding: 0.7rem 1.25rem;
+  border: 1px solid var(--lp-accent);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.primaryAction {
+  background: var(--lp-accent);
+  color: var(--lp-accent-text);
+}
+
+.secondaryAction {
+  color: var(--lp-accent);
+}
+
+.primaryAction:hover,
+.secondaryAction:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.install {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border: 1px solid var(--lp-line);
+  border-radius: 8px;
+  background: var(--lp-surface);
+  font-size: 0.875rem;
+}
+
+.install code {
+  overflow-x: auto;
+  padding: 0.6rem 1rem;
+  white-space: nowrap;
+}
+
+.install button {
+  flex-shrink: 0;
+  min-width: 5rem;
+  padding: 0.6rem 1rem;
+  border-left: 1px solid var(--lp-line);
+  color: var(--lp-accent);
+  font-weight: 600;
+}
+
+.section {
+  margin-top: clamp(4.5rem, 10vw, 7.5rem);
+}
+
+.sectionLead {
+  margin: 0 0 1.75rem;
+  color: var(--lp-muted);
+}
+
+.sharing {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--lp-line);
+  border-radius: 12px;
+  background: var(--lp-surface);
+}
+
+.sharingControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.toggle {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--lp-line);
+  border-radius: 8px;
+  color: var(--lp-muted);
+  font-weight: 600;
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: var(--lp-accent);
+  background: var(--lp-accent);
+  color: var(--lp-accent-text);
+}
+
+.sharingTotals {
+  margin: 1.5rem 0;
+  font-size: 1.1rem;
+  color: var(--lp-muted);
+}
+
+.sharingTotals strong {
+  font-size: 2.25rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--lp-text);
+}
+
+.sharingRows {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sharingRow {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: baseline;
+}
+
+.sharingName {
+  font-weight: 600;
+}
+
+.declarations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.shipped,
+.reused {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.shipped {
+  background: var(--lp-chip);
+  color: var(--lp-chip-text);
+}
+
+.reused {
+  border: 1px dashed var(--lp-line);
+  color: var(--lp-muted);
+}
+
+.legend {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--lp-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.features {
+  border-top: 1px solid var(--lp-line);
+}
+
+.features li {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--lp-line);
+}
+
+.features h3 {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.features h3 a:hover {
+  color: var(--lp-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.features p {
+  color: var(--lp-muted);
+}
+
+.features code {
+  overflow-x: auto;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: var(--lp-accent);
+}
+
+.split {
+  display: grid;
+  gap: 2rem;
+}
+
+.split p {
+  margin: 0 0 1rem;
+  color: var(--lp-muted);
+}
+
+.bundlers div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--lp-line);
+}
+
+.bundlers dt {
+  font-weight: 600;
+}
+
+.bundlers dd {
+  font-size: 0.85rem;
+  color: var(--lp-muted);
+}
+
+.limits {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 62ch;
+  color: var(--lp-muted);
+}
+
+.limits strong {
+  color: var(--lp-text);
+}
+
+.tutorials {
+  display: grid;
+  gap: 0 2.5rem;
+  margin: 1.5rem 0 2rem;
+}
+
+.tutorials a {
+  display: grid;
+  padding: 1rem 0;
+  border-top: 1px solid var(--lp-line);
+}
+
+.tutorials span {
+  color: var(--lp-muted);
+}
+
+.tutorials a:hover strong {
+  color: var(--lp-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .features li {
+    grid-template-columns: 13rem 1fr minmax(0, 23rem);
+    align-items: baseline;
+  }
+
+  .split {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+
+  .tutorials {
+    grid-template-columns: 1fr 1fr;
+  }
+}

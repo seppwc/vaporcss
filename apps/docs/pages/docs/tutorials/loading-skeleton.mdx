@@ -1,0 +1,105 @@
+# Loading Skeleton
+
+You will show a pulsing placeholder while content loads, and keep it still for people who asked their system to reduce motion.
+
+Continue from the project in [Style Your First App](/docs/tutorials/first-app).
+
+## 1. Define the Animation
+
+`defineKeyframes` returns the generated name of the animation. Use it as the value of `animationName`.
+
+```tsx filename="src/Skeleton.tsx"
+import { defineKeyframes, defineStyles } from "vaporcss";
+
+const pulse = defineKeyframes({
+  from: { opacity: 1 },
+  to: { opacity: 0.4 },
+});
+
+const styles = defineStyles({
+  line: {
+    height: "14px",
+    marginBottom: "12px",
+    borderRadius: "7px",
+    background: "#cbd5e1",
+    animationName: pulse,
+    animationDuration: "900ms",
+    animationTimingFunction: "ease-in-out",
+    animationIterationCount: "infinite",
+    animationDirection: "alternate",
+    "@media (prefers-reduced-motion: reduce)": {
+      animationName: "none",
+    },
+  },
+  shortLine: {
+    maxWidth: "60%",
+  },
+});
+
+export function Skeleton() {
+  return (
+    <div role="status" aria-label="Loading article">
+      <div className={styles.line} />
+      <div className={styles.line} />
+      <div className={`${styles.line} ${styles.shortLine}`} />
+    </div>
+  );
+}
+```
+
+VaporCSS writes `@media` rules after the others, so `animationName: "none"` wins when it applies. It is safe to join `line` and `shortLine` because they set different properties.
+
+## 2. Show It While Loading
+
+This example waits instead of calling a server. Replace `loadArticle` with your own request.
+
+```tsx filename="src/App.tsx"
+import { useEffect, useState } from "react";
+import { defineStyles } from "vaporcss";
+import { Skeleton } from "./Skeleton";
+
+const LOAD_DURATION_MS = 2000;
+
+function loadArticle(): Promise<string> {
+  return new Promise((resolve) => {
+    setTimeout(
+      () => resolve("The Analytical Engine weaves algebraic patterns."),
+      LOAD_DURATION_MS,
+    );
+  });
+}
+
+const styles = defineStyles({
+  page: {
+    maxWidth: "420px",
+    margin: "0 auto",
+    padding: "48px 24px",
+  },
+});
+
+export default function App() {
+  const [article, setArticle] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isCurrent = true;
+    void loadArticle().then((text) => {
+      if (isCurrent) setArticle(text);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  return (
+    <main className={styles.page}>
+      {article === null ? <Skeleton /> : <p>{article}</p>}
+    </main>
+  );
+}
+```
+
+## 3. Check Reduced Motion
+
+Run `npm run dev`. In Chrome, open the developer tools, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on a Mac), and choose **Emulate CSS prefers-reduced-motion**. Reload: the placeholder is there, but it no longer pulses.
+
+See [Keyframes](/docs/styles/keyframes) for the reference.

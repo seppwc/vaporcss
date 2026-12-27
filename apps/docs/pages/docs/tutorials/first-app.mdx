@@ -1,0 +1,169 @@
+# Style Your First App
+
+You will set up a React project with VaporCSS, style a profile card, and look at the CSS that comes out of the build.
+
+You need Node.js 20 or newer.
+
+## 1. Create the Project
+
+VaporCSS supports Vite 5, so ask for that version of the template:
+
+```bash
+npm create vite@5 my-app -- --template react-ts
+cd my-app
+npm install
+npm install --save-dev vaporcss @vaporcss/plugin
+```
+
+Delete `src/App.css` and `src/index.css`. VaporCSS replaces both.
+
+## 2. Add the Plugin
+
+Put `vapor()` before `react()`:
+
+```ts filename="vite.config.ts"
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import vapor from "@vaporcss/plugin/vite";
+
+export default defineConfig({
+  plugins: [vapor(), react()],
+});
+```
+
+You do not import a stylesheet anywhere. The plugin adds it to the page.
+
+## 3. Set the Page Defaults
+
+`defineGlobalStyles` writes ordinary selectors. Use it for resets and defaults, and keep component styles out of it.
+
+```ts filename="src/global-styles.ts"
+import { defineGlobalStyles } from "vaporcss";
+
+defineGlobalStyles({
+  "*, *::before, *::after": {
+    boxSizing: "border-box",
+  },
+  body: {
+    margin: 0,
+    fontFamily: "system-ui, sans-serif",
+    background: "#f1f5f9",
+    color: "#0f172a",
+  },
+});
+```
+
+Import the file once, where the app starts:
+
+```tsx filename="src/main.tsx"
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.tsx";
+import "./global-styles";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+```
+
+## 4. Style a Component
+
+`defineStyles` takes named style objects and gives you a class name for each one.
+
+```tsx filename="src/App.tsx"
+import { defineStyles } from "vaporcss";
+
+const styles = defineStyles({
+  page: {
+    display: "grid",
+    placeItems: "center",
+    minHeight: "100vh",
+    padding: "24px",
+  },
+  card: {
+    width: "100%",
+    maxWidth: "360px",
+    padding: "24px",
+    borderRadius: "12px",
+    background: "#ffffff",
+    boxShadow: "0 1px 3px rgba(15, 23, 42, 0.15)",
+  },
+  name: {
+    margin: "0 0 4px",
+    fontSize: "20px",
+  },
+  role: {
+    margin: "0 0 20px",
+    color: "#475569",
+  },
+  link: {
+    color: "#1d4ed8",
+    textDecoration: "none",
+    ":hover": {
+      textDecoration: "underline",
+    },
+    ":focus-visible": {
+      outline: "2px solid #1d4ed8",
+      outlineOffset: "4px",
+    },
+  },
+});
+
+export default function App() {
+  return (
+    <main className={styles.page}>
+      <article className={styles.card}>
+        <h1 className={styles.name}>Ada Lovelace</h1>
+        <p className={styles.role}>Mathematician</p>
+        <a className={styles.link} href="https://en.wikipedia.org/wiki/Ada_Lovelace">
+          Read more
+        </a>
+      </article>
+    </main>
+  );
+}
+```
+
+Run `npm run dev` and open the address it prints. Change a color and save: the page updates without a reload.
+
+Now add a property to `card`. Your editor suggests CSS property names as you type.
+
+## 5. Look at the Output
+
+```bash
+npm run build
+```
+
+Open `dist/vapor.css`. Every declaration became one small class:
+
+```css
+.vpr-a1eea34{display:grid;}
+.vpr-3650d6b{place-items:center;}
+.vpr-7837611{min-height:100vh;}
+.vpr-919ff38{padding:24px;}
+.vpr-5f81c98{width:100%;}
+.vpr-d95f781{max-width:360px;}
+/* … */
+.vpr-6d15302:hover{text-decoration:underline;}
+```
+
+`padding:24px` appears once, although both `page` and `card` use it. In the JavaScript bundle, `defineStyles` is gone and only the class names are left:
+
+```js
+{
+  page: "vpr-a1eea34 vpr-3650d6b vpr-7837611 vpr-919ff38",
+  card: "vpr-5f81c98 vpr-d95f781 vpr-919ff38 vpr-d87de0e vpr-7232c9b vpr-e23d693",
+  // …
+}
+```
+
+Styles that no code refers to are left out of the file.
+
+## What to Remember
+
+- Values must be known at build time: literals, `const` values, spreads, and constants imported from your own files. For a value that changes while the app runs, see [Live Progress Bar](/docs/tutorials/progress-bar).
+- Do not join two classes that set the same property. Their order in the stylesheet decides which wins, not their order in `className`. Combine the objects with a [spread](/docs/styles/defining-styles#static-constants-and-style-composition) instead.
+
+Next: [build a button with variants](/docs/tutorials/button-variants).

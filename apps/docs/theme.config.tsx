@@ -8,7 +8,7 @@ const DEFAULT_DESCRIPTION =
 
 const config: DocsThemeConfig = {
   logo: <Logo />,
-  logoLink: "/docs",
+  logoLink: "/",
   project: {
     link: "https://github.com/seppwc/vaporcss",
   },
@@ -33,7 +33,7 @@ const config: DocsThemeConfig = {
   },
   useNextSeoProps() {
     const { asPath } = useRouter();
-    if (asPath === "/docs" || asPath === "/docs/") {
+    if (asPath === "/" || asPath === "/docs" || asPath === "/docs/") {
       return {
         titleTemplate: "%s",
       };

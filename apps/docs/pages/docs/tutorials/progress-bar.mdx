@@ -1,0 +1,105 @@
+# Live Progress Bar
+
+VaporCSS compiles styles at build time, so it cannot know how far an upload has got. You will connect the two with a CSS variable: the style is compiled once, and your app sets the value.
+
+Continue from the project in [Style Your First App](/docs/tutorials/first-app).
+
+## 1. Declare a Variable
+
+`defineVar` creates a CSS variable with a name that cannot clash. Its argument is the value to use when nothing sets it.
+
+Read the variable as a value in `defineStyles`, and set it as a key in `style`:
+
+```tsx filename="src/ProgressBar.tsx"
+import { defineStyles, defineVar } from "vaporcss";
+
+const completed = defineVar("0%");
+
+const styles = defineStyles({
+  track: {
+    height: "10px",
+    borderRadius: "5px",
+    background: "#cbd5e1",
+    overflow: "hidden",
+  },
+  fill: {
+    width: completed,
+    height: "100%",
+    background: "#1d4ed8",
+    transition: "width 200ms ease-out",
+  },
+});
+
+interface ProgressBarProps {
+  label: string;
+  percent: number;
+}
+
+export function ProgressBar({ label, percent }: ProgressBarProps) {
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={percent}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className={styles.track}
+      style={{ [completed]: `${percent}%` }}
+    >
+      <div className={styles.fill} />
+    </div>
+  );
+}
+```
+
+The variable is set on the track and read by the fill inside it, because CSS variables are inherited.
+
+## 2. Drive It
+
+```tsx filename="src/App.tsx"
+import { useState } from "react";
+import { defineStyles } from "vaporcss";
+import { ProgressBar } from "./ProgressBar";
+
+const styles = defineStyles({
+  page: {
+    display: "grid",
+    gap: "20px",
+    maxWidth: "420px",
+    margin: "0 auto",
+    padding: "48px 24px",
+  },
+});
+
+export default function App() {
+  const [percent, setPercent] = useState(30);
+
+  return (
+    <main className={styles.page}>
+      <ProgressBar label="Upload" percent={percent} />
+      <label>
+        Uploaded: {percent}%{" "}
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={percent}
+          onChange={(event) => setPercent(Number(event.target.value))}
+        />
+      </label>
+    </main>
+  );
+}
+```
+
+Run `npm run dev` and move the slider. React changes one inline value, and the stylesheet stays the same.
+
+## Which Tool for Which Value
+
+| The value… | Use |
+| --- | --- |
+| never changes | A literal or a `const` in `defineStyles` |
+| is one of a few known options | [`defineVariant`](/docs/tutorials/button-variants) |
+| can be anything, such as a percentage, a position or a color a user picked | `defineVar` and `style` |
+
+Next: [animate a loading state](/docs/tutorials/loading-skeleton).

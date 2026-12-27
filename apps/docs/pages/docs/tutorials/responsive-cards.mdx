@@ -1,0 +1,128 @@
+# Responsive Card Grid
+
+You will build a grid whose number of columns follows the screen, with cards that change their own layout when they have room.
+
+Continue from the project in [Style Your First App](/docs/tutorials/first-app).
+
+## 1. Name Your Queries
+
+Writing `@media (min-width: 768px)` in many places invites mistakes. Give each query a name once:
+
+- `breakpoints` become `@media` queries, which look at the screen.
+- `containers` become `@container` queries, which look at the element around the component.
+
+```ts filename="src/queries.ts"
+import { defineTheme } from "vaporcss";
+
+export const queries = defineTheme({
+  breakpoints: {
+    tablet: "(min-width: 700px)",
+    desktop: "(min-width: 1100px)",
+  },
+  containers: {
+    wideCard: "(min-width: 340px)",
+  },
+});
+
+declare module "vaporcss" {
+  interface Theme {
+    breakpoints: typeof queries.breakpoints;
+    containers: typeof queries.containers;
+  }
+}
+```
+
+The `declare module` part tells TypeScript about the names, so your editor completes them.
+
+## 2. Build the Grid
+
+Import `queries.ts` in each file that uses the names. That is how the compiler finds them.
+
+```tsx filename="src/App.tsx"
+import { defineStyles } from "vaporcss";
+import "./queries";
+
+const books = [
+  { title: "Middlemarch", author: "George Eliot", cover: "#1d4ed8" },
+  { title: "Beloved", author: "Toni Morrison", cover: "#b91c1c" },
+  { title: "Orlando", author: "Virginia Woolf", cover: "#15803d" },
+  { title: "Ficciones", author: "Jorge Luis Borges", cover: "#7e22ce" },
+];
+
+const styles = defineStyles({
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "1fr",
+    gap: "16px",
+    margin: 0,
+    padding: "24px",
+    listStyle: "none",
+    tablet: {
+      gridTemplateColumns: "repeat(2, 1fr)",
+    },
+    desktop: {
+      gridTemplateColumns: "repeat(4, 1fr)",
+    },
+  },
+  cell: {
+    containerType: "inline-size",
+  },
+  card: {
+    display: "grid",
+    gap: "12px",
+    padding: "16px",
+    borderRadius: "12px",
+    background: "#ffffff",
+    wideCard: {
+      gridTemplateColumns: "auto 1fr",
+      alignItems: "center",
+    },
+  },
+  cover: {
+    width: "56px",
+    height: "80px",
+    borderRadius: "4px",
+  },
+  title: {
+    margin: 0,
+    fontSize: "18px",
+  },
+  author: {
+    margin: "4px 0 0",
+    color: "#475569",
+  },
+});
+
+export default function App() {
+  return (
+    <ul className={styles.grid}>
+      {books.map((book) => (
+        <li key={book.title} className={styles.cell}>
+          <article className={styles.card}>
+            <div className={styles.cover} style={{ background: book.cover }} />
+            <div>
+              <h2 className={styles.title}>{book.title}</h2>
+              <p className={styles.author}>{book.author}</p>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Two details matter here:
+
+- `containerType` is on `cell`, not on `card`. An element cannot respond to its own size, only to that of an ancestor.
+- The names `tablet`, `desktop` and `wideCard` are used as keys, next to ordinary properties.
+
+## 3. Resize the Window
+
+Run `npm run dev` and make the window wider and narrower. There is one column on a phone, two from 700px and four from 1100px.
+
+Watch the covers as well. In a wide card the cover sits beside the text, and in a narrow one it sits above. With four columns the cards are narrow again, so they stack although the screen is large. A media query alone could not do that.
+
+See [Breakpoint and Container Query Aliases](/docs/themes/defining-themes#breakpoint-and-container-query-aliases) for the reference.
+
+Next: [use a value that changes at runtime](/docs/tutorials/progress-bar).
