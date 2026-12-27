@@ -84,7 +84,7 @@ export type GlobalStyles = {
 }
 ```
 
-## `CssVariableReference` _(Unreleased)_
+## `CssVariableReference`
 
 `defineVar` and theme tokens return this type. Every property accepts it, also those that only allow certain values, such as `textAlign`.
 
@@ -119,4 +119,4 @@ export type VariantProps<T extends (options?: never) => string> = T extends (
   : never
 ```
 
-> In 0.4.0, `VariantProps` always gives `never`. The fix is on `main` and not yet released.
+> Before 0.5.0, `VariantProps` always gave `never`.

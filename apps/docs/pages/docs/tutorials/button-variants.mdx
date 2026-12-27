@@ -15,7 +15,7 @@ Continue from the project in [Style Your First App](/docs/tutorials/first-app).
 
 ```tsx filename="src/Button.tsx"
 import type { ButtonHTMLAttributes } from "react";
-import { defineVariant } from "vaporcss";
+import { defineVariant, type VariantProps } from "vaporcss";
 
 const button = defineVariant({
   base: {
@@ -73,8 +73,8 @@ const button = defineVariant({
   },
 });
 
-type ButtonOptions = NonNullable<Parameters<typeof button>[0]>;
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonOptions;
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
+  VariantProps<typeof button>;
 
 export function Button({
   intent,
@@ -96,7 +96,7 @@ export function Button({
 
 Notice that no two groups set the same property for the same button. If `solid` and a compound variant both set `background`, the one that comes later in the stylesheet would win, which is hard to predict in a large app.
 
-`ButtonOptions` takes the option types from `button` itself, so there is no second list to keep up to date. A group with the keys `true` and `false` becomes a boolean prop.
+`VariantProps` takes the option types from `button` itself, so there is no second list to keep up to date. A group with the keys `true` and `false` becomes a boolean prop.
 
 ## 2. Use It
 
