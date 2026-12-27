@@ -1,3 +1,12 @@
+/* The lettering of the logo. */
+@font-face {
+  font-family: Fredoka;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/fredoka-medium.woff2") format("woff2");
+}
+
 .page {
   --lp-text: #0f172a;
   --lp-muted: #475569;
@@ -59,29 +68,31 @@
 
 .headline {
   margin: 0 0 1.5rem;
+  font-family: Fredoka, ui-rounded, system-ui, sans-serif;
   font-size: clamp(2.4rem, 7.2vw, 5rem);
-  font-weight: 800;
+  font-weight: 500;
   line-height: 1.02;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
 
 .headline span {
   display: block;
 }
 
-/* The colours and wave of the logo, repeated on each line. One tile is one line of text high. */
+/* The colours and wave of the logo, repeated on each line. One tile is one line of text high.
+   The waves are placed to miss the tops of lowercase letters and the bar of the "e". */
 .evaporating {
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 114' preserveAspectRatio='none'%3E%3Cpath d='M0 0V46C36 56 64 56 100 46S164 36 200 46V0ZM0 52.5C36 62.5 64 62.5 100 52.5S164 42.5 200 52.5V67C164 57 136 57 100 67S36 77 0 67ZM0 114V71.5C36 81.5 64 81.5 100 71.5S164 61.5 200 71.5V114Z'/%3E%3C/svg%3E");
-  background-image: linear-gradient(to bottom, #23cbcb 20%, #4791ff 85%);
-  background-size: 100% 1.14em;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 0V37C36 42 64 42 100 37S164 32 200 37V0ZM0 42.5C36 47.5 64 47.5 100 42.5S164 37.5 200 42.5V59C164 54 136 54 100 59S36 64 0 59ZM0 120V63.5C36 68.5 64 68.5 100 63.5S164 58.5 200 63.5V120Z'/%3E%3C/svg%3E");
+  background-image: linear-gradient(to bottom, #23cbcb 22%, #4791ff 85%);
+  background-size: 100% 1.2em;
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
   mask-image: var(--wave);
   -webkit-mask-image: var(--wave);
-  mask-size: 2em 1.14em;
-  -webkit-mask-size: 2em 1.14em;
-  line-height: 1.14;
+  mask-size: 2em 1.2em;
+  -webkit-mask-size: 2em 1.2em;
+  line-height: 1.2;
 }
 
 .lead {
