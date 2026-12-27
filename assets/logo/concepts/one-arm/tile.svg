@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="one-arm-tg" x1="8" y1="64" x2="20" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#4791FF"/><stop offset="1" stop-color="#23CBCB"/></linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="url(#one-arm-tg)"/>
-  <path fill="#fff" fill-rule="evenodd" transform="translate(9.600 9.600) scale(.7)" d="M3.92 15.72c-2.05 -3.91 -0.55 -8.75 3.36 -10.8c3.91 -2.05 8.75 -0.55 10.8 3.36l13.92 26.51l3.56 -6.79l18.07 0l-14.51 27.63c-0.38 0.74 -0.87 1.43 -1.47 2.03c-0.71 0.71 -1.53 1.27 -2.43 1.66c-1.05 0.46 -2.15 0.68 -3.23 0.68c-1.09 0 -2.18 -0.22 -3.23 -0.68c-0.89 -0.39 -1.72 -0.95 -2.43 -1.66c-0.6 -0.6 -1.1 -1.29 -1.47 -2.03zM37.66 24l4.2 -8l18.07 0l-4.2 8zM43.96 12l1.95 -3.72c2.05 -3.91 6.89 -5.42 10.8 -3.36c2.72 1.43 4.28 4.21 4.28 7.08z"/>
-</svg>
