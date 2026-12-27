@@ -4,26 +4,29 @@ import styles from "./evaporating-text.module.css";
 /** Heights are in hundredths of an em, measured from the top of the line. */
 type Wave = { start: number; end: number; depth: number };
 
-/** One cut that follows a letter's wave, flattened by a factor. */
-type CutShape = { thickness: number; flatten: number };
+/**
+ * One cut that follows a letter's wave, flattened by a factor. A `strength` of 1
+ * cuts right through, and lower values let the letter show.
+ */
+type CutShape = { thickness: number; flatten: number; strength: number };
 
 /** `rise` is the distance from the letter's wave up to the top of the cut. */
 type Cut = CutShape & { rise: number };
 
 const LINE_HEIGHT = 120;
 
-const MAIN_CUT: Cut = { rise: 0, thickness: 7.5, flatten: 1 };
+const MAIN_CUT: Cut = { rise: 0, thickness: 7.5, flatten: 1, strength: 1 };
 
-/** From the bottom up, each one is thinner and flatter than the last. */
+/** From the bottom up, each one is thinner, flatter and fainter than the last. */
 const UPPER_CUTS: CutShape[] = [
-  { thickness: 4, flatten: 0.8 },
-  { thickness: 2.7, flatten: 0.6 },
-  { thickness: 1.8, flatten: 0.45 },
+  { thickness: 4.5, flatten: 0.8, strength: 0.65 },
+  { thickness: 3.5, flatten: 0.6, strength: 0.45 },
+  { thickness: 2.8, flatten: 0.45, strength: 0.3 },
 ];
 
 /** The space between two cuts grows by the same factor each time. */
 const FIRST_GAP = 3.2;
-const GAP_GROWTH = 1.7;
+const GAP_GROWTH = 1.65;
 
 const CUTS = UPPER_CUTS.reduce<Cut[]>(
   (cuts, shape, index) => {
@@ -78,25 +81,29 @@ function areaAbove({ start, end, depth }: Wave): string {
   return `M0 0V${left}C22 ${dip} 34 ${rise} 50 ${centre}S78 ${crest} 100 ${right}V0Z`;
 }
 
-function cutEdges(wave: Wave, { rise, thickness, flatten }: Cut): Wave[] {
+/** With the even-odd rule, only the band between the two edges is painted. */
+function cutPath(wave: Wave, cut: Cut): string {
+  const { rise, thickness, flatten, strength } = cut;
   const middle = (wave.start + wave.end) / 2;
-  const edgeAt = (offset: number): Wave => ({
-    start: middle + (wave.start - middle) * flatten + offset,
-    end: middle + (wave.end - middle) * flatten + offset,
-    depth: wave.depth * flatten,
-  });
+  const areaAt = (offset: number): string =>
+    areaAbove({
+      start: middle + (wave.start - middle) * flatten + offset,
+      end: middle + (wave.end - middle) * flatten + offset,
+      depth: wave.depth * flatten,
+    });
+  const band = areaAt(-rise) + areaAt(thickness - rise);
 
-  return [edgeAt(-rise), edgeAt(thickness - rise)];
+  return `<path fill-rule='evenodd' fill-opacity='${strength}' d='${band}'/>`;
 }
 
-/** With the even-odd rule, every edge switches between letter and cut. */
+/** Inside the SVG mask, white keeps the letter and black cuts it away. */
 function maskStyle(character: string, wave: Wave): CSSProperties {
   const cuts = SHORT_LETTERS.includes(character)
     ? CUTS.slice(0, SHORT_LETTER_CUTS)
     : CUTS;
-  const edges = cuts.flatMap((cut) => cutEdges(wave, cut)).map(areaAbove);
-  const path = `M0 0H100V${LINE_HEIGHT}H0Z${edges.join("")}`;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 ${LINE_HEIGHT}' preserveAspectRatio='none'><path fill-rule='evenodd' d='${path}'/></svg>`;
+  const cutPaths = cuts.map((cut) => cutPath(wave, cut)).join("");
+  const size = `width='100' height='${LINE_HEIGHT}'`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 ${LINE_HEIGHT}' preserveAspectRatio='none'><mask id='cuts'><rect ${size} fill='white'/>${cutPaths}</mask><rect ${size} mask='url(#cuts)'/></svg>`;
   const maskImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
   return { maskImage, WebkitMaskImage: maskImage };
@@ -112,7 +119,7 @@ function Letter({ character }: { character: string }) {
   );
 }
 
-/** Text in the colours of the logo, with waves that thin out up each letter. */
+/** Text in the colours of the logo, with waves that fade out up each letter. */
 export function EvaporatingText({ text }: { text: string }) {
   return (
     <span className={styles.text}>
