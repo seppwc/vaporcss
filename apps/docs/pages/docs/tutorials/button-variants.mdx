@@ -1,0 +1,154 @@
+# Button with Variants
+
+You will build a button that comes in two intents, two appearances and two sizes, with props that TypeScript checks.
+
+Continue from the project in [Style Your First App](/docs/tutorials/first-app).
+
+## 1. Describe the Variants
+
+`defineVariant` returns a function. You call it with the options you want, and it returns the class names.
+
+- `base` applies to every button.
+- `variants` holds the groups to choose from.
+- `compoundVariants` applies when several choices come together. Here the colors depend on both `intent` and `appearance`.
+- `defaultVariants` fills in what the caller leaves out.
+
+```tsx filename="src/Button.tsx"
+import type { ButtonHTMLAttributes } from "react";
+import { defineVariant } from "vaporcss";
+
+const button = defineVariant({
+  base: {
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderRadius: "8px",
+    font: "inherit",
+    fontWeight: 600,
+    ":focus-visible": {
+      outline: "2px solid #1d4ed8",
+      outlineOffset: "2px",
+    },
+  },
+  variants: {
+    intent: {
+      primary: {},
+      danger: {},
+    },
+    appearance: {
+      solid: { color: "#ffffff" },
+      outline: { background: "transparent" },
+    },
+    size: {
+      small: { padding: "4px 10px" },
+      medium: { padding: "8px 16px" },
+    },
+    busy: {
+      true: { opacity: 0.6, cursor: "progress" },
+      false: { cursor: "pointer" },
+    },
+  },
+  compoundVariants: [
+    {
+      variants: { intent: "primary", appearance: "solid" },
+      style: { background: "#1d4ed8", borderColor: "#1d4ed8" },
+    },
+    {
+      variants: { intent: "danger", appearance: "solid" },
+      style: { background: "#b91c1c", borderColor: "#b91c1c" },
+    },
+    {
+      variants: { intent: "primary", appearance: "outline" },
+      style: { color: "#1d4ed8", borderColor: "#1d4ed8" },
+    },
+    {
+      variants: { intent: "danger", appearance: "outline" },
+      style: { color: "#b91c1c", borderColor: "#b91c1c" },
+    },
+  ],
+  defaultVariants: {
+    intent: "primary",
+    appearance: "solid",
+    size: "medium",
+    busy: false,
+  },
+});
+
+type ButtonOptions = NonNullable<Parameters<typeof button>[0]>;
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonOptions;
+
+export function Button({
+  intent,
+  appearance,
+  size,
+  busy,
+  ...buttonProps
+}: ButtonProps) {
+  return (
+    <button
+      type="button"
+      {...buttonProps}
+      aria-busy={busy}
+      className={button({ intent, appearance, size, busy })}
+    />
+  );
+}
+```
+
+Notice that no two groups set the same property for the same button. If `solid` and a compound variant both set `background`, the one that comes later in the stylesheet would win, which is hard to predict in a large app.
+
+`ButtonOptions` takes the option types from `button` itself, so there is no second list to keep up to date. A group with the keys `true` and `false` becomes a boolean prop.
+
+## 2. Use It
+
+```tsx filename="src/App.tsx"
+import { useState } from "react";
+import { defineStyles } from "vaporcss";
+import { Button } from "./Button";
+
+const SAVE_DURATION_MS = 1200;
+
+const styles = defineStyles({
+  page: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "12px",
+    padding: "32px",
+  },
+});
+
+export default function App() {
+  const [isSaving, setIsSaving] = useState(false);
+
+  function save() {
+    if (isSaving) return;
+    setIsSaving(true);
+    setTimeout(() => setIsSaving(false), SAVE_DURATION_MS);
+  }
+
+  return (
+    <main className={styles.page}>
+      <Button busy={isSaving} onClick={save}>
+        {isSaving ? "Saving" : "Save"}
+      </Button>
+      <Button appearance="outline">Cancel</Button>
+      <Button intent="danger" size="small">
+        Delete
+      </Button>
+      <Button intent="danger" appearance="outline" size="small">
+        Archive
+      </Button>
+    </main>
+  );
+}
+```
+
+Run `npm run dev` and click **Save**. Then try `size="large"`: TypeScript reports it before you see the page.
+
+## What Ships
+
+The style objects are compiled away as usual. What stays in your bundle is a small lookup function that turns options into class names, because the options are only known when the app runs.
+
+See [Style Variants](/docs/styles/variants) for the reference.
+
+Next: [add a dark mode](/docs/tutorials/dark-mode).

@@ -1,0 +1,135 @@
+# Dark Mode
+
+You will define colors as theme tokens, then switch all of them by adding one class.
+
+Continue from the project in [Style Your First App](/docs/tutorials/first-app).
+
+## 1. Define the Tokens
+
+`defineTheme` turns each token into a CSS variable. You use a token in two ways:
+
+- `theme.colors.surface` **reads** it. Use it as a value.
+- `theme.variables.colors.surface` **names** it. Use it as a key, to give the token a new value.
+
+A theme for dark mode is then a style that gives the same tokens other values. Components do not need to know about it.
+
+```tsx filename="src/App.tsx"
+import { useState } from "react";
+import { defineStyles, defineTheme } from "vaporcss";
+
+const theme = defineTheme({
+  variables: {
+    colors: {
+      surface: "#f8fafc",
+      raised: "#ffffff",
+      text: "#0f172a",
+      accent: "#1d4ed8",
+    },
+  },
+});
+
+const styles = defineStyles({
+  darkTokens: {
+    [theme.variables.colors.surface]: "#0b1120",
+    [theme.variables.colors.raised]: "#1e293b",
+    [theme.variables.colors.text]: "#e2e8f0",
+    [theme.variables.colors.accent]: "#7dd3fc",
+  },
+  page: {
+    display: "grid",
+    placeItems: "center",
+    minHeight: "100vh",
+    background: theme.colors.surface,
+    color: theme.colors.text,
+  },
+  card: {
+    padding: "24px",
+    borderRadius: "12px",
+    background: theme.colors.raised,
+  },
+  toggle: {
+    padding: "8px 16px",
+    border: "1px solid currentColor",
+    borderRadius: "8px",
+    background: "transparent",
+    color: theme.colors.accent,
+    font: "inherit",
+    cursor: "pointer",
+  },
+});
+
+function prefersDark() {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+export default function App() {
+  const [isDark, setIsDark] = useState(prefersDark);
+  const pageClass = isDark
+    ? `${styles.page} ${styles.darkTokens}`
+    : styles.page;
+
+  return (
+    <main className={pageClass}>
+      <section className={styles.card}>
+        <h1>Reading room</h1>
+        <p>Open until 9 pm.</p>
+        <button
+          type="button"
+          className={styles.toggle}
+          onClick={() => setIsDark((current) => !current)}
+        >
+          Use {isDark ? "light" : "dark"} theme
+        </button>
+      </section>
+    </main>
+  );
+}
+```
+
+## 2. Try It
+
+Run `npm run dev`. The page starts with the theme your system uses, and the button switches it. Only one class changes; the browser updates everything that reads a token.
+
+The tokens change for the element with `darkTokens` and everything inside it. You can also put the class on one section, for example to get a dark footer on a light page.
+
+## 3. Share Tokens Between Files
+
+`defineStyles` can read tokens only from a `defineTheme` in the same file. Reading `theme.colors.text` from an imported theme inside `defineStyles` stops the build. In a larger app, put the theme and the styles that several components share in one file, and export both:
+
+```ts filename="src/theme.ts"
+import { defineStyles, defineTheme } from "vaporcss";
+
+export const theme = defineTheme({
+  variables: {
+    colors: {
+      raised: "#ffffff",
+      text: "#0f172a",
+    },
+  },
+});
+
+export const surfaces = defineStyles({
+  card: {
+    padding: "24px",
+    borderRadius: "12px",
+    background: theme.colors.raised,
+    color: theme.colors.text,
+  },
+});
+```
+
+Other files import `surfaces.card`, which is a plain class name. For a single value, `style={{ color: theme.colors.text }}` also works anywhere, because a token is an ordinary string when the app runs:
+
+```tsx filename="src/Notice.tsx"
+import { surfaces, theme } from "./theme";
+
+export function Notice({ message }: { message: string }) {
+  return (
+    <p className={surfaces.card} style={{ borderLeft: `4px solid ${theme.colors.text}` }}>
+      {message}
+    </p>
+  );
+}
+```
+
+Next: [make a layout responsive](/docs/tutorials/responsive-cards).
