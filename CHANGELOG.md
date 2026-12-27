@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.5.0 (2026-12-27)
+
+### Bug Fixes
+
+- fix: check style properties and values in every project (#51) (`f58ca45`)
+
+### Documentation
+
+- docs: add a landing page and tutorials (#49) (`faa5019`)
+- docs: add branch naming rule to agent guide (#48) (`19f5150`)
+- docs: remove unreleased markers for v0.4.0 features (`084bd34`)
+
+### Maintenance
+
+- chore: add a workflow that bumps and tags a release (#50) (`5c0e1bb`)
+
 ## v0.4.0 (2026-12-24)
 
 ### Features
