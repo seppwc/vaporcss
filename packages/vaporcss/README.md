@@ -6,7 +6,7 @@
   <a href="https://www.npmjs.com/package/vaporcss"><img src="https://img.shields.io/npm/v/vaporcss?color=cb3837&logo=npm" alt="npm version" /></a>
   <a href="https://github.com/seppwc/vaporcss/actions/workflows/ci.yml"><img src="https://github.com/seppwc/vaporcss/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://github.com/seppwc/vaporcss/blob/main/.nvmrc"><img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white" alt="Node.js >= 20" /></a>
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-%3E%3D4.4-3178C6?logo=typescript&logoColor=white" alt="TypeScript >= 4.4" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-%3E%3D5.4-3178C6?logo=typescript&logoColor=white" alt="TypeScript >= 5.4" /></a>
   <a href="https://www.npmjs.com/package/vaporcss"><img src="https://img.shields.io/npm/l/vaporcss" alt="License" /></a>
 </p>
 
@@ -21,7 +21,7 @@
 - **Framework and bundler agnostic**: Works with React, Vue, Preact, Solid, Svelte, or vanilla TypeScript via `@vaporcss/plugin` (`vite`, `rollup`, `rolldown`, `esbuild`, `webpack`, `rspack`, `babel`).
 - **Small, predictable CSS output**: Deduplicates repeated declarations, sorts rules deterministically, prunes unused CSS, and supports `lightningcss` post-processing.
 
-Requires **Node.js `>=20`** and (if using TypeScript) **TypeScript `>=4.4`**.
+Requires **Node.js `>=20`** and (if using TypeScript) **TypeScript `>=5.4`**.
 
 #### `defineStyles`
 

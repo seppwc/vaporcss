@@ -57,7 +57,7 @@
     "csstype": "^3.2.4"
   },
   "peerDependencies": {
-    "typescript": ">=4.4"
+    "typescript": ">=5.4"
   },
   "peerDependenciesMeta": {
     "typescript": {
