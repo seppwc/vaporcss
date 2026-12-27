@@ -81,9 +81,8 @@ function areaAbove({ start, end, depth }: Wave): string {
   return `M0 0V${left}C22 ${dip} 34 ${rise} 50 ${centre}S78 ${crest} 100 ${right}V0Z`;
 }
 
-/** With the even-odd rule, only the band between the two edges is painted. */
-function cutPath(wave: Wave, cut: Cut): string {
-  const { rise, thickness, flatten, strength } = cut;
+/** The two edges of a cut. With the even-odd rule, they fill the band between. */
+function cutBand(wave: Wave, { rise, thickness, flatten }: Cut): string {
   const middle = (wave.start + wave.end) / 2;
   const areaAt = (offset: number): string =>
     areaAbove({
@@ -91,19 +90,25 @@ function cutPath(wave: Wave, cut: Cut): string {
       end: middle + (wave.end - middle) * flatten + offset,
       depth: wave.depth * flatten,
     });
-  const band = areaAt(-rise) + areaAt(thickness - rise);
 
-  return `<path fill-rule='evenodd' fill-opacity='${strength}' d='${band}'/>`;
+  return areaAt(-rise) + areaAt(thickness - rise);
 }
 
-/** Inside the SVG mask, white keeps the letter and black cuts it away. */
+/**
+ * Paints the letter around the cuts, then what each cut leaves of the letter.
+ * An SVG `<mask>` would be simpler, but Safari gives it jagged edges.
+ */
 function maskStyle(character: string, wave: Wave): CSSProperties {
   const cuts = SHORT_LETTERS.includes(character)
     ? CUTS.slice(0, SHORT_LETTER_CUTS)
     : CUTS;
-  const cutPaths = cuts.map((cut) => cutPath(wave, cut)).join("");
-  const size = `width='100' height='${LINE_HEIGHT}'`;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 ${LINE_HEIGHT}' preserveAspectRatio='none'><mask id='cuts'><rect ${size} fill='white'/>${cutPaths}</mask><rect ${size} mask='url(#cuts)'/></svg>`;
+  const bands = cuts.map((cut) => cutBand(wave, cut));
+  const uncut = `<path d='M0 0H100V${LINE_HEIGHT}H0Z${bands.join("")}'/>`;
+  const faded = cuts.map(
+    ({ strength }, index) =>
+      `<path fill-opacity='${round(1 - strength)}' d='${bands[index]}'/>`,
+  );
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 ${LINE_HEIGHT}' preserveAspectRatio='none' fill-rule='evenodd'>${uncut}${faded.join("")}</svg>`;
   const maskImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
   return { maskImage, WebkitMaskImage: maskImage };
