@@ -4,5 +4,6 @@ export default defineConfig({
   test: {
     name: "vaporcss",
     environment: "node",
+    typecheck: { enabled: true },
   },
 });

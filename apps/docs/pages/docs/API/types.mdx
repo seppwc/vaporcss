@@ -61,25 +61,35 @@ export interface ThemeDefinition<
 
 ## `VaporKeyframes`
 
-Use `VaporKeyframes` as the input type for `defineKeyframes`.
+Use `VaporKeyframes` as the input type for `defineKeyframes`. Each stop takes CSS properties in camel case or hyphenated, and custom properties.
 
 ```ts
-export type VaporKeyframes = Record<string, VaporPropertyBase>
+export type VaporKeyframes = Record<
+  string,
+  CssProperties & { [customProperty: `--${string}`]: CustomPropertyValue }
+>
 ```
 
 ## `GlobalStyles`
 
-Use `GlobalStyles` as the input type for `defineGlobalStyles`.
+Use `GlobalStyles` as the input type for `defineGlobalStyles`. Blocks take the same properties as `defineStyles`, and the descriptors of at-rules such as `@font-face`, `@page` and `@property`.
 
 ```ts
 export type GlobalStyles = {
-  '@font-face'?: VaporPropertyBase | VaporPropertyBase[]
   [selectorOrAtRule: string]:
-    | VaporProperty
+    | GlobalDeclarations
+    | GlobalDeclarations[]
     | GlobalStyles
-    | VaporPropertyBase[]
     | undefined
 }
+```
+
+## `CssVariableReference` _(Unreleased)_
+
+`defineVar` and theme tokens return this type. Every property accepts it, also those that only allow certain values, such as `textAlign`.
+
+```ts
+export type CssVariableReference = `var(--${string})`
 ```
 
 ## `VariantConfig` and `VariantProps`
@@ -93,12 +103,20 @@ export interface VariantConfig<
   V extends VariantDefinitions = VariantDefinitions,
 > {
   base?: VaporProperty
-  variants?: V
-  compoundVariants?: Array<CompoundVariant<V>>
-  defaultVariants?: VariantSelection<V>
+  variants?: {
+    [Group in keyof V]: V[Group] & {
+      [Option in keyof V[Group]]: VaporProperty
+    }
+  }
+  compoundVariants?: Array<CompoundVariant<NoInfer<V>>>
+  defaultVariants?: VariantSelection<NoInfer<V>>
 }
 
-export type VariantProps<T extends (options?: never) => string> = NonNullable<
-  Parameters<T>[0]
->
+export type VariantProps<T extends (options?: never) => string> = T extends (
+  options?: infer Options
+) => string
+  ? NonNullable<Options>
+  : never
 ```
+
+> In 0.4.0, `VariantProps` always gives `never`. The fix is on `main` and not yet released.
