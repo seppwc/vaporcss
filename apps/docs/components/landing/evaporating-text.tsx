@@ -15,18 +15,24 @@ type Cut = CutShape & { rise: number };
 
 const LINE_HEIGHT = 120;
 
-const MAIN_CUT: Cut = { rise: 0, thickness: 7.5, flatten: 1, strength: 1 };
+const LOWEST_CUT: Cut = {
+  rise: 0,
+  thickness: 3,
+  flatten: 1,
+  strength: 0.25,
+};
 
-/** From the bottom up, each one is thinner, flatter and fainter than the last. */
+/** From the bottom up, each one is thicker, flatter and stronger than the last. */
 const UPPER_CUTS: CutShape[] = [
-  { thickness: 4.5, flatten: 0.8, strength: 0.65 },
-  { thickness: 3.5, flatten: 0.6, strength: 0.45 },
-  { thickness: 2.8, flatten: 0.45, strength: 0.3 },
+  { thickness: 3.4, flatten: 0.85, strength: 0.42 },
+  { thickness: 3.9, flatten: 0.7, strength: 0.6 },
+  { thickness: 4.4, flatten: 0.57, strength: 0.8 },
+  { thickness: 5, flatten: 0.45, strength: 1 },
 ];
 
 /** The space between two cuts grows by the same factor each time. */
-const FIRST_GAP = 3.2;
-const GAP_GROWTH = 1.65;
+const FIRST_GAP = 4.5;
+const GAP_GROWTH = 1.3;
 
 const CUTS = UPPER_CUTS.reduce<Cut[]>(
   (cuts, shape, index) => {
@@ -35,30 +41,29 @@ const CUTS = UPPER_CUTS.reduce<Cut[]>(
 
     return [...cuts, { ...shape, rise }];
   },
-  [MAIN_CUT],
+  [LOWEST_CUT],
 );
 
 /** Short letters have room for fewer cuts. The "i" counts as one, to spare its dot. */
 const SHORT_LETTERS = "einopy";
-const SHORT_LETTER_CUTS = 2;
+const SHORT_LETTER_CUTS = 3;
 
 /**
  * Each wave is shaped for its letter, but all sit near the same height so that
- * the letters look right together. Cut an "h" higher, on its stem, and it looks
- * like an "n" with a dot. Characters without a wave stay whole.
+ * the letters look right together. Characters without a wave stay whole.
  */
 const LETTER_WAVES: Record<string, Wave> = {
-  C: { start: 57, end: 62, depth: 5 },
-  S: { start: 53, end: 62, depth: 3 },
-  e: { start: 60, end: 60, depth: 3 },
-  h: { start: 63, end: 63, depth: 6 },
-  i: { start: 62, end: 58, depth: 3 },
-  l: { start: 61, end: 57, depth: 3 },
-  n: { start: 63, end: 63, depth: 6 },
-  o: { start: 60, end: 60, depth: 6 },
-  p: { start: 60, end: 60, depth: 6 },
-  t: { start: 64, end: 60, depth: 3 },
-  y: { start: 57, end: 63, depth: 4 },
+  C: { start: 75, end: 80, depth: 5 },
+  S: { start: 71, end: 80, depth: 3 },
+  e: { start: 78, end: 78, depth: 3 },
+  h: { start: 81, end: 81, depth: 6 },
+  i: { start: 80, end: 76, depth: 3 },
+  l: { start: 79, end: 75, depth: 3 },
+  n: { start: 81, end: 81, depth: 6 },
+  o: { start: 78, end: 78, depth: 6 },
+  p: { start: 78, end: 78, depth: 6 },
+  t: { start: 82, end: 78, depth: 3 },
+  y: { start: 75, end: 81, depth: 4 },
 };
 
 function round(value: number): number {
@@ -124,7 +129,7 @@ function Letter({ character }: { character: string }) {
   );
 }
 
-/** Text in the colours of the logo, with waves that fade out up each letter. */
+/** Text in the colours of the logo, with waves that grow stronger up each letter. */
 export function EvaporatingText({ text }: { text: string }) {
   return (
     <span className={styles.text}>
