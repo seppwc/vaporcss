@@ -17,22 +17,22 @@ const LINE_HEIGHT = 120;
 
 const LOWEST_CUT: Cut = {
   rise: 0,
-  thickness: 5,
+  thickness: 3,
   flatten: 1,
   strength: 0.25,
 };
 
-/** From the bottom up, each one is thinner, flatter and stronger than the last. */
+/** From the bottom up, each one is thicker, flatter and stronger than the last. */
 const UPPER_CUTS: CutShape[] = [
-  { thickness: 4.6, flatten: 0.85, strength: 0.42 },
-  { thickness: 4.2, flatten: 0.7, strength: 0.6 },
-  { thickness: 3.8, flatten: 0.57, strength: 0.8 },
-  { thickness: 3.5, flatten: 0.45, strength: 1 },
+  { thickness: 3.4, flatten: 0.85, strength: 0.42 },
+  { thickness: 3.9, flatten: 0.7, strength: 0.6 },
+  { thickness: 4.4, flatten: 0.57, strength: 0.8 },
+  { thickness: 5, flatten: 0.45, strength: 1 },
 ];
 
 /** The space between two cuts grows by the same factor each time. */
 const FIRST_GAP = 4.5;
-const GAP_GROWTH = 1.35;
+const GAP_GROWTH = 1.3;
 
 const CUTS = UPPER_CUTS.reduce<Cut[]>(
   (cuts, shape, index) => {
