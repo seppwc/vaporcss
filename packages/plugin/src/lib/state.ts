@@ -11,8 +11,10 @@ import { ImportRegistry } from "./import-registry";
 import { ModuleConstantResolver } from "./module-constant-resolver";
 import { ModuleMetadata } from "./module-metadata";
 
-function resolveProjectRelativePath(pass: PluginPass): string | undefined {
-  const filename = pass.file.opts.filename;
+function resolveProjectRelativePath(
+  pass: PluginPass,
+  filename: string | null | undefined = pass.file.opts.filename
+): string | undefined {
   if (!filename) return undefined;
 
   const root = pass.file.opts.root || process.cwd();
@@ -24,7 +26,7 @@ function resolveProjectRelativePath(pass: PluginPass): string | undefined {
 
 export class StateManager {
   public readonly imports = new ImportRegistry();
-  public readonly moduleResolver = new ModuleConstantResolver();
+  public readonly moduleResolver: ModuleConstantResolver;
   private readonly atRuleAliases: Record<string, string> = {};
   private readonly options: VaporOptions;
   private readonly metadata: ModuleMetadata;
@@ -40,6 +42,11 @@ export class StateManager {
       this.options.toJSON(),
       resolveProjectRelativePath(this.pass)
     );
+    this.moduleResolver = new ModuleConstantResolver(undefined, {
+      varPrefix: this.options.varPrefix,
+      resolveScopeKey: (filePath) =>
+        resolveProjectRelativePath(this.pass, filePath),
+    });
     this.pass.file.metadata = {
       ...this.pass.file.metadata,
       vaporcss: this.metadata.payload,

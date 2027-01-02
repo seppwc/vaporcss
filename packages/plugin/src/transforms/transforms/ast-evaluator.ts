@@ -203,6 +203,16 @@ export class AstStyleEvaluator {
         }
       }
 
+      if (target.isCallExpression() && this.filename) {
+        const variable = this.moduleResolver?.resolveVariable(
+          this.filename,
+          target
+        );
+        if (variable) {
+          return variable.toVarExpression();
+        }
+      }
+
       if (target.isTemplateLiteral()) {
         const resolved = this.evaluateTemplateLiteral(target);
         if (resolved !== undefined) {
@@ -476,8 +486,10 @@ export class AstStyleEvaluator {
     }
 
     const resolved = this.tryEvaluateNode(keyNode as NodePath<t.Node>);
+    if (typeof resolved === "string") {
+      return this.moduleResolver?.findVariableName(resolved) ?? resolved;
+    }
     if (
-      typeof resolved === "string" ||
       typeof resolved === "number" ||
       typeof resolved === "boolean"
     ) {

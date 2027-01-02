@@ -1,18 +1,8 @@
 import type { NodePath } from "@babel/core";
 import * as t from "@babel/types";
-import { CssVariable } from "@vaporcss/core";
+import type { CssVariable } from "@vaporcss/core";
+import { createCssVariable } from "../../lib/css-variable-definition";
 import type { StateManager } from "../../lib/state";
-
-function extractFallbacks(
-  args: t.CallExpression["arguments"]
-): Array<string | number> {
-  return args
-    .filter(
-      (arg): arg is t.StringLiteral | t.NumericLiteral =>
-        t.isStringLiteral(arg) || t.isNumericLiteral(arg)
-    )
-    .map((arg) => arg.value);
-}
 
 function replaceVarReference(ref: NodePath<t.Node>, cssVar: CssVariable): void {
   const refParent = ref.parent;
@@ -31,30 +21,76 @@ function replaceVarReference(ref: NodePath<t.Node>, cssVar: CssVariable): void {
   refParent.value = t.stringLiteral(cssVar.toVarExpression());
 }
 
+type Binding = NonNullable<ReturnType<NodePath["scope"]["getBinding"]>>;
+
+/** Exports and `typeof` types refer to the variable itself, not to its value. */
+function isValueReference(ref: NodePath<t.Node>): boolean {
+  return (
+    ref.isIdentifier() &&
+    !t.isExportSpecifier(ref.parent) &&
+    !t.isTSTypeQuery(ref.parent)
+  );
+}
+
+/** Returns whether nothing refers to the binding any more. */
+function inlineVarReferences(binding: Binding, cssVar: CssVariable): boolean {
+  const valueReferences = binding.referencePaths.filter(isValueReference);
+  for (const ref of valueReferences) {
+    replaceVarReference(ref, cssVar);
+  }
+  return valueReferences.length === binding.referencePaths.length;
+}
+
 export function parseDefineVars(
   path: NodePath<t.CallExpression>,
   state: StateManager
 ): void {
-  const parent = path.parent;
-  if (!t.isVariableDeclarator(parent) || !t.isIdentifier(parent.id)) return;
+  const cssVar = createCssVariable(path, {
+    scopeKey: state.filename,
+    varPrefix: state.getOptions().varPrefix,
+  });
+  if (!cssVar) return;
 
-  const identifierName = parent.id.name;
-  const binding = path.scope.getBinding(identifierName);
+  const { id } = path.parent as t.VariableDeclarator;
+  const binding = path.scope.getBinding((id as t.Identifier).name);
   if (binding === undefined) return;
 
-  const fallbacks = extractFallbacks(path.node.arguments ?? []);
-
-  const options = state.getOptions();
-  const cssVar = CssVariable.create({
-    name: identifierName,
-    scopeKey: state.filename,
-    fallbacks,
-    varPrefix: options.varPrefix,
-  });
-
-  for (const ref of binding.referencePaths) {
-    replaceVarReference(ref, cssVar);
+  if (inlineVarReferences(binding, cssVar)) {
+    path.parentPath.remove();
+    return;
   }
+  path.replaceWith(t.stringLiteral(cssVar.toPropertyName()));
+}
 
-  path.parentPath.remove();
+function getImportedName(
+  specifier: t.ImportDeclaration["specifiers"][number]
+): string | undefined {
+  if (t.isImportDefaultSpecifier(specifier)) return "default";
+  if (!t.isImportSpecifier(specifier)) return undefined;
+
+  const { imported } = specifier;
+  return t.isIdentifier(imported) ? imported.name : imported.value;
+}
+
+/** Inlines variables that another file defines, as if this file defined them. */
+export function inlineImportedVars(
+  path: NodePath<t.ImportDeclaration>,
+  state: StateManager
+): void {
+  if (!state.sourceFilename) return;
+
+  for (const specifier of path.get("specifiers")) {
+    const importedName = getImportedName(specifier.node);
+    const binding = path.scope.getBinding(specifier.node.local.name);
+    if (!importedName || !binding?.referenced) continue;
+
+    const cssVar = state.moduleResolver.resolveExportedVariable(
+      state.sourceFilename,
+      path.node.source.value,
+      importedName
+    );
+    if (cssVar && inlineVarReferences(binding, cssVar)) {
+      specifier.remove();
+    }
+  }
 }

@@ -5,3 +5,25 @@ import { DefiningVarsDemo } from '../../../components/page-demos'
 Use `defineVar` to create scoped CSS custom properties with optional single or array fallback values.
 
 <DefiningVarsDemo />
+
+## Sharing Variables Between Files _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+Export a variable from one file and import it with a relative path in another. Read it as a value, or set it with a `[variable]` key:
+
+```ts filename="src/variables.ts"
+import { defineVar } from 'vaporcss'
+
+export const ink = defineVar('#111')
+```
+
+```ts filename="src/card.ts"
+import { defineStyles } from 'vaporcss'
+import { ink } from './variables'
+
+export const card = defineStyles({
+  title: { color: ink },
+  inverted: { [ink]: '#fff' },
+})
+```

@@ -390,6 +390,105 @@ describe("Babel Plugin", () => {
       expect(resA.code).toBe(resB.code);
     });
 
+    it.each([
+      ["an exported declaration", "export const ink = defineVar('red')"],
+      ["an export list", "const ink = defineVar('red'); export { ink }"],
+    ])("keeps %s so that other files can import it", (_label, definition) => {
+      const res = transform(
+        `import { defineVar } from 'vaporcss'; ${definition}`
+      );
+
+      expect(res.code).toMatch(/const ink = "--vcp-[a-z0-9]+";/);
+      expect(res.code).toMatch(/export (const ink|\{ ink \})/);
+    });
+
+    describe("imported from another file", () => {
+      const variablesSource = `
+        import { defineVar } from 'vaporcss'
+        export const ink = defineVar('red')
+        export const palette = { ink }
+        export const border = \`1px solid \${ink}\`
+        export default ink
+      `;
+
+      it.each([
+        ["a named import", "import { ink } from './variables'", "ink"],
+        ["an aliased import", "import { ink as c } from './variables'", "c"],
+        ["a default import", "import c from './variables'", "c"],
+        ["a namespace import", "import * as v from './variables'", "v.ink"],
+        [
+          "an object of variables",
+          "import { palette } from './variables'",
+          "palette.ink",
+        ],
+      ])("reads and sets a variable from %s", (_label, importLine, variable) => {
+        const { rules, name } = transformWithVariables(`
+          import { defineStyles } from 'vaporcss'
+          ${importLine}
+          export const styles = defineStyles({
+            box: { color: ${variable}, [${variable}]: "blue" }
+          })
+        `);
+
+        expect(rules.map(([, css]) => css)).toEqual([
+          expect.stringContaining(`{color:var(${name},red);}`),
+          expect.stringContaining(`{${name}:blue;}`),
+        ]);
+      });
+
+      it("reads a variable inside an imported template string", () => {
+        const { rules, name } = transformWithVariables(`
+          import { defineStyles } from 'vaporcss'
+          import { border } from './variables'
+          export const styles = defineStyles({ box: { border } })
+        `);
+
+        expect(rules.map(([, css]) => css)).toEqual([
+          expect.stringContaining(`{border:1px solid var(${name},red);}`),
+        ]);
+      });
+
+      it("inlines the variable name outside macros and keeps the module imported", () => {
+        const { code, name } = transformWithVariables(`
+          import { defineStyles } from 'vaporcss'
+          import { ink } from './variables'
+          export const styles = defineStyles({ box: { color: ink } })
+          export const inlineStyle = { [ink]: "blue" }
+        `);
+
+        expect(code).toContain(`"${name}": "blue"`);
+        expect(code).toContain("import './variables'");
+      });
+
+      function transformWithVariables(code: string): {
+        code: string;
+        rules: Array<[string, string]>;
+        name: string;
+      } {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-vars-"));
+        try {
+          const variablesFile = path.join(root, "variables.js");
+          fs.writeFileSync(variablesFile, variablesSource);
+          const definition = transform(
+            variablesSource,
+            {},
+            { root, filename: variablesFile }
+          );
+          const name = /const ink = "(--vcp-[a-z0-9]+)"/.exec(
+            definition.code
+          )![1]!;
+          const res = transform(
+            code,
+            {},
+            { root, filename: path.join(root, "main.js") }
+          );
+          return { code: res.code, rules: res.rules, name };
+        } finally {
+          fs.rmSync(root, { recursive: true, force: true });
+        }
+      }
+    });
+
     it("supports aliased defineVar imports and zero-fallback declarations", () => {
       const res = transform(`
         import { defineVar as createVar, defineStyles } from 'vaporcss'

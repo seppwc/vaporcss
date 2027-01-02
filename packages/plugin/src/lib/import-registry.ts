@@ -40,6 +40,10 @@ export class ImportRegistry {
     return this.activeImports.has(importedName);
   }
 
+  hasAnyImport(): boolean {
+    return this.activeImports.size > 0;
+  }
+
   isCallTo(path: NodePath<t.Node>, targetImport: VaporImportName): boolean {
     if (!path.isCallExpression()) return false;
 
