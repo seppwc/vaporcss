@@ -94,7 +94,7 @@ The tokens change for the element with `darkTokens` and everything inside it. Yo
 
 ## 3. Share Tokens Between Files
 
-`defineStyles` can read tokens only from a `defineTheme` in the same file. Reading `theme.colors.text` from an imported theme inside `defineStyles` stops the build. In a larger app, put the theme and the styles that several components share in one file, and export both:
+Put the theme in its own file and export it. In a larger app, you can put the styles that several components share next to it:
 
 ```ts filename="src/theme.ts"
 import { defineStyles, defineTheme } from "vaporcss";
@@ -118,7 +118,7 @@ export const surfaces = defineStyles({
 });
 ```
 
-Other files import `surfaces.card`, which is a plain class name. For a single value, `style={{ color: theme.colors.text }}` also works anywhere, because a token is an ordinary string when the app runs:
+Other files import `surfaces.card`, which is a plain class name. A token is an ordinary string when the app runs, so `style={{ color: theme.colors.text }}` also works anywhere:
 
 ```tsx filename="src/Notice.tsx"
 import { surfaces, theme } from "./theme";
@@ -131,5 +131,28 @@ export function Notice({ message }: { message: string }) {
   );
 }
 ```
+
+### Use an Imported Theme in `defineStyles` _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release. In version 0.6.0 and earlier, reading a token of an imported theme inside `defineStyles` stops the build.
+
+Import the theme with a relative path, then read and name its tokens as in the file that defines it:
+
+```ts filename="src/banner.ts"
+import { defineStyles } from "vaporcss";
+import { theme } from "./theme";
+
+export const banner = defineStyles({
+  box: {
+    color: theme.colors.text,
+    border: `1px solid ${theme.colors.text}`,
+  },
+  inverted: {
+    [theme.variables.colors.text]: "#ffffff",
+  },
+});
+```
+
+The tokens and keyframes of an imported theme work this way. Its `composition` and `block` entries are class names, so use them in `className`.
 
 Next: [make a layout responsive](/docs/tutorials/responsive-cards).

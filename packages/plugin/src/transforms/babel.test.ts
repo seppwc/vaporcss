@@ -557,6 +557,80 @@ describe("Babel Plugin", () => {
       }
     });
 
+    describe("defineTheme imported from another file", () => {
+      const themeSource = `
+        import { defineTheme } from 'vaporcss'
+        export const theme = defineTheme({
+          variables: { color: { ink: "#123456" } },
+          keyframes: { fade: { from: { opacity: 0 }, to: { opacity: 1 } } },
+          block: { card: { padding: "4px" } }
+        })
+      `;
+
+      it("reads and sets tokens with the names that the theme file defines", () => {
+        const { rules, themeCode, themeRules } = transformWithTheme(`
+          import { defineStyles } from 'vaporcss'
+          import { theme } from './theme'
+          export const styles = defineStyles({
+            box: {
+              color: theme.color.ink,
+              [theme.variables.color.ink]: "blue",
+              border: \`1px solid \${theme.color.ink}\`,
+              animationName: theme.keyframes.fade
+            }
+          })
+        `);
+
+        const name = /--vth-[a-z0-9]+/.exec(themeCode)![0];
+        const animation = /fade: "([^"]+)"/.exec(themeCode)![1];
+        const css = rules.map(([, rule]) => rule).join("\n");
+        expect(css).toContain(`{color:var(${name});}`);
+        expect(css).toContain(`{${name}:blue;}`);
+        expect(css).toContain(`{border:1px solid var(${name});}`);
+        expect(css).toContain(`{animation-name:${animation};}`);
+        expect(rules).toContainEqual(themeRules[0]);
+      });
+
+      it("rejects the class names of an imported theme as style values", () => {
+        const code = `
+          import { defineStyles } from 'vaporcss'
+          import { theme } from './theme'
+          export const styles = defineStyles({
+            box: { color: theme.block.card }
+          })
+        `;
+
+        expect(() => transformWithTheme(code)).toThrow(
+          'unsupported expression type "MemberExpression" in defineStyles'
+        );
+      });
+
+      function transformWithTheme(code: string): {
+        rules: Array<[string, string]>;
+        themeCode: string;
+        themeRules: Array<[string, string]>;
+      } {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-theme-"));
+        try {
+          const themeFile = path.join(root, "theme.js");
+          fs.writeFileSync(themeFile, themeSource);
+          const theme = transform(
+            themeSource,
+            {},
+            { root, filename: themeFile }
+          );
+          const { rules } = transform(
+            code,
+            {},
+            { root, filename: path.join(root, "main.js") }
+          );
+          return { rules, themeCode: theme.code, themeRules: theme.rules };
+        } finally {
+          fs.rmSync(root, { recursive: true, force: true });
+        }
+      }
+    });
+
     it("supports aliased defineVar imports and zero-fallback declarations", () => {
       const res = transform(`
         import { defineVar as createVar, defineStyles } from 'vaporcss'
