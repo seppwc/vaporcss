@@ -1,12 +1,15 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { rolldown } from "rolldown";
 import { rollup } from "rollup";
 import { describe, it, expect } from "vitest";
 import rolldownVapor from "../src/bundlers/rolldown";
 import rollupVapor from "../src/bundlers/rollup";
 import viteVapor from "../src/bundlers/vite";
+
+const SLOW_LOAD_MS = 50;
 
 describe("Bundler Build Integration", () => {
   it("transforms modules, prunes unused rules, and emits vapor.css in a Rollup build", async () => {
@@ -46,6 +49,41 @@ describe("Bundler Build Integration", () => {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
   });
+
+  it.each(["red.js", "blue.js"])(
+    "writes the same CSS when %s is the slowest module to load",
+    async (slowModule) => {
+      const sources: Record<string, string> = {
+        "entry.js": `import { red } from "red.js";
+          import { blue } from "blue.js";
+          export default red.box + blue.box;`,
+        "red.js": `import { defineStyles } from "vaporcss";
+          export const red = defineStyles({ box: { color: "red" } });`,
+        "blue.js": `import { defineStyles } from "vaporcss";
+          export const blue = defineStyles({ box: { color: "blue" } });`,
+      };
+      const virtualModules = {
+        name: "virtual-modules",
+        resolveId: (id: string) => id,
+        load: async (id: string) => {
+          if (id === slowModule) await delay(SLOW_LOAD_MS);
+          return sources[id];
+        },
+      };
+
+      const bundle = await rollup({
+        input: "entry.js",
+        plugins: [virtualModules, rollupVapor()],
+      });
+      const { output } = await bundle.generate({ format: "esm" });
+      await bundle.close();
+
+      const cssAsset = output.find((item) => item.fileName === "vapor.css");
+      expect(cssAsset?.type === "asset" && cssAsset.source).toBe(
+        ".vpr-88f97a7{color:blue;}\n.vpr-c3a1782{color:red;}"
+      );
+    }
+  );
 
   it("transforms modules, prunes unused rules, and emits vapor.css in a Rolldown build", async () => {
     const tempDir = fs.mkdtempSync(
