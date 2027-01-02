@@ -14,8 +14,16 @@ describe("hash", () => {
 describe("kebabize", () => {
   it("converts camelCase and consecutive uppercase segments to kebab-case", () => {
     expect(kebabize("backgroundColor")).toBe("background-color");
-    expect(kebabize("WebkitTransform")).toBe("webkit-transform");
     expect(kebabize("color")).toBe("color");
+  });
+
+  it.each([
+    ["WebkitUserSelect", "-webkit-user-select"],
+    ["MozAppearance", "-moz-appearance"],
+    ["msTransform", "-ms-transform"],
+    ["OTransform", "-o-transform"],
+  ])("keeps the leading dash of the vendor-prefixed %s", (property, expected) => {
+    expect(kebabize(property)).toBe(expected);
   });
 });
 

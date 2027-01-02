@@ -2,6 +2,15 @@ import { describe, it, expect } from "vitest";
 import { StyleRule } from "./style-rule";
 
 describe("StyleRule", () => {
+  it("writes a vendor-prefixed property with its leading dash", () => {
+    const rule = StyleRule.create({
+      property: "WebkitUserSelect",
+      value: "none",
+    });
+
+    expect(rule.toCss()).toBe(`.${rule.hash}{-webkit-user-select:none;}`);
+  });
+
   it("creates a hashed atomic CSS rule from property and value", () => {
     const input = { property: "backgroundColor", value: "red" };
 
