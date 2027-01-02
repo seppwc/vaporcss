@@ -361,6 +361,26 @@ describe("Babel Plugin", () => {
       expect(uiRes.code).not.toBe(adminRes.code);
     });
 
+    it.each([
+      ["an array", `["Inter", "sans-serif"]`, "Inter, sans-serif"],
+      ["a local constant", "fonts", "Georgia, serif"],
+    ])("keeps every fallback value of %s", (_label, fallback, expected) => {
+      const res = transform(`
+        import { defineVar, defineStyles } from 'vaporcss'
+
+        const fonts = ["Georgia", "serif"]
+        const font = defineVar(${fallback})
+
+        const styles = defineStyles({ box: { fontFamily: font } })
+      `);
+
+      expect(res.rules.map(([, css]) => css)).toEqual([
+        expect.stringMatching(
+          new RegExp(`\\{font-family:var\\(--vcp-[a-z0-9]+,${expected}\\);\\}$`)
+        ),
+      ]);
+    });
+
     it("produces identical hashes for the same project-relative path across different roots", () => {
       const code = `
         import { defineVar } from 'vaporcss'
@@ -487,26 +507,6 @@ describe("Babel Plugin", () => {
           fs.rmSync(root, { recursive: true, force: true });
         }
       }
-    });
-
-    it.each([
-      ["an array", `["Inter", "sans-serif"]`, "Inter, sans-serif"],
-      ["a local constant", "fonts", "Georgia, serif"],
-    ])("keeps every fallback value of %s", (_label, fallback, expected) => {
-      const res = transform(`
-        import { defineVar, defineStyles } from 'vaporcss'
-
-        const fonts = ["Georgia", "serif"]
-        const font = defineVar(${fallback})
-
-        const styles = defineStyles({ box: { fontFamily: font } })
-      `);
-
-      expect(res.rules.map(([, css]) => css)).toEqual([
-        expect.stringMatching(
-          new RegExp(`\\{font-family:var\\(--vcp-[a-z0-9]+,${expected}\\);\\}$`)
-        ),
-      ]);
     });
 
     it("supports aliased defineVar imports and zero-fallback declarations", () => {
