@@ -43,6 +43,7 @@ export interface ResolvedThemeDefinition {
 
 export interface ModuleDefinitionOptions {
   varPrefix?: string;
+  evaluate?: (filePath: string, expression: NodePath<t.Node>) => unknown;
   resolveScopeKey?: (filePath: string) => string | undefined;
   /** Compiles the theme that the given file defines to its token references. */
   compileTheme?: (
@@ -129,6 +130,8 @@ export class ModuleConstantResolver {
     const variable = createCssVariable(callPath, {
       scopeKey: this.definitionOptions.resolveScopeKey?.(filePath),
       varPrefix: this.definitionOptions.varPrefix,
+      evaluate: (expression) =>
+        this.definitionOptions.evaluate?.(filePath, expression),
     });
     if (variable) {
       this.variableNamesByExpression.set(

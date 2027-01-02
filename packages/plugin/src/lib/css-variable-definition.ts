@@ -5,17 +5,22 @@ import { CssVariable } from "@vaporcss/core";
 export interface CssVariableScope {
   scopeKey?: string;
   varPrefix?: string;
+  /** Returns the value of a static expression, or `undefined` for any other. */
+  evaluate: (expression: NodePath<t.Node>) => unknown;
+}
+
+function isFallback(value: unknown): value is string | number {
+  return typeof value === "string" || typeof value === "number";
 }
 
 function extractFallbacks(
-  args: t.CallExpression["arguments"]
+  callPath: NodePath<t.CallExpression>,
+  evaluate: CssVariableScope["evaluate"]
 ): Array<string | number> {
-  return args
-    .filter(
-      (arg): arg is t.StringLiteral | t.NumericLiteral =>
-        t.isStringLiteral(arg) || t.isNumericLiteral(arg)
-    )
-    .map((arg) => arg.value);
+  return callPath
+    .get("arguments")
+    .flatMap((argument): unknown => evaluate(argument))
+    .filter(isFallback);
 }
 
 /** Creates the variable that `const name = defineVar(...)` defines. */
@@ -31,7 +36,7 @@ export function createCssVariable(
   return CssVariable.create({
     name: declarator.id.name,
     scopeKey: scope.scopeKey,
-    fallbacks: extractFallbacks(callPath.node.arguments),
+    fallbacks: extractFallbacks(callPath, scope.evaluate),
     varPrefix: scope.varPrefix,
   });
 }

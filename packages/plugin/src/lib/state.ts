@@ -1,5 +1,6 @@
 import path from "node:path";
-import type { PluginPass } from "@babel/core";
+import type { NodePath, PluginPass } from "@babel/core";
+import type * as t from "@babel/types";
 import {
   StyleRule,
   ThemeCompiler,
@@ -9,6 +10,7 @@ import {
   type VaporPluginOptions,
   type VaporRule,
 } from "@vaporcss/core";
+import { AstStyleEvaluator } from "../transforms/transforms/ast-evaluator";
 import { ImportRegistry } from "./import-registry";
 import { ModuleConstantResolver } from "./module-constant-resolver";
 import { ModuleMetadata } from "./module-metadata";
@@ -48,6 +50,8 @@ export class StateManager {
       varPrefix: this.options.varPrefix,
       resolveScopeKey: (filePath) =>
         resolveProjectRelativePath(this.pass, filePath),
+      evaluate: (filePath, expression) =>
+        this.evaluateExpression(expression, filePath),
       compileTheme: (filePath, themeInput) =>
         this.compileImportedTheme(filePath, themeInput),
     });
@@ -55,6 +59,17 @@ export class StateManager {
       ...this.pass.file.metadata,
       vaporcss: this.metadata.payload,
     };
+  }
+
+  /** Evaluates a static expression, and follows the imports of its file. */
+  evaluateExpression(
+    expression: NodePath<t.Node>,
+    filePath: string | undefined = this.sourceFilename
+  ): unknown {
+    return new AstStyleEvaluator({
+      filename: filePath,
+      moduleResolver: this.moduleResolver,
+    }).evaluateExpression(expression);
   }
 
   /**
