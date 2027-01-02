@@ -237,6 +237,44 @@ describe("Bundler Build Integration", () => {
       }
     });
 
+    it("builds styles that use a defineVar variable from another file", async () => {
+      const tempDir = fs.realpathSync(
+        fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-vite-variables-"))
+      );
+      try {
+        fs.writeFileSync(
+          path.join(tempDir, "index.html"),
+          `<!doctype html><html><head></head><body><script type="module" src="/main.js"></script></body></html>`
+        );
+        fs.writeFileSync(
+          path.join(tempDir, "variables.js"),
+          `import { defineVar } from "vaporcss";
+           export const ink = defineVar("#111");`
+        );
+        fs.writeFileSync(
+          path.join(tempDir, "main.js"),
+          `import { defineStyles } from "vaporcss";
+           import { ink } from "./variables.js";
+           const styles = defineStyles({ title: { color: ink } });
+           document.body.className = styles.title;`
+        );
+
+        await viteBuild({
+          root: tempDir,
+          logLevel: "silent",
+          plugins: [viteVapor()],
+        });
+
+        const css = fs.readFileSync(
+          path.join(tempDir, "dist/vapor.css"),
+          "utf8"
+        );
+        expect(css).toMatch(/\{color:var\(--vcp-[a-z0-9]+,#111\);\}$/);
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+    });
+
     it("injects dev stylesheet in index.html and serves compiled CSS in Vite serve mode", async () => {
       const tempDir = fs.realpathSync(
         fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-vite-serve-"))

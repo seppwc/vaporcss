@@ -3,10 +3,6 @@ import {
   type BabelFileResult,
   type PluginItem,
 } from "@babel/core";
-// @ts-expect-error -- no declaration file for Babel syntax plugin
-import syntaxJsx from "@babel/plugin-syntax-jsx";
-// @ts-expect-error -- no declaration file for Babel syntax plugin
-import syntaxTypescript from "@babel/plugin-syntax-typescript";
 import {
   StyleRule,
   Stylesheet,
@@ -21,6 +17,7 @@ import type {
 import VaporCSSPlugin from "../transforms/vapor-babel-plugin";
 import { createCssPostProcessor } from "./lightningcss-processor";
 import type { VaporMetadataPayload } from "./module-metadata";
+import { getSyntaxPlugin } from "./syntax-plugin";
 
 export { StylesheetCollector };
 export type { CssPostProcessor, StyleRulesMap, VaporRule };
@@ -49,23 +46,12 @@ export function shouldTransformCode(
   );
 }
 
-const SYNTAX_PLUGIN_MATCHERS: ReadonlyArray<
-  readonly [pattern: RegExp, plugin: PluginItem]
-> = [
-  [/\.[mc]?ts$/i, [syntaxTypescript as PluginItem, { isTSX: false }]],
-  [/\.tsx$/i, [syntaxTypescript as PluginItem, { isTSX: true }]],
-];
-
 function getBabelPlugins(
   id: string,
   options: VaporPluginOptions
 ): PluginItem[] {
   const cleanId = id.split(/[?#]/, 1)[0] ?? id;
-  const syntaxPlugin: PluginItem =
-    SYNTAX_PLUGIN_MATCHERS.find(([pattern]) => pattern.test(cleanId))?.[1] ??
-    (syntaxJsx as PluginItem);
-
-  return [syntaxPlugin, [VaporCSSPlugin, options]];
+  return [getSyntaxPlugin(cleanId), [VaporCSSPlugin, options]];
 }
 
 export async function transformVaporModule(

@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parseSync, traverse, type NodePath, type PluginItem } from "@babel/core";
+import { parseSync, traverse, type NodePath } from "@babel/core";
 import * as t from "@babel/types";
-import { isPlainObject } from "@vaporcss/core";
+import { isPlainObject, type CssVariable } from "@vaporcss/core";
+import { createCssVariable } from "./css-variable-definition";
 import { ImportRegistry } from "./import-registry";
+import { getSyntaxPlugin } from "./syntax-plugin";
 
 export interface ModuleFileSystem {
   exists(filePath: string): boolean;
@@ -39,7 +41,13 @@ export interface ResolvedThemeDefinition {
   argPath: NodePath<t.ObjectExpression>;
 }
 
+export interface CssVariableNaming {
+  varPrefix?: string;
+  resolveScopeKey?: (filePath: string) => string | undefined;
+}
+
 interface ParsedModule {
+  vaporImports: ImportRegistry;
   exports: Map<string, NodePath<t.Node>>;
   reExports: Map<string, ReExportTarget>;
   namespaceReExports: Map<string, string>;
@@ -67,13 +75,6 @@ const JS_TO_TS_EXTENSION_MAP: Record<string, readonly string[]> = {
   ".cjs": [".cts", ".ts"],
 };
 
-const SYNTAX_PLUGIN_MATCHERS: ReadonlyArray<
-  readonly [pattern: RegExp, plugin: PluginItem]
-> = [
-  [/\.[mc]?ts$/i, ["@babel/plugin-syntax-typescript", { isTSX: false }]],
-  [/\.tsx$/i, ["@babel/plugin-syntax-typescript", { isTSX: true }]],
-];
-
 function isRelativeSpecifier(specifier: string): boolean {
   return (
     specifier.startsWith("./") ||
@@ -83,13 +84,6 @@ function isRelativeSpecifier(specifier: string): boolean {
   );
 }
 
-function getSyntaxPlugins(filePath: string): PluginItem[] {
-  const plugin =
-    SYNTAX_PLUGIN_MATCHERS.find(([pattern]) => pattern.test(filePath))?.[1] ??
-    "@babel/plugin-syntax-jsx";
-  return [plugin];
-}
-
 function getExportedName(node: t.Identifier | t.StringLiteral): string {
   return t.isIdentifier(node) ? node.name : node.value;
 }
@@ -97,10 +91,62 @@ function getExportedName(node: t.Identifier | t.StringLiteral): string {
 export class ModuleConstantResolver {
   private readonly parsedModules = new Map<string, ParsedModule | null>();
   private readonly resolvingKeys = new Set<string>();
+  private readonly variableNamesByExpression = new Map<string, string>();
 
   constructor(
-    private readonly fileSystem: ModuleFileSystem = new NodeModuleFileSystem()
+    private readonly fileSystem: ModuleFileSystem = new NodeModuleFileSystem(),
+    private readonly variableNaming: CssVariableNaming = {}
   ) {}
+
+  /** Resolves a `defineVar(...)` call in the given file to the variable it defines. */
+  resolveVariable(
+    filePath: string,
+    callPath: NodePath<t.CallExpression>
+  ): CssVariable | undefined {
+    const vaporImports = this.getParsedModule(filePath)?.vaporImports;
+    if (!vaporImports?.isCallTo(callPath, "defineVar")) return undefined;
+
+    const variable = createCssVariable(callPath, {
+      scopeKey: this.variableNaming.resolveScopeKey?.(filePath),
+      varPrefix: this.variableNaming.varPrefix,
+    });
+    if (variable) {
+      this.variableNamesByExpression.set(
+        variable.toVarExpression(),
+        variable.toPropertyName()
+      );
+    }
+    return variable;
+  }
+
+  resolveExportedVariable(
+    fromFile: string,
+    specifier: string,
+    exportName: string
+  ): CssVariable | undefined {
+    const target = this.resolveExportTarget(fromFile, specifier, exportName);
+    if (target?.kind !== "ast") return undefined;
+
+    const definition = this.followLocalConstant(target.nodePath);
+    return definition.isCallExpression()
+      ? this.resolveVariable(target.filePath, definition)
+      : undefined;
+  }
+
+  /** Returns the name of the resolved variable that a `var()` expression reads. */
+  findVariableName(varExpression: string): string | undefined {
+    return this.variableNamesByExpression.get(varExpression);
+  }
+
+  private followLocalConstant(nodePath: NodePath<t.Node>): NodePath<t.Node> {
+    if (!nodePath.isIdentifier()) return nodePath;
+
+    const binding = nodePath.scope.getBinding(nodePath.node.name);
+    if (!binding?.constant || !binding.path.isVariableDeclarator()) {
+      return nodePath;
+    }
+    return binding.path.get("init") as NodePath<t.Node>;
+  }
 
   resolveExportTarget(
     fromFile: string,
@@ -359,6 +405,7 @@ export class ModuleConstantResolver {
     if (filePath.endsWith(".json")) {
       try {
         return {
+          vaporImports: new ImportRegistry(),
           exports: new Map(),
           reExports: new Map(),
           namespaceReExports: new Map(),
@@ -376,7 +423,7 @@ export class ModuleConstantResolver {
       ast = parseSync(code, {
         filename: filePath,
         sourceType: "module",
-        plugins: getSyntaxPlugins(filePath),
+        plugins: [getSyntaxPlugin(filePath)],
       });
     } catch {
       return null;
@@ -384,7 +431,9 @@ export class ModuleConstantResolver {
 
     if (!ast) return null;
 
+    const vaporImports = new ImportRegistry();
     const moduleRecord: ParsedModule = {
+      vaporImports,
       exports: new Map(),
       reExports: new Map(),
       namespaceReExports: new Map(),
@@ -394,8 +443,6 @@ export class ModuleConstantResolver {
 
     const programPath = this.findProgramPath(ast);
     if (!programPath) return null;
-
-    const vaporImports = new ImportRegistry();
 
     for (const statementPath of programPath.get("body")) {
       if (statementPath.isImportDeclaration()) {

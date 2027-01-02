@@ -12,7 +12,7 @@ import { parseDefineKeyframes } from "./transforms/define-keyframes";
 import { parseDefineStyles } from "./transforms/define-styles";
 import { parseDefineTheme } from "./transforms/define-theme";
 import { parseDefineVariant } from "./transforms/define-variant";
-import { parseDefineVars } from "./transforms/define-vars";
+import { inlineImportedVars, parseDefineVars } from "./transforms/define-vars";
 import { handleImports } from "./transforms/imports";
 
 function loadImportedThemeAliases(
@@ -50,11 +50,13 @@ export class ProgramTransformer {
   onProgramEnter(path: NodePath<t.Program>, pass: PluginPass): void {
     const state = new StateManager(pass, this.options);
     const importedSpecifiers: string[] = [];
+    const moduleImports: Array<NodePath<t.ImportDeclaration>> = [];
 
     path.traverse({
       ImportDeclaration(importPath) {
         if (importPath.node.source.value !== "vaporcss") {
           importedSpecifiers.push(importPath.node.source.value);
+          moduleImports.push(importPath);
         }
         handleImports(importPath, state);
       },
@@ -66,6 +68,12 @@ export class ProgramTransformer {
       state.imports.hasImport("defineStyles")
     ) {
       loadImportedThemeAliases(importedSpecifiers, state);
+    }
+
+    if (state.imports.hasAnyImport()) {
+      for (const importPath of moduleImports) {
+        inlineImportedVars(importPath, state);
+      }
     }
 
     if (state.imports.hasImport("defineVar")) {
