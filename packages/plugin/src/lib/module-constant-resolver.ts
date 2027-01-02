@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseSync, traverse, type NodePath } from "@babel/core";
 import * as t from "@babel/types";
-import { isPlainObject, type CssVariable } from "@vaporcss/core";
+import { isPlainObject, type CssVariable, type ThemeInput } from "@vaporcss/core";
 import { createCssVariable } from "./css-variable-definition";
-import { ImportRegistry } from "./import-registry";
+import { ImportRegistry, type VaporImportName } from "./import-registry";
 import { getSyntaxPlugin } from "./syntax-plugin";
 
 export interface ModuleFileSystem {
@@ -41,9 +41,14 @@ export interface ResolvedThemeDefinition {
   argPath: NodePath<t.ObjectExpression>;
 }
 
-export interface CssVariableNaming {
+export interface ModuleDefinitionOptions {
   varPrefix?: string;
   resolveScopeKey?: (filePath: string) => string | undefined;
+  /** Compiles the theme that the given file defines to its token references. */
+  compileTheme?: (
+    filePath: string,
+    themeInput: ThemeInput
+  ) => Record<string, unknown>;
 }
 
 interface ParsedModule {
@@ -95,20 +100,35 @@ export class ModuleConstantResolver {
 
   constructor(
     private readonly fileSystem: ModuleFileSystem = new NodeModuleFileSystem(),
-    private readonly variableNaming: CssVariableNaming = {}
+    private readonly definitionOptions: ModuleDefinitionOptions = {}
   ) {}
+
+  isCallTo(
+    filePath: string,
+    callPath: NodePath<t.CallExpression>,
+    importName: VaporImportName
+  ): boolean {
+    const vaporImports = this.getParsedModule(filePath)?.vaporImports;
+    return vaporImports?.isCallTo(callPath, importName) ?? false;
+  }
+
+  compileTheme(
+    filePath: string,
+    themeInput: ThemeInput
+  ): Record<string, unknown> | undefined {
+    return this.definitionOptions.compileTheme?.(filePath, themeInput);
+  }
 
   /** Resolves a `defineVar(...)` call in the given file to the variable it defines. */
   resolveVariable(
     filePath: string,
     callPath: NodePath<t.CallExpression>
   ): CssVariable | undefined {
-    const vaporImports = this.getParsedModule(filePath)?.vaporImports;
-    if (!vaporImports?.isCallTo(callPath, "defineVar")) return undefined;
+    if (!this.isCallTo(filePath, callPath, "defineVar")) return undefined;
 
     const variable = createCssVariable(callPath, {
-      scopeKey: this.variableNaming.resolveScopeKey?.(filePath),
-      varPrefix: this.variableNaming.varPrefix,
+      scopeKey: this.definitionOptions.resolveScopeKey?.(filePath),
+      varPrefix: this.definitionOptions.varPrefix,
     });
     if (variable) {
       this.variableNamesByExpression.set(
