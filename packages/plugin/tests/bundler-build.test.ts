@@ -125,6 +125,67 @@ describe("Bundler Build Integration", () => {
     }
   });
 
+  it.each([
+    ["Vite 6", () => import("vite-6")],
+    ["Vite 7", () => import("vite-7")],
+    ["Vite 8", () => import("vite-8")],
+  ])(
+    "writes the styles of an earlier server build into the client output in %s",
+    async (_version, importVite) => {
+      const { createBuilder } = (await importVite()) as typeof import("vite-6");
+      const tempDir = fs.realpathSync(
+        fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-vite-environments-"))
+      );
+      try {
+        fs.writeFileSync(
+          path.join(tempDir, "server.js"),
+          `import { defineStyles } from "vaporcss";
+           export const page = defineStyles({ title: { color: "red" } });`
+        );
+        fs.writeFileSync(
+          path.join(tempDir, "client.js"),
+          `import { defineStyles } from "vaporcss";
+           const island = defineStyles({ box: { color: "blue" } });
+           document.body.className = island.box;`
+        );
+
+        const builder = await createBuilder({
+          root: tempDir,
+          logLevel: "silent",
+          plugins: [viteVapor()],
+          environments: {
+            prerender: {
+              consumer: "server",
+              build: {
+                outDir: "dist/.prerender",
+                rollupOptions: { input: path.join(tempDir, "server.js") },
+              },
+            },
+            client: {
+              build: {
+                outDir: "dist/client",
+                rollupOptions: { input: path.join(tempDir, "client.js") },
+              },
+            },
+          },
+        });
+        await builder.build(builder.environments.prerender!);
+        await builder.build(builder.environments.client!);
+
+        const css = fs.readFileSync(
+          path.join(tempDir, "dist/client/vapor.css"),
+          "utf8"
+        );
+        expect(css.split("\n").sort()).toEqual([
+          ".vpr-88f97a7{color:blue;}",
+          ".vpr-c3a1782{color:red;}",
+        ]);
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+    }
+  );
+
   describe.each([
     ["Vite 5", () => import("vite")],
     ["Vite 6", () => import("vite-6")],

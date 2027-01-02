@@ -4,7 +4,7 @@ import {
   type VaporPluginOptions,
 } from "@vaporcss/core";
 import { createCssPostProcessor } from "../lib/lightningcss-processor";
-import type { Renderer, VaporOutputBundle } from "./renderer";
+import type { EarlierBuild, Renderer, VaporOutputBundle } from "./renderer";
 import type { RuleStore } from "./rule-store";
 
 export function extractBundleSources(
@@ -30,11 +30,17 @@ export class CssRenderer implements Renderer {
     private readonly fileName: string
   ) {}
 
-  render(bundle?: VaporOutputBundle): string | null {
+  render(
+    bundle?: VaporOutputBundle,
+    earlierBuilds: readonly EarlierBuild[] = []
+  ): string | null {
     const resolved = VaporOptions.create(this.options);
     const filter = bundle
       ? CssDeadCodeFilter.fromSources(
-          extractBundleSources(bundle, this.fileName),
+          [
+            ...earlierBuilds.flatMap((build) => build.sources),
+            ...extractBundleSources(bundle, this.fileName),
+          ],
           {
             classPrefix: resolved.classPrefix,
             themeVarPrefix: resolved.themeVarPrefix,
@@ -45,7 +51,8 @@ export class CssRenderer implements Renderer {
     const css = this.ruleStore.compile(
       createCssPostProcessor(this.options),
       this.fileName,
-      filter
+      filter,
+      earlierBuilds.map((build) => build.rules)
     );
     return css || null;
   }
