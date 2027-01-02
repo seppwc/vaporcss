@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parseSync, traverse, type NodePath, type PluginItem } from "@babel/core";
+import { parseSync, traverse, type NodePath } from "@babel/core";
 import * as t from "@babel/types";
 import { isPlainObject, type CssVariable } from "@vaporcss/core";
 import { createCssVariable } from "./css-variable-definition";
 import { ImportRegistry } from "./import-registry";
+import { getSyntaxPlugin } from "./syntax-plugin";
 
 export interface ModuleFileSystem {
   exists(filePath: string): boolean;
@@ -74,13 +75,6 @@ const JS_TO_TS_EXTENSION_MAP: Record<string, readonly string[]> = {
   ".cjs": [".cts", ".ts"],
 };
 
-const SYNTAX_PLUGIN_MATCHERS: ReadonlyArray<
-  readonly [pattern: RegExp, plugin: PluginItem]
-> = [
-  [/\.[mc]?ts$/i, ["@babel/plugin-syntax-typescript", { isTSX: false }]],
-  [/\.tsx$/i, ["@babel/plugin-syntax-typescript", { isTSX: true }]],
-];
-
 function isRelativeSpecifier(specifier: string): boolean {
   return (
     specifier.startsWith("./") ||
@@ -88,13 +82,6 @@ function isRelativeSpecifier(specifier: string): boolean {
     specifier === "." ||
     specifier === ".."
   );
-}
-
-function getSyntaxPlugins(filePath: string): PluginItem[] {
-  const plugin =
-    SYNTAX_PLUGIN_MATCHERS.find(([pattern]) => pattern.test(filePath))?.[1] ??
-    "@babel/plugin-syntax-jsx";
-  return [plugin];
 }
 
 function getExportedName(node: t.Identifier | t.StringLiteral): string {
@@ -436,7 +423,7 @@ export class ModuleConstantResolver {
       ast = parseSync(code, {
         filename: filePath,
         sourceType: "module",
-        plugins: getSyntaxPlugins(filePath),
+        plugins: [getSyntaxPlugin(filePath)],
       });
     } catch {
       return null;
