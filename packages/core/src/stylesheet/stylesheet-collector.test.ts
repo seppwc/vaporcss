@@ -14,6 +14,17 @@ describe("StylesheetCollector", () => {
     expect(collector.compile()).toBe(`${ruleA.toCss()}\n${ruleB.toCss()}`);
   });
 
+  it("orders rules by module id, whichever module was added first", () => {
+    const red = StyleRule.create({ property: "color", value: "red" });
+    const blue = StyleRule.create({ property: "color", value: "blue" });
+    const collector = new StylesheetCollector();
+
+    collector.updateModule("b.ts", [red]);
+    collector.updateModule("a.ts", [blue]);
+
+    expect(collector.compile()).toBe(`${blue.toCss()}\n${red.toCss()}`);
+  });
+
   it("replaces previous rules when a module is updated", () => {
     const collector = new StylesheetCollector();
     const oldRule = StyleRule.create({ property: "color", value: "red" });

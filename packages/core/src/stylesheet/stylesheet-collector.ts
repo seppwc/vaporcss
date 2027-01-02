@@ -3,6 +3,15 @@ import type { CssPostProcessor } from "./css-post-processor";
 import type { CssDeadCodeFilter } from "./css-dead-code-filter";
 import { Stylesheet } from "./stylesheet";
 
+function compareModuleIds(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
+/**
+ * Collects the rules of every module. Modules are ordered by id when compiling,
+ * because bundlers transform them in parallel and finish in a varying order.
+ */
 export class StylesheetCollector {
   private readonly moduleRules = new Map<string, readonly StyleRule[]>();
 
@@ -36,8 +45,11 @@ export class StylesheetCollector {
     }
 
     const stylesheet = new Stylesheet();
-    for (const rules of this.moduleRules.values()) {
-      stylesheet.addRules(rules);
+    const moduleIds = Array.from(this.moduleRules.keys()).sort(
+      compareModuleIds
+    );
+    for (const moduleId of moduleIds) {
+      stylesheet.addRules(this.moduleRules.get(moduleId)!);
     }
 
     const finalStylesheet = filter

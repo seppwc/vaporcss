@@ -48,7 +48,7 @@ Generated CSS output:
 
 VaporCSS stays zero-runtime. You can use local `const` values, template literals, static arithmetic, TypeScript `as`/`satisfies` expressions, and object spread inside `defineStyles`.
 
-Compose shared style objects at build time so later properties override earlier ones cleanly. Avoid concatenating multiple `defineStyles` class strings for conflicting properties because CSS source order determines the winner.
+Compose shared style objects at build time so later properties override earlier ones cleanly. Avoid concatenating multiple `defineStyles` class strings for conflicting properties because CSS source order determines the winner. Rules from different files are ordered by file path, not by import order.
 
 ```tsx
 import { defineStyles } from 'vaporcss'
