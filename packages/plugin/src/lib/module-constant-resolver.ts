@@ -41,8 +41,9 @@ export interface ResolvedThemeDefinition {
   argPath: NodePath<t.ObjectExpression>;
 }
 
-export interface CssVariableNaming {
+export interface CssVariableOptions {
   varPrefix?: string;
+  evaluate?: (filePath: string, expression: NodePath<t.Node>) => unknown;
   resolveScopeKey?: (filePath: string) => string | undefined;
 }
 
@@ -95,7 +96,7 @@ export class ModuleConstantResolver {
 
   constructor(
     private readonly fileSystem: ModuleFileSystem = new NodeModuleFileSystem(),
-    private readonly variableNaming: CssVariableNaming = {}
+    private readonly variableOptions: CssVariableOptions = {}
   ) {}
 
   /** Resolves a `defineVar(...)` call in the given file to the variable it defines. */
@@ -107,8 +108,10 @@ export class ModuleConstantResolver {
     if (!vaporImports?.isCallTo(callPath, "defineVar")) return undefined;
 
     const variable = createCssVariable(callPath, {
-      scopeKey: this.variableNaming.resolveScopeKey?.(filePath),
-      varPrefix: this.variableNaming.varPrefix,
+      scopeKey: this.variableOptions.resolveScopeKey?.(filePath),
+      varPrefix: this.variableOptions.varPrefix,
+      evaluate: (expression) =>
+        this.variableOptions.evaluate?.(filePath, expression),
     });
     if (variable) {
       this.variableNamesByExpression.set(

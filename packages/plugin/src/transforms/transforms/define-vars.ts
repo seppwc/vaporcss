@@ -48,6 +48,7 @@ export function parseDefineVars(
   const cssVar = createCssVariable(path, {
     scopeKey: state.filename,
     varPrefix: state.getOptions().varPrefix,
+    evaluate: (expression) => state.evaluateExpression(expression),
   });
   if (!cssVar) return;
 

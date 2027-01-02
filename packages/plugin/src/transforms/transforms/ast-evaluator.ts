@@ -71,6 +71,13 @@ export class AstStyleEvaluator {
     return this.evaluateObjectNode(path) as unknown as VariantInput;
   }
 
+  /** Returns `undefined` when the expression is not static. */
+  evaluateExpression(
+    path: NodePath<t.Node>
+  ): StyleDeclarationValue | undefined {
+    return this.tryEvaluateNode(path);
+  }
+
   private withFilename(filename: string): AstStyleEvaluator {
     if (filename === this.filename) return this;
     return new AstStyleEvaluator({

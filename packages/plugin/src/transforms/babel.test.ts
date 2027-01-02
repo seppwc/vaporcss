@@ -381,6 +381,54 @@ describe("Babel Plugin", () => {
       ]);
     });
 
+    it("keeps fallback values from another file, also when the variable is imported", () => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "vaporcss-tokens-"));
+      try {
+        const variablesFile = path.join(root, "variables.js");
+        const variablesSource = `
+          import { defineStyles, defineVar } from 'vaporcss'
+          import { brand, fonts } from './tokens'
+          export const ink = defineVar(brand)
+          export const font = defineVar([fonts.body, "serif"])
+          export const styles = defineStyles({
+            box: { color: ink, fontFamily: font }
+          })
+        `;
+        fs.writeFileSync(
+          path.join(root, "tokens.js"),
+          `export const brand = "red"; export const fonts = { body: "Inter" };`
+        );
+        fs.writeFileSync(variablesFile, variablesSource);
+
+        const definition = transform(
+          variablesSource,
+          {},
+          { root, filename: variablesFile }
+        );
+        const importer = transform(
+          `
+            import { defineStyles } from 'vaporcss'
+            import { ink, font } from './variables'
+            export const styles = defineStyles({
+              box: { color: ink, fontFamily: font }
+            })
+          `,
+          {},
+          { root, filename: path.join(root, "main.js") }
+        );
+
+        expect(definition.rules.map(([, css]) => css)).toEqual([
+          expect.stringMatching(/\{color:var\(--vcp-[a-z0-9]+,red\);\}$/),
+          expect.stringMatching(
+            /\{font-family:var\(--vcp-[a-z0-9]+,Inter, serif\);\}$/
+          ),
+        ]);
+        expect(importer.rules).toEqual(definition.rules);
+      } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+      }
+    });
+
     it("produces identical hashes for the same project-relative path across different roots", () => {
       const code = `
         import { defineVar } from 'vaporcss'
