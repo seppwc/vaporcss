@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.7.0 (2027-01-02)
+
+### Features
+
+- feat(plugin): use an imported defineTheme theme in defineStyles (#58) (`da947f4`)
+- feat(docs): thicken the headline waves towards the top (`d4a18b7`)
+- feat(docs): start the headline waves lower on the letters (`6617f9e`)
+- feat(docs): strengthen the headline waves towards the top (`4c091be`)
+- feat(docs): give each headline letter its own fading waves (`3989fba`)
+- feat(docs): add faint animated waves behind every page (`70b5e6f`)
+- feat: replace the logo and match the docs headline to it (`3feff1e`)
+
+### Bug Fixes
+
+- fix(plugin): allow defineVar variables to be imported from another file (#67) (`94b62e5`)
+- fix(plugin): write var() for defineVar variables inside strings (#61) (#66) (`48911b8`)
+- fix(vite): write the styles of server builds to the client output (#57) (#65) (`fad3e16`)
+- fix: order CSS rules by module path so builds are repeatable (#59) (#64) (`c3daa5a`)
+- fix(core): keep the leading dash of vendor-prefixed properties (#62) (#63) (`33a7cc8`)
+- fix(plugin): keep imported constants as defineVar fallback values (`4514ebf`)
+- fix(plugin): keep array fallback values of defineVar (`2c93fad`)
+- fix(plugin): parse imported files without Babel plugins in the project (`3144c8f`)
+- fix(plugin): allow importing defineVar variables from another file (#60) (`34b9424`)
+- fix(docs): smooth the headline wave edges in Safari (`7b26c60`)
+
+### Documentation
+
+- docs: describe 0.6.0 as the published version (#55) (`6cfcd36`)
+
+### Tests
+
+- test(plugin): group the defineVar fallback tests (`a9e4747`)
+
+### Maintenance
+
+- Merge branch 'feat/import-define-theme' into fix/define-var-array-fallback (`95fb04e`)
+
 ## v0.6.0 (2026-12-27)
 
 ### Features
