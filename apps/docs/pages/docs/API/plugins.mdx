@@ -27,6 +27,7 @@ export default defineConfig({
 
 - **Development**: Serves compiled styles from a virtual module (`virtual:vapor-dev.css`) and invalidates it on file changes for HMR.
 - **Production**: Emits the deduplicated CSS asset at `fileName` and injects a `<link>` tag into `index.html`.
+- **Server builds**: When one Vite build first creates a server bundle and then a client bundle, as Astro does, the client output also contains the styles of the server bundle. Vite only injects the `<link>` tag into `index.html`, so add `<link rel="stylesheet" href="/vapor.css" />` to your layout yourself.
 
 ## Rollup (`@vaporcss/plugin/rollup`)
 

@@ -6,16 +6,24 @@ import {
   type VaporRule,
 } from "@vaporcss/core";
 
+export type ModuleRules = ReadonlyMap<
+  string,
+  readonly (StyleRule | VaporRule)[]
+>;
+
 export class RuleStore {
-  private readonly collector = new StylesheetCollector();
+  private readonly moduleRules = new Map<
+    string,
+    readonly (StyleRule | VaporRule)[]
+  >();
   private readonly listeners = new Set<() => void>();
 
   reset(): void {
-    this.collector.reset();
+    this.moduleRules.clear();
   }
 
   update(id: string, rules: readonly (StyleRule | VaporRule)[]): void {
-    this.collector.updateModule(id, rules);
+    this.moduleRules.set(id, rules);
     for (const listener of this.listeners) {
       listener();
     }
@@ -28,11 +36,23 @@ export class RuleStore {
     };
   }
 
+  /** Copies the current rules, so that they outlive the next `reset`. */
+  snapshot(): ModuleRules {
+    return new Map(this.moduleRules);
+  }
+
   compile(
     postProcessor?: CssPostProcessor,
     filename?: string,
-    filter?: CssDeadCodeFilter
+    filter?: CssDeadCodeFilter,
+    earlierRules: readonly ModuleRules[] = []
   ): string {
-    return this.collector.compile(postProcessor, filename, filter);
+    const collector = new StylesheetCollector();
+    for (const moduleRules of [...earlierRules, this.moduleRules]) {
+      for (const [id, rules] of moduleRules) {
+        collector.updateModule(id, rules);
+      }
+    }
+    return collector.compile(postProcessor, filename, filter);
   }
 }
