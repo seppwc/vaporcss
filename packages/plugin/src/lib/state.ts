@@ -2,7 +2,9 @@ import path from "node:path";
 import type { PluginPass } from "@babel/core";
 import {
   StyleRule,
+  ThemeCompiler,
   VaporOptions,
+  type ThemeInput,
   type VaporEnv,
   type VaporPluginOptions,
   type VaporRule,
@@ -46,11 +48,40 @@ export class StateManager {
       varPrefix: this.options.varPrefix,
       resolveScopeKey: (filePath) =>
         resolveProjectRelativePath(this.pass, filePath),
+      compileTheme: (filePath, themeInput) =>
+        this.compileImportedTheme(filePath, themeInput),
     });
     this.pass.file.metadata = {
       ...this.pass.file.metadata,
       vaporcss: this.metadata.payload,
     };
+  }
+
+  /**
+   * Also adds the theme's rules to this module, because TypeScript can remove
+   * the import of the theme file once its tokens are inlined. Leaves out the
+   * class names of `composition` and `block`, which are not style values.
+   */
+  private compileImportedTheme(
+    filePath: string,
+    { variables, breakpoints, containers, keyframes }: ThemeInput
+  ): Record<string, unknown> {
+    const compiler = new ThemeCompiler({
+      classPrefix: this.options.classPrefix,
+      varPrefix: this.options.themeVarPrefix,
+      scopeKey: resolveProjectRelativePath(this.pass, filePath),
+    });
+    const { themeObject, rules } = compiler.compile({
+      variables,
+      breakpoints,
+      containers,
+      keyframes,
+    });
+    for (const rule of rules) {
+      this.addRule(rule);
+    }
+
+    return themeObject;
   }
 
   getOptions(): VaporPluginOptions {

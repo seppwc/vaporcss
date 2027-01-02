@@ -5,6 +5,7 @@ import {
   type GlobalStylesInput,
   type StyleDeclarations,
   type StyleDeclarationValue,
+  type ThemeInput,
   type VariantInput,
 } from "@vaporcss/core";
 import {
@@ -203,13 +204,10 @@ export class AstStyleEvaluator {
         }
       }
 
-      if (target.isCallExpression() && this.filename) {
-        const variable = this.moduleResolver?.resolveVariable(
-          this.filename,
-          target
-        );
-        if (variable) {
-          return variable.toVarExpression();
+      if (target.isCallExpression()) {
+        const resolved = this.resolveMacroCall(target);
+        if (resolved !== undefined) {
+          return resolved;
         }
       }
 
@@ -319,6 +317,31 @@ export class AstStyleEvaluator {
       );
     }
     result.push(evaluatedElement);
+  }
+
+  /** Evaluates a `defineVar` or `defineTheme` call that another file exports. */
+  private resolveMacroCall(
+    path: NodePath<t.CallExpression>
+  ): StyleDeclarationValue | undefined {
+    if (!this.filename || !this.moduleResolver) return undefined;
+
+    if (this.moduleResolver.isCallTo(this.filename, path, "defineTheme")) {
+      const themePath = path.get("arguments")[0];
+      const themeInput = themePath?.isObjectExpression()
+        ? this.tryEvaluateObjectNode(themePath)
+        : undefined;
+      return (
+        themeInput &&
+        (this.moduleResolver.compileTheme(
+          this.filename,
+          themeInput as ThemeInput
+        ) as StyleDeclarations | undefined)
+      );
+    }
+
+    return this.moduleResolver
+      .resolveVariable(this.filename, path)
+      ?.toVarExpression();
   }
 
   private evaluateTemplateLiteral(
