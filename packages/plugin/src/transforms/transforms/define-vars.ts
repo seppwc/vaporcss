@@ -15,20 +15,30 @@ function extractFallbacks(
 }
 
 function replaceVarReference(ref: NodePath<t.Node>, cssVar: CssVariable): void {
-  const refParent = ref.parent;
-
-  if (!t.isObjectProperty(refParent)) {
-    ref.replaceWith(t.stringLiteral(cssVar.toPropertyName()));
-    return;
+  let expression = ref;
+  while (
+    expression.parentPath?.isTemplateLiteral() ||
+    expression.parentPath?.isBinaryExpression({ operator: "+" })
+  ) {
+    expression = expression.parentPath;
   }
 
-  if (refParent.computed) {
-    refParent.key = t.stringLiteral(cssVar.toPropertyName());
-    refParent.computed = false;
-    return;
-  }
+  const { parent } = expression;
+  const isInsideString = expression !== ref;
+  const isInProperty = t.isObjectProperty(parent);
+  const isComputedKey =
+    isInProperty && parent.computed && expression.key === "key";
 
-  refParent.value = t.stringLiteral(cssVar.toVarExpression());
+  // A variable is set by its name, and read with var().
+  const isRead = !isComputedKey && (isInsideString || isInProperty);
+  ref.replaceWith(
+    t.stringLiteral(
+      isRead ? cssVar.toVarExpression() : cssVar.toPropertyName()
+    )
+  );
+  if (isComputedKey && !isInsideString) {
+    parent.computed = false;
+  }
 }
 
 export function parseDefineVars(

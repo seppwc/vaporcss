@@ -319,6 +319,54 @@ describe("Babel Plugin", () => {
       );
     });
 
+    it.each([
+      ["a template string", "`1px solid ${ink}`"],
+      ["a concatenated string", '"1px solid " + ink'],
+    ])("wraps a variable inside %s with var()", (_label, border) => {
+      const res = transform(`
+        import { defineVar, defineStyles } from 'vaporcss'
+
+        const ink = defineVar('red')
+
+        const styles = defineStyles({ box: { border: ${border} } })
+      `);
+
+      expect(res.rules.map(([, css]) => css)).toEqual([
+        expect.stringMatching(
+          /\{border:1px solid var\(--vcp-[a-z0-9]+,red\);\}$/
+        ),
+      ]);
+    });
+
+    it("keeps the custom property name in a template string used as a key", () => {
+      const res = transform(`
+        import { defineVar, defineStyles } from 'vaporcss'
+
+        const ink = defineVar('red')
+
+        const styles = defineStyles({ box: { [\`\${ink}\`]: "blue" } })
+      `);
+
+      expect(res.rules.map(([, css]) => css)).toEqual([
+        expect.stringMatching(/\{--vcp-[a-z0-9]+:blue;\}$/),
+      ]);
+    });
+
+    it("keeps a computed key whose value is a variable", () => {
+      const res = transform(`
+        import { defineVar, defineStyles } from 'vaporcss'
+
+        const property = "color"
+        const ink = defineVar('red')
+
+        const styles = defineStyles({ box: { [property]: ink } })
+      `);
+
+      expect(res.rules.map(([, css]) => css)).toEqual([
+        expect.stringMatching(/\{color:var\(--vcp-[a-z0-9]+,red\);\}$/),
+      ]);
+    });
+
     it("replaces standalone defineVar references with the custom property name", () => {
       const res = transform(`
         import { defineVar } from 'vaporcss'
